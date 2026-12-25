@@ -2,7 +2,8 @@
 import * as T from './vendor/three.js';
 
 const ZOOM_MINIMO = 14.2, LIMITE = 3000;
-const PAREDE = new T.Color('#eeebea'), TETO = new T.Color('#cbc8c7'), BRILHO = new T.Color('#ff9a5c'), CAIXA = new T.Color('#f4f1ee');
+const PAREDE = new T.Color('#f3f5f8'), TETO = new T.Color('#e4e8ee'), BRILHO = new T.Color('#ffb184'), CAIXA = new T.Color('#f7f9fb');
+const FOLHAS = ['#a9c795', '#8fb57f', '#bfd3a2', '#9cc08c', '#a9c795', '#8fb57f', '#efbd78'].map(c => new T.Color(c)), TRONCO = new T.Color('#b8a999'), LIMITE_ARVORES = 900;
 const acaso = (x, y) => { const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); };
 
 function dentro([x, y], anel) {
@@ -74,13 +75,13 @@ function texturaBrilho() {
 export function criar3d(mapa, { fonte, antesDe, aoMontar }) {
   const { MercatorCoordinate } = maplibregl;
   const cena = new T.Scene(), camera = new T.Camera(), grupo = new T.Group(), modelo = new T.Matrix4();
-  const sol = new T.DirectionalLight('#fff6ee', 2.5), chao = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShadowMaterial({ opacity: .24, depthWrite: false }));
-  sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .4;
+  const sol = new T.DirectionalLight('#fffaf4', 1.9), chao = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShadowMaterial({ color: '#33456b', opacity: .2, depthWrite: false }));
+  sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .4; sol.shadow.radius = 3;
   chao.receiveShadow = true; chao.position.z = .05;
-  cena.add(new T.HemisphereLight('#ffffff', '#dedbe0', 2.1), sol, sol.target, chao, grupo);
+  cena.add(new T.HemisphereLight('#ffffff', '#e6ebf3', 2.5), sol, sol.target, chao, grupo);
   // A luz de cima do three.js usa o eixo Y; aqui a altura é o eixo Z.
   cena.children[0].position.set(0, 0, 1);
-  const comum = new T.MeshLambertMaterial({ vertexColors: true }), destaque = materialDestaque(), folha = new T.MeshLambertMaterial({ color: '#8f9189' });
+  const comum = new T.MeshLambertMaterial({ vertexColors: true }), destaque = materialDestaque(), folha = new T.MeshLambertMaterial({ color: '#ffffff' });
   const brilho = new T.MeshBasicMaterial({ map: texturaBrilho(), transparent: true, depthWrite: false });
   const topos = new Map();   // onde fica o topo do prédio de cada loja
   let renderer = null, pontos = [], sujo = true, feito = null, ligado = true;
@@ -119,7 +120,7 @@ export function criar3d(mapa, { fonte, antesDe, aoMontar }) {
       topos.set(`${pt.lat},${pt.lon}`, { alto: melhor.alto, centro: new MercatorCoordinate(o.x + melhor.x * esc, o.y - melhor.y * esc).toLngLat() });
     }
     limpar();
-    const cinza = new Malha(), laranja = new Malha(), branco = new T.Color('#ffffff'), tetoClaro = new T.Color('#d8d4d1');
+    const cinza = new Malha(), laranja = new Malha(), branco = new T.Color('#ffffff'), tetoClaro = new T.Color('#eef1f5');
     for (const b of predios) {
       if (acesos.has(b)) {
         const h = b.alto;
@@ -141,24 +142,34 @@ export function criar3d(mapa, { fonte, antesDe, aoMontar }) {
       if (!malha.pos.length) continue;
       const m = new T.Mesh(malha.geometria(), material); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; grupo.add(m);
     }
-    // árvores decorativas nos parques
-    const arvores = [];
+    // árvores decorativas nos parques e nas avenidas
+    const arvores = [], livre = q => Math.hypot(...q) < raio && !predios.some(b => Math.abs(b.x - q[0]) < 60 && Math.abs(b.y - q[1]) < 60 && dentro(q, b.aneis[0]));
+    const perto = [];
+    for (const f of mapa.querySourceFeatures(fonte, { sourceLayer: 'transportation' })) {
+      if (!['primary', 'secondary', 'tertiary'].includes(f.properties.class) || ['tunnel', 'bridge'].includes(f.properties.brunnel)) continue;
+      const lado = f.properties.class === 'tertiary' ? 7 : 11;
+      for (const linha of f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.type === 'MultiLineString' ? f.geometry.coordinates : []) for (let i = 1; i < linha.length; i++) {
+        const a = local(linha[i - 1]), b = local(linha[i]), l = a.distanceTo(b), ux = (b.x - a.x) / l, uy = (b.y - a.y) / l; if (l < 20) continue;
+        for (let t = 10; t < l - 8; t += 17) for (const s of [-lado, lado]) { const q = [a.x + ux * t - uy * s, a.y + uy * t + ux * s]; if (Math.hypot(...q) < raio * .7 && acaso(...q.map(Math.round)) > .4) perto.push(q); }
+      }
+    }
+    for (const q of perto.sort((a, b) => Math.hypot(...a) - Math.hypot(...b)).slice(0, 500)) if (livre(q)) arvores.push(q);
     for (const camada of ['park', 'landcover']) for (const f of mapa.querySourceFeatures(fonte, { sourceLayer: camada })) {
       if (camada === 'landcover' && !['wood', 'grass'].includes(f.properties.class)) continue;
       for (const coords of poligonos(f)) {
         const [fora] = preparar(coords.slice(0, 1)); if (!fora) continue;
         const xs = fora.map(q => q.x), ys = fora.map(q => q.y), lim = v => Math.max(-raio, Math.min(raio, v));
-        for (let x = lim(Math.min(...xs)); x < lim(Math.max(...xs)) && arvores.length < 260; x += 27) for (let y = lim(Math.min(...ys)); y < lim(Math.max(...ys)) && arvores.length < 260; y += 27) {
-          const q = [x + acaso(x, y) * 22, y + acaso(y, x) * 22]; if (acaso(x + 3, y) > .35 && dentro(q, fora) && !predios.some(b => Math.abs(b.x - q[0]) < 60 && Math.abs(b.y - q[1]) < 60 && dentro(q, b.aneis[0]))) arvores.push(q);
+        for (let x = lim(Math.min(...xs)); x < lim(Math.max(...xs)) && arvores.length < LIMITE_ARVORES; x += 17) for (let y = lim(Math.min(...ys)); y < lim(Math.max(...ys)) && arvores.length < LIMITE_ARVORES; y += 17) {
+          const q = [x + acaso(x, y) * 13, y + acaso(y, x) * 13]; if (acaso(x + 3, y) > .35 && dentro(q, fora) && livre(q)) arvores.push(q);
         }
       }
     }
     if (arvores.length) {
       const copa = new T.InstancedMesh(new T.IcosahedronGeometry(3.2, 1), folha, arvores.length), tronco = new T.InstancedMesh(new T.CylinderGeometry(.35, .45, 4, 5).rotateX(Math.PI / 2), folha, arvores.length), mt = new T.Matrix4();
-      arvores.forEach(([x, y], i) => { const t = .7 + acaso(x, y) * .6; copa.setMatrixAt(i, mt.makeScale(t, t, t * 1.15).setPosition(x, y, 3.2 + 3 * t)); tronco.setMatrixAt(i, mt.makeTranslation(x, y, 2)); });
+      arvores.forEach(([x, y], i) => { const t = .7 + acaso(x, y) * .6; copa.setMatrixAt(i, mt.makeScale(t, t, t * 1.15).setPosition(x, y, 3.2 + 3 * t)); tronco.setMatrixAt(i, mt.makeTranslation(x, y, 2)); copa.setColorAt(i, FOLHAS[Math.floor(acaso(y, x) * FOLHAS.length)]); tronco.setColorAt(i, TRONCO); });
       for (const m of [copa, tronco]) { m.castShadow = true; m.frustumCulled = false; grupo.add(m); }
     }
-    sol.position.set(-raio * .75, raio * .35, raio * .95);
+    sol.position.set(-raio * .85, raio * .4, raio * .8);
     Object.assign(sol.shadow.camera, { left: -raio, right: raio, top: raio, bottom: -raio, near: 1, far: raio * 3 }); sol.shadow.camera.up.set(0, 0, 1); sol.shadow.camera.updateProjectionMatrix();
     chao.scale.set(raio * 2, raio * 2, 1); chao.frustumCulled = false;
     modelo.makeTranslation(o.x, o.y, 0).scale(new T.Vector3(esc, -esc, esc));
