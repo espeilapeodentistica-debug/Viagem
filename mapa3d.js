@@ -1,6 +1,6 @@
-// Prédios em 3D com three.js, por cima do mapa. As plantas vêm do OpenStreetMap: tudo branco e simples, menos os prédios das lojas da lista (detalhes.js) e os que têm banheiro, pintados de azul (banheiros.js).
+// Prédios em 3D com three.js, por cima do mapa. As plantas vêm do OpenStreetMap: tudo branco e simples, menos os prédios dos lugares e lojas do mapa, pintados de vinho (detalhes.js), e os que têm banheiro, pintados de azul (banheiros.js).
 import * as T from './vendor/three.js';
-import { Malha, acaso, alturaDetalhada, calcada, carro, detalhar, faixaPedestre, materialDetalhe, pessoa } from './detalhes.js';
+import { Malha, PINTADO, TETO_PINTADO, acaso, alturaDetalhada, calcada, carro, detalhar, faixaPedestre, materialDetalhe, pessoa } from './detalhes.js';
 
 const ZOOM_MINIMO = 14.2, LIMITE = 3000;
 const BRANCO = new T.Color('#ffffff'), TETO = new T.Color('#fdfdfc'), AZUL = new T.Color('#a5bcd6'), TETO_AZUL = new T.Color('#c5cbdd');
@@ -24,6 +24,27 @@ function distancia([x, y], anel) {
   return m;
 }
 
+// Até quantos metros do ponto procurar o prédio. As lojas vêm do mapa, com o ponto certo; os lugares prontos (data.js) são aproximados e podem ser um bairro, então valem mais longe, com preferência por prédio grande.
+const alcanceDe = pt => pt.tipo === 'live' ? 15 : pt.tipo === 'loja' || pt.meu ? 30 : 70;
+function acharPredio(predios, p, pt) {
+  const m = alcanceDe(pt), bairro = m > 30; let melhor = null, nota = Infinity;
+  for (const b of predios) {
+    const d = distancia(p, b.anel); if (d > m) continue;
+    const n = d === 0 ? -100 - b.h / 1000 : bairro ? d - Math.min(20, Math.sqrt(b.area) * .5) : d;
+    if (n < nota) { nota = n; melhor = b; }
+  }
+  return melhor;
+}
+
+// O mapa corta um prédio grande em pedaços (na borda dos blocos) e desenha torres em partes; quem está por dentro do mesmo prédio é pintado junto.
+function mesmoPredio(a, b) {
+  const entra = (p, q) => p.anel.some((v, i) => {
+    const w = p.anel[(i + 1) % p.anel.length], l = Math.hypot(w.x - v.x, w.y - v.y); if (l < 1) return false;
+    return dentro([(v.x + w.x) / 2 - (w.y - v.y) / l * .4, (v.y + w.y) / 2 + (w.x - v.x) / l * .4], q.anel);
+  });
+  return entra(a, b) || entra(b, a);
+}
+
 export function criar3d(mapa, { fonte, antesDe, aoMontar }) {
   const { MercatorCoordinate } = maplibregl;
   const cena = new T.Scene(), camera = new T.Camera(), grupo = new T.Group(), modelo = new T.Matrix4();
@@ -34,7 +55,7 @@ export function criar3d(mapa, { fonte, antesDe, aoMontar }) {
   // A luz de cima do three.js usa o eixo Y; aqui a altura é o eixo Z.
   cena.children[0].position.set(0, 0, 1);
   const comum = new T.MeshLambertMaterial({ vertexColors: true }), detalhe = materialDetalhe(), folha = new T.MeshLambertMaterial({ color: '#ffffff' });
-  const topos = new Map(), tetos = new Map();   // onde fica o topo do prédio de cada loja e de cada banheiro
+  const topos = new Map(), tetos = new Map();   // onde fica o topo do prédio de cada lugar e de cada banheiro
   let renderer = null, pontos = [], banheiros = [], sujo = true, feito = null, ligado = true;
 
   function limpar() { for (const o of [...grupo.children]) { grupo.remove(o); o.geometry.dispose(); o.dispose?.(); } }
@@ -47,16 +68,16 @@ export function criar3d(mapa, { fonte, antesDe, aoMontar }) {
     const preparar = coords => coords.map((anel, i) => {
       const ps = anel.slice(0, -1).map(local); return T.ShapeUtils.area(ps) < 0 === (i === 0) ? ps.reverse() : ps;   // fora: anti-horário; furos: horário
     }).filter(a => a.length > 2);
-    let predios = [];
+    let predios = []; const contornos = [];   // contorno de um prédio que o mapa desenha em partes
     for (const f of mapa.querySourceFeatures(fonte, { sourceLayer: 'building' })) {
-      if (f.properties.hide_3d) continue;
+      if (f.properties.hide_3d) { for (const coords of poligonos(f)) { const [c] = preparar(coords.slice(0, 1)); if (c) contornos.push(c); } continue; }
       for (const coords of poligonos(f)) {
         const p = local(coords[0][0]), longe = Math.hypot(p.x, p.y); if (longe > raio) continue;
         const aneis = preparar(coords); if (!aneis.length) continue;
         const n = aneis[0].length, x = aneis[0].reduce((s, q) => s + q.x, 0) / n, y = aneis[0].reduce((s, q) => s + q.y, 0) / n, area = T.ShapeUtils.area(aneis[0]);
         let h = +f.properties.render_height || 0;
         if (h <= 5) h = 5 + Math.min(11, Math.sqrt(area) * .3) + acaso(Math.round(coords[0][0][0] * 1e5), Math.round(coords[0][0][1] * 1e5)) * 4;   // sem altura no mapa: estimativa pelo tamanho
-        predios.push({ aneis, x, y, h, area, longe, base: +f.properties.render_min_height || 0 });
+        predios.push({ aneis, anel: aneis[0], x, y, h, area, longe, base: +f.properties.render_min_height || 0 });
       }
     }
     predios = predios.sort((a, b) => a.longe - b.longe).slice(0, LIMITE);
@@ -66,23 +87,29 @@ export function criar3d(mapa, { fonte, antesDe, aoMontar }) {
       for (const b of predios) { if (Math.abs(b.x - p.x) > 250 || Math.abs(b.y - p.y) > 250) continue; const d = distancia([p.x, p.y], b.aneis[0]); if (d < m || (d === 0 && m === 0 && b.h > melhor.h)) { m = d; melhor = b; } }
       return melhor;
     };
-    const acesos = new Set(); topos.clear();
+    const acesos = new Set(), ricos = new Set(), achados = []; topos.clear();
     for (const pt of pontos) {
-      const melhor = predioDe(pt, 30); if (!melhor) continue;
-      acesos.add(melhor); melhor.alto = alturaDetalhada(melhor.h);
-      topos.set(`${pt.lat},${pt.lon}`, { alto: melhor.alto, centro: new MercatorCoordinate(o.x + melhor.x * esc, o.y - melhor.y * esc).toLngLat() });
+      const p = local([pt.lon, pt.lat]); if (Math.hypot(p.x, p.y) > raio) continue;
+      const vizinhos = predios.filter(b => Math.abs(b.x - p.x) < 250 && Math.abs(b.y - p.y) < 250), b = acharPredio(vizinhos, [p.x, p.y], pt); if (!b) continue;
+      const contorno = contornos.find(c => dentro([b.x, b.y], c)), partes = vizinhos.filter(v => v === b || (contorno && dentro([v.x, v.y], contorno)) || mesmoPredio(v, b));
+      for (const v of partes) acesos.add(v);
+      if (partes.length > 1) b.topo = Math.max(...partes.map(v => v.h));
+      else if (['loja', 'comprar', 'comer'].includes(pt.tipo) || b.h >= 14) ricos.add(b);   // templo e casa baixa ficam com a altura real, sem virar prédio de lojas
+      achados.push([pt, p, b]);
     }
+    for (const b of ricos) b.alto = alturaDetalhada(b.h);
+    for (const [pt, p, b] of achados) topos.set(`${pt.lat},${pt.lon}`, { alto: b.alto || b.topo || b.h, centro: dentro([p.x, p.y], b.anel) ? pt : new MercatorCoordinate(o.x + b.x * esc, o.y - b.y * esc).toLngLat() });   // dois lugares no mesmo prédio: cada pino no seu ponto
     const azuis = new Set(); tetos.clear();
     for (const pt of banheiros) {
-      const b = predioDe(pt, 12); if (!b) continue; if (!acesos.has(b)) azuis.add(b);   // a loja da lista continua em vinho
+      const b = predioDe(pt, 12); if (!b) continue; if (!acesos.has(b)) azuis.add(b);   // o lugar continua em vinho
       const p = local([pt.lon, pt.lat]);
       tetos.set(`${pt.lat},${pt.lon}`, { alto: b.alto || b.h, centro: dentro([p.x, p.y], b.aneis[0]) ? pt : new MercatorCoordinate(o.x + b.x * esc, o.y - b.y * esc).toLngLat() });
     }
     limpar();
     const simples = new Malha(), rico = new Malha();
-    for (const b of predios) if (acesos.has(b)) detalhar(rico, b, dentro); else simples.predio(b.aneis, b.base, b.h, ...(azuis.has(b) ? [AZUL, TETO_AZUL] : [BRANCO, TETO]));
+    for (const b of predios) if (ricos.has(b)) detalhar(rico, b, dentro); else simples.predio(b.aneis, b.base, b.h, ...(acesos.has(b) ? [PINTADO, TETO_PINTADO] : azuis.has(b) ? [AZUL, TETO_AZUL] : [BRANCO, TETO]));
     const livre = q => Math.hypot(...q) < raio && !predios.some(b => Math.abs(b.x - q[0]) < 60 && Math.abs(b.y - q[1]) < 60 && dentro(q, b.aneis[0]));
-    for (const b of acesos) calcada(rico, b, livre);
+    for (const b of ricos) calcada(rico, b, livre);
     // árvores decorativas nos parques e nas avenidas
     const arvores = [], perto = [], ruas = [], nos = new Map(), chave = p => `${Math.round(p.x)},${Math.round(p.y)}`;
     for (const f of mapa.querySourceFeatures(fonte, { sourceLayer: 'transportation' })) {
@@ -133,7 +160,7 @@ export function criar3d(mapa, { fonte, antesDe, aoMontar }) {
     modelo.makeTranslation(o.x, o.y, 0).scale(new T.Vector3(esc, -esc, esc));
     if (renderer) renderer.shadowMap.needsUpdate = true;
     feito = { c, zoom, raio }; sujo = false;
-    api.estado = { predios: predios.length, acesos: acesos.size, azuis: azuis.size, arvores: arvores.length, carros, gente };
+    api.estado = { predios: predios.length, acesos: acesos.size, ricos: ricos.size, azuis: azuis.size, arvores: arvores.length, carros, gente };
     aoMontar(); mapa.triggerRepaint();
   }
   const camada = {
@@ -161,14 +188,16 @@ export function criar3d(mapa, { fonte, antesDe, aoMontar }) {
   incluir();
   const api = {
     estado: null, topos, tetos, azul: '',
-    destacar(ps) { const k = JSON.stringify(ps); if (k === api.chave) return; api.chave = k; pontos = ps; sujo = true; conferir(); },
+    destacar(ps) { const k = JSON.stringify(ps.map(p => `${p.tipo},${p.lat},${p.lon}`).sort()); if (k === api.chave) return; api.chave = k; pontos = ps; sujo = true; conferir(); },
     pintar(ps) { const k = ps.map(p => `${p.lat},${p.lon}`).join(); if (k === api.azul) return; api.azul = k; banheiros = ps; sujo = true; conferir(); },   // refazer tudo é caro: só quando a lista muda
     // as plantas dos mesmos prédios, para o mapa plano
     plantas(ps) {
       const k = Math.cos(mapa.getCenter().lat * Math.PI / 180) * 111320, m = ([lon, lat]) => ({ x: lon * k, y: lat * 111320 }), r = new Set();
-      const todas = mapa.querySourceFeatures(fonte, { sourceLayer: 'building' }).flatMap(f => f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : []).map(c => ({ c, anel: c[0].map(m) }));
+      const todas = mapa.querySourceFeatures(fonte, { sourceLayer: 'building' }).flatMap(f => f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : []).map(c => ({ c, anel: c[0].map(m) })).map(b => ({ ...b, h: 0, area: Math.abs(T.ShapeUtils.area(b.anel)) }));
       for (const pt of ps) {
-        const p = m([pt.lon, pt.lat]); let perto = 12, melhor = null;
+        const p = m([pt.lon, pt.lat]);
+        if (pt.tipo) { const b = acharPredio(todas.filter(b => Math.abs(b.anel[0].x - p.x) < 250 && Math.abs(b.anel[0].y - p.y) < 250), [p.x, p.y], pt); if (b) r.add(b.c); continue; }
+        let perto = 12, melhor = null;
         for (const b of todas) { if (Math.abs(b.anel[0].x - p.x) > 250 || Math.abs(b.anel[0].y - p.y) > 250) continue; const d = distancia([p.x, p.y], b.anel); if (d < perto) { perto = d; melhor = b; } }
         if (melhor) r.add(melhor.c);
       }
