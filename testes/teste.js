@@ -84,6 +84,13 @@ const km = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat 
   const copia = await p.evaluate(() => localStorage.viagem); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.click('#btn-fechar');
   await p.click('[data-ir=roteiro]'); await p.click('#aba-roteiro summary'); await p.fill('#colar', 'oi'); await p.click('#btn-colar'); await p.getByText('Nada foi alterado').waitFor();
   await p.fill('#colar', copia); await p.click('#btn-colar'); assert.equal(await p.locator('#dias [data-id]').count(), 4); assert.equal(await cid(), 'Matsumoto');
+  // texto só com compras: soma, sem repetir nem mexer no resto
+  const antes = await p.evaluate(() => JSON.parse(localStorage.viagem)), soCompras = JSON.stringify({ compras: [{ item: ' kit kat de MATCHA', loja: 'don quijote' }, { item: 'Kit Kat de matcha', loja: 'Daiso' }, { item: 'Item de teste', loja: 'Daikoku Drug', nota: 'n' }, { item: 'Item de teste', loja: 'Daikoku Drug' }] });
+  await p.fill('#colar', soCompras); await p.click('#btn-colar'); await p.getByText('2 itens novos').waitFor();
+  const depois = await p.evaluate(() => JSON.parse(localStorage.viagem));
+  assert.deepEqual({ ...depois, compras: depois.compras.slice(0, 3) }, antes); assert.deepEqual(depois.compras.slice(3).map(c => c.loja), ['Daiso', 'Daikoku Drug']);
+  await p.fill('#colar', soCompras); await p.click('#btn-colar'); await p.getByText('já estavam').waitFor(); assert.equal(await p.locator('#compras li').count(), 5);
+  await p.fill('#colar', '{"compras":[]}'); await p.click('#btn-colar'); await p.getByText('Nada foi alterado').waitFor(); assert.equal(await p.locator('#compras li').count(), 5);
   // longe do Japão
   await ctx.setGeolocation({ latitude: -23.55, longitude: -46.63 }); await p.click('[data-ir=mapa]'); await p.click('#btn-local'); await p.getByText('Você está a').waitFor();
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);

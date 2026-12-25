@@ -8,7 +8,7 @@ App para usar no celular durante a viagem: mapa da cidade escolhida com a sua lo
 
 São arquivos estáticos, sem compilação. Para testar no computador: `python3 -m http.server` e abra `http://localhost:8000`. No celular, a localização só funciona em um endereço `https`.
 
-O roteiro e as compras ficam guardados só no aparelho. As cidades e lojas conhecidas estão em `data.js`; os pinos são aproximados.
+O roteiro e as compras ficam guardados só no aparelho. Em Roteiro, "Cópia dos meus dados" recupera uma cópia completa (substitui tudo) ou soma uma lista de compras à atual, se o texto tiver só `{"compras":[{"item":"...","loja":"...","nota":"..."}]}`. As cidades e lojas conhecidas estão em `data.js`; os pinos são aproximados.
 
 Teste: `node testes/teste.js` (precisa do Playwright; as respostas da internet são simuladas).
 

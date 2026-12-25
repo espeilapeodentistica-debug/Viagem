@@ -171,6 +171,7 @@ const LOJAS = {
   'Matsumoto Kiyoshi': ['マツモトキヨシ', 'matsumoto ?kiyoshi'],
   'Sundrug': ['サンドラッグ', 'sundrug'],
   'Welcia': ['ウエルシア', 'welcia'],
+  'Daikoku Drug': ['ダイコクドラッグ', 'daikoku ?drug'],
   'Cosme Store': ['@cosme', 'アットコスメ'],
   'Pokémon Center': ['ポケモンセンター', 'ポケモンストア', 'pok.{1,2}mon (center|store)'],
   'Nintendo': ['nintendo', 'ニンテンドー'],

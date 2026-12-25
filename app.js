@@ -422,10 +422,18 @@ $('#btn-colar').onclick = () => {
   try {
     const n = JSON.parse($('#colar').value), num = Number.isFinite;
     const lista = v => Array.isArray(v) ? v : [];
+    const compras = lista(n.compras).filter(c => c?.item).map(c => ({ id: novoId(), item: String(c.item).trim(), loja: String(c.loja || '').trim(), nota: String(c.nota || ''), ok: !!c.ok }));
+    // Texto só com compras: soma à lista, sem repetir item da mesma loja e sem mexer no resto.
+    if (compras.length && Object.keys(n).join() === 'compras') {
+      const chave = c => JSON.stringify([c.item.trim().toLowerCase(), c.loja.trim().toLowerCase()]), ja = new Set(S.compras.map(chave));
+      const novas = compras.filter(c => !ja.has(chave(c)) && ja.add(chave(c)));
+      S.compras.push(...novas); salvar(); $('#colar').value = ''; desenhar(); verificarLojas();
+      return avisar('#msg-dados', !novas.length ? 'Esses itens já estavam na sua lista de compras.' : novas.length === 1 ? 'Pronto, 1 item novo na lista de compras.' : `Pronto, ${novas.length} itens novos na lista de compras.`);
+    }
     const cids = lista(n.cidades).filter(c => c?.id && c.nome && num(c.lat) && num(c.lon)).map(c => ({ id: String(c.id), nome: String(c.nome), jp: String(c.jp || ''), cor: /^#[0-9a-f]{6}$/i.test(c.cor) ? c.cor : '#3f51b5', lat: c.lat, lon: c.lon, raio: num(c.raio) ? c.raio : 8000, lugares: [] }));
     const novo = {
       dias: lista(n.dias).filter(d => /^\d{4}-\d\d-\d\d$/.test(d?.data) && d.cidade).map(d => ({ id: novoId(), data: d.data, cidade: String(d.cidade), nota: String(d.nota || '') })),
-      compras: lista(n.compras).filter(c => c?.item).map(c => ({ id: novoId(), item: String(c.item), loja: String(c.loja || ''), nota: String(c.nota || ''), ok: !!c.ok })),
+      compras,
       aqui: n.aqui?.cidade ? { cidade: String(n.aqui.cidade) } : null, cidades: cids, extras: {}, vistos: n.vistos && typeof n.vistos === 'object' ? n.vistos : {},
     };
     for (const [k, v] of Object.entries(n.extras || {})) novo.extras[k] = lista(v).filter(x => x?.nome && num(x.lat) && num(x.lon)).map(x => ({ nome: String(x.nome), tipo: ['ver', 'comer', 'comprar'].includes(x.tipo) ? x.tipo : 'ver', lat: x.lat, lon: x.lon, dica: String(x.dica || '') }));
