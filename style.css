@@ -107,3 +107,18 @@ dialog #form-cidade{padding:0}#btn-fechar{flex:none;min-height:48px;border:1px s
 #mostrar-jp{font-size:clamp(34px,11vw,64px);font-weight:700;line-height:1.35;overflow-wrap:anywhere}
 #mostrar-som,#mostrar-pt{font-size:18px;color:var(--cinza)}#mostrar-som:empty{display:none}
 #mostrar button{min-height:52px;margin-top:12px;border:0;border-radius:8px;background:var(--tinta);color:#fff;font-weight:700}
+
+/* Código de barras */
+#btn-codigo{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 32px);min-height:56px;margin:14px 16px 0;border:0;border-radius:8px;background:var(--tinta);color:#fff;font-weight:700;font-size:17px}
+#btn-codigo svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2}
+#codigo{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+#codigo p{margin:0}#codigo form{padding:0}#codigo .aviso{margin:0}
+#leitor,#produto{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow-y:auto}
+#visor{position:relative;flex:0 0 auto;height:46dvh;border-radius:10px;overflow:hidden;background:#000}
+#visor video{width:100%;height:100%;object-fit:cover}
+#visor i{position:absolute;inset:30% 8%;border:3px solid #fff;border-radius:10px;box-shadow:0 0 0 100vmax #0007}
+#codigo .botao,#btn-outro,#btn-codigo-fechar,#btn-na-lista{display:grid;place-items:center;flex:none;min-height:48px;border:1px solid #9aa0a8;border-radius:8px;background:#fff;font-weight:700;margin:0;font-size:16px;color:var(--tinta);cursor:pointer}
+#codigo .botao{position:relative}#codigo .botao:focus-within{outline:3px solid var(--eu)}#foto-codigo{position:absolute;inset:0;opacity:0;cursor:pointer}
+#p-foto{align-self:center;height:150px;max-width:100%;object-fit:contain}
+#p-nome{font-size:22px;overflow-wrap:anywhere}#p-codigo,#p-traduzir{color:var(--cinza);font-size:15px}#p-marca:empty{display:none}
+#p-sites .cartao{text-decoration:none;color:inherit;border:1px solid var(--linha);border-radius:8px;margin-bottom:8px}#p-sites b{color:var(--eu)}

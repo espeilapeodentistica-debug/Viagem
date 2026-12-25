@@ -2,9 +2,18 @@
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const { CIDADES, DESTAQUES } = require('../data.js');
 const raiz = path.join(__dirname, '..'), fotos = process.env.FOTOS;
-const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json' };
 const srv = http.createServer((q, r) => { const f = path.join(raiz, q.url === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': tipos[path.extname(f)] || 'text/plain' }); r.end(b); }); });
 const km = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat * Math.PI / 180)) * 111;
+const JAN = '4987241169658';
+// Desenha um código EAN-13 no meio de uma imagem de 1280x720; sem número, só o fundo.
+async function desenharCodigo(p, n, tipo) {
+  const L = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'], P = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'];
+  const R = s => [...s].map(b => 1 - b).join(''), G = s => [...R(s)].reverse().join('');
+  const barras = n && `101${[...n.slice(1, 7)].map((d, i) => P[n[0]][i] === 'L' ? L[d] : G(L[d])).join('')}01010${[...n.slice(7)].map(d => R(L[d])).join('')}101`;
+  const s = await p.evaluate(([barras, tipo]) => { const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const x = c.getContext('2d'); x.fillStyle = '#e9e4da'; x.fillRect(0, 0, 1280, 720); x.fillStyle = '#fff'; x.fillRect(400, 250, 480, 220); x.fillStyle = '#111'; [...barras].forEach((b, i) => +b && x.fillRect(450 + i * 4, 270, 4, 180)); return c.toDataURL(tipo, .95).split(',')[1]; }, [barras, tipo]);
+  return Buffer.from(s, 'base64');
+}
 (async () => {
   for (const c of CIDADES) for (const l of c.lugares) assert(km(c, { lat: l[2], lon: l[3] }) < 40, `${l[0]} longe de ${c.nome}`);
   for (const c of CIDADES.filter(c => c.base)) for (const l of c.lugares) assert(l && km(c, { lat: l[2], lon: l[3] }) < 4, `${l?.[0]} longe de ${c.nome}`);
@@ -107,6 +116,26 @@ const km = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat 
   await p.fill('#q-guia', '詰め替え'); assert.equal(await p.locator('#guia .cartao').count(), 2); await p.fill('#q-guia', 'xyz'); await p.getByText('Não achei no guia').waitFor();
   await p.fill('#q-guia', 'melano'); await p.click('#guia .cartao'); assert.equal(await p.textContent('#mostrar-jp'), 'メラノCCはありますか？'); await p.click('#mostrar button');
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  // código de barras: foto, digitado, sem câmera, lista de compras
+  let ficha = { status: 0 }; await p.route(/openfoodfacts/, r => r.fulfill({ json: ficha }));
+  await p.click('#btn-codigo'); await p.getByText('Não consegui abrir a câmera').waitFor(); await foto('sem-camera');
+  await p.fill('#c-codigo', '4987241169657'); await p.click('#form-codigo button'); await p.getByText('Confira os números').waitFor();
+  await p.setInputFiles('#foto-codigo', { name: 'x.png', mimeType: 'image/png', buffer: await desenharCodigo(p, '', 'image/png') }); await p.getByText('Não achei o código na foto').waitFor();
+  ficha = { status: 1, product: { product_name: '<b>Melano CC</b>', brands: 'Rohto', quantity: '20 ml' } };
+  await p.setInputFiles('#foto-codigo', { name: 'x.png', mimeType: 'image/png', buffer: await desenharCodigo(p, JAN, 'image/png') }); await p.getByText('<b>Melano CC</b>').waitFor(); await foto('produto');
+  assert.equal(await p.locator('#p-sites a').first().getAttribute('href'), `https://www.cosme.com/products/list.php?name=${JAN}`);
+  await p.click('#btn-na-lista'); assert.equal(await p.inputValue('#c-item'), '<b>Melano CC</b>'); assert.equal(await p.inputValue('#c-nota'), `Código ${JAN}`);
+  ficha = { status: 0 }; await p.click('[data-ir=loja]'); await p.click('#btn-codigo'); await p.fill('#c-codigo', '4987241 168583'); await p.click('#form-codigo button'); await p.getByText('Veja o produto nos sites abaixo').waitFor();
+  await p.click('#btn-outro'); await p.fill('#c-codigo', '2000000000008'); await p.click('#form-codigo button'); await p.getByText('Código próprio da loja').waitFor(); assert.equal(await p.locator('#p-sites a').count(), 0); await p.click('#btn-codigo-fechar');
+  // câmera de mentira, com o código filmado
+  const filme = path.join(require('os').tmpdir(), `codigo-${process.pid}.mjpeg`); fs.writeFileSync(filme, await desenharCodigo(p, JAN, 'image/jpeg'));
+  const bc = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${filme}`] });
+  const cc = await bc.newContext({ viewport: { width: 390, height: 844 }, permissions: ['camera'], serviceWorkers: 'block' }), k = await cc.newPage(); k.on('pageerror', e => erros.push(e.message));
+  await cc.route(/^https:/, r => r.abort()); await k.goto(url); await k.click('[data-cidade=toquio]'); await k.click('[data-ir=loja]'); await k.click('#btn-codigo');
+  await k.waitForFunction(() => document.querySelector('#video').videoWidth > 0); if (fotos) await k.screenshot({ path: path.join(fotos, 'camera.png') });
+  await k.getByText(`Código ${JAN}`).waitFor({ timeout: 15000 }); assert.equal(await k.evaluate(() => camera), null, 'câmera ficou ligada');
+  await k.click('#btn-outro'); await k.click('#btn-codigo-fechar'); await k.waitForTimeout(800); assert.equal(await k.evaluate(() => camera), null); assert.equal(await k.locator('#codigo[open]').count(), 0);
+  await bc.close(); fs.unlinkSync(filme);
   // longe do Japão
   await ctx.setGeolocation({ latitude: -23.55, longitude: -46.63 }); await p.click('[data-ir=mapa]'); await p.click('#btn-local'); await p.getByText('Você está a').waitFor();
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);

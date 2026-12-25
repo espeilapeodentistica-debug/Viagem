@@ -73,6 +73,7 @@
       </details>
       <p id="msg-cotacao" class="aviso" role="status" hidden></p>
     </div>
+    <button id="btn-codigo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 8v8M10.500 8v8M13.500 8v8M17 8v8"/></svg>Ler código de barras</button>
     <form id="form-guia"><label for="q-guia">Procurar no guia</label><input id="q-guia" type="search" placeholder="refil, tamanho, 詰め替え" autocomplete="off" enterkeyhint="search"></form>
     <div id="partes" class="fichas" role="group" aria-label="Partes do guia"></div>
     <div id="guia"></div>
@@ -134,11 +135,37 @@
   <button type="button">Fechar</button>
 </dialog>
 
+<dialog id="codigo" aria-label="Código de barras">
+  <div id="leitor">
+    <div id="visor"><video id="video" playsinline muted autoplay></video><i></i></div>
+    <p>Aponte para o código de barras do produto.</p>
+    <p id="msg-codigo" class="aviso" role="status" hidden></p>
+    <form id="form-codigo" class="linha">
+      <label for="c-codigo">Ou digite os números</label>
+      <input id="c-codigo" inputmode="numeric" autocomplete="off" enterkeyhint="search" required>
+      <button type="submit">Procurar</button>
+    </form>
+    <label class="botao">Usar uma foto<input id="foto-codigo" type="file" accept="image/*"></label>
+  </div>
+  <div id="produto" hidden>
+    <img id="p-foto" alt="" referrerpolicy="no-referrer" hidden>
+    <h2 id="p-nome" aria-live="polite"></h2>
+    <p id="p-marca"></p>
+    <p id="p-codigo"></p>
+    <div id="p-sites"></div>
+    <p id="p-traduzir">As páginas abrem em japonês. Use a tradução do navegador para ler em português.</p>
+    <button id="btn-na-lista" type="button">Pôr na lista de compras</button>
+    <button id="btn-outro" type="button">Ler outro código</button>
+  </div>
+  <button id="btn-codigo-fechar" type="button">Fechar</button>
+</dialog>
+
 <script src="vendor/maplibre-gl.js"></script>
 <script src="data.js"></script>
 <script src="estilo.js"></script>
 <script src="app.js"></script>
 <script src="guia.js"></script>
 <script src="loja.js"></script>
+<script src="codigo.js"></script>
 </body>
 </html>

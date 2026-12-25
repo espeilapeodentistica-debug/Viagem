@@ -74,7 +74,7 @@ $('#guia').onclick = e => {
   $('#mostrar-som').textContent = som || ''; $('#mostrar').showModal();
 };
 $('#mostrar').onclick = () => $('#mostrar').close();
-$('#fontes').innerHTML = GUIA.fontes.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' ') + ' <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>';
+$('#fontes').innerHTML = GUIA.fontes.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' ') + ' <a href="https://world.openbeautyfacts.org/data" target="_blank" rel="noopener">Produtos: Open Food Facts e Open Beauty Facts (ODbL)</a> <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>';
 
 desenharGuia(); desenharCotacao(); atualizarCotacao();
 addEventListener('online', () => atualizarCotacao());
