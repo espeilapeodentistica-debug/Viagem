@@ -4,7 +4,7 @@
 @font-face{font-family:"Playfair Display";src:url(vendor/playfair.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Roboto Mono";src:url(vendor/roboto-mono.woff2) format("woff2");font-weight:100 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Manuscrita;src:url(vendor/manuscrita.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{color-scheme:light;--texto:Quicksand,-apple-system,"Hiragino Sans",system-ui,"Segoe UI",Roboto,sans-serif;--titulo:"Playfair Display","Hiragino Mincho ProN",Georgia,serif;--mono:"Roboto Mono",ui-monospace,Menlo,"Hiragino Sans",monospace;--mao:Manuscrita,"Playfair Display",cursive;--tinta:#231815;--cinza:#4a2e27;--linha:#beb09480;--borda:#967563;--amarelo:#f5efc6;--fundo:#f7f4ed;--papel:#ffffff;--acao:#561019;--destaque:#711023;--lavanda:#c5cbdd;--azul:#a5bcd6;--moca:#beb094;--link:#711023;--topo:90px;--nav:calc(76px + max(env(safe-area-inset-bottom),8px));--sombra:0 10px 30px #4a2e2726,0 1px 3px #4a2e2726}
+:root{color-scheme:light;--texto:Quicksand,-apple-system,"Hiragino Sans",system-ui,"Segoe UI",Roboto,sans-serif;--titulo:"Playfair Display","Hiragino Mincho ProN",Georgia,serif;--mono:"Roboto Mono",ui-monospace,Menlo,"Hiragino Sans",monospace;--mao:Manuscrita,"Playfair Display",cursive;--tinta:#231815;--cinza:#4a2e27;--linha:#beb09480;--borda:#967563;--amarelo:#f5efc6;--fundo:#f7f4ed;--papel:#ffffff;--acao:#561019;--destaque:#711023;--lavanda:#c5cbdd;--azul:#a5bcd6;--moca:#beb094;--link:#711023;--topo:90px;--quadro:78px;--nav:calc(76px + max(env(safe-area-inset-bottom),8px));--sombra:0 10px 30px #4a2e2726,0 1px 3px #4a2e2726}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{position:relative;background:var(--fundo);color:var(--tinta);font:500 16px/1.45 var(--texto);overflow:hidden}
@@ -32,10 +32,21 @@ main>section{top:calc(var(--topo) + 2px);overflow-y:auto;-webkit-overflow-scroll
 #mapa-caixa::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--topo) + 70px);background:linear-gradient(var(--fundo) 35%,#f7f4ed00);pointer-events:none}
 #mapa{position:absolute;inset:0;background:var(--fundo)}
 #mapa .maplibregl-ctrl-top-right{top:calc(var(--topo) + 2px);z-index:2}
-#lista-caixa{position:absolute;z-index:3;left:12px;right:12px;bottom:var(--nav);height:39dvh;overflow-y:auto;background:var(--papel);border-radius:26px;box-shadow:var(--sombra);padding-bottom:8px}
-.cheio #lista-caixa{display:none}
-#botoes-mapa{position:absolute;z-index:2;left:12px;right:12px;bottom:calc(var(--nav) + 39dvh + 10px);display:flex;gap:6px;pointer-events:none}
-.cheio #botoes-mapa{bottom:calc(var(--nav) + 10px)}
+/* O quadro dos lugares: recolhido, só com os filtros; com um lugar; ou com a lista. app.js põe a altura dele em --quadro. */
+#lista-caixa{position:absolute;z-index:3;left:12px;right:12px;bottom:var(--nav);overflow-y:auto;background:var(--papel);border-radius:26px;box-shadow:var(--sombra)}
+.mirando #lista-caixa{display:none}
+#btn-puxar{position:sticky;top:0;z-index:3;display:block;width:100%;height:20px;padding:0;border:0;background:var(--papel);touch-action:none}
+#btn-puxar::before{content:"";display:block;width:40px;height:5px;margin:auto;border-radius:3px;background:var(--moca)}
+#btn-fechar-lugar{display:none;position:absolute;z-index:4;top:12px;right:6px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--cinza);font-size:26px;line-height:1}
+@media(max-width:799px){
+#lista-caixa{max-height:max(200px,min(46dvh,100dvh - var(--topo) - var(--nav) - 130px))}
+[data-quadro=lista] #lista-caixa{height:100dvh;padding-bottom:8px}
+[data-quadro=fechado] #lista-caixa>:not(#btn-puxar,#filtros,#caminho,.fala),[data-quadro=lugar] #lista-caixa>:not(#btn-puxar,#btn-fechar-lugar,#lugares,#caminho),[data-quadro=lugar] #lugares>li:not(.ativo){display:none}
+[data-quadro=fechado] #lista-caixa>.fala{margin:0 12px 12px}
+[data-quadro=lugar] #btn-fechar-lugar{display:block}
+[data-quadro=lugar] #lugares>li{margin:0;padding:0 16px 4px;background:none}[data-quadro=lugar] #lugares .topo{padding-right:36px}[data-quadro=lugar] #lugares>li:has(.amar) .topo{padding-right:88px}[data-quadro=lugar] .amar{top:-10px;right:48px}
+}
+#botoes-mapa{position:absolute;z-index:2;left:12px;right:12px;bottom:calc(var(--nav) + var(--quadro) + 10px);display:flex;gap:6px;pointer-events:none}
 .flutua{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 10px;border:0;border-radius:22px;background:var(--papel);font-weight:700;font-size:14px;white-space:nowrap;box-shadow:var(--sombra);pointer-events:auto}
 #btn-local{margin-right:auto;color:var(--link)}
 .sem-mapa{position:absolute;inset:calc(var(--topo) + 10px) 16px auto;margin:0;background:var(--papel);padding:12px 16px;border-radius:18px}
@@ -43,7 +54,7 @@ main>section{top:calc(var(--topo) + 2px);overflow-y:auto;-webkit-overflow-scroll
 .fichas{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}
 .fichas button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--amarelo);font-weight:600}
 .fichas button[aria-pressed=true]{background:var(--acao);color:var(--papel)}
-#filtros{position:sticky;top:0;z-index:2;background:var(--papel)}
+#filtros{position:sticky;top:20px;z-index:2;padding-top:2px;background:var(--papel);touch-action:pan-x}
 
 ul{list-style:none;margin:0;padding:0}
 #lugares>li,#achados-lugar>li{padding:10px 12px;margin:0 8px;border-radius:20px}
@@ -60,7 +71,7 @@ li.ativo{background:var(--amarelo)}
 .acoes a,.acoes button{display:inline-flex;align-items:center;min-height:44px;border:0;background:none;padding:0;color:var(--link);font-weight:600;text-decoration:none}
 .vazio{padding:20px 16px;color:var(--cinza)}
 .aviso{margin:0;padding:12px 16px;background:var(--lavanda);color:var(--tinta);border-radius:16px}
-#aviso-local,#sem-rede{margin:12px 12px 0}
+#aviso-local,#sem-rede{margin:4px 12px 12px}
 .resumo{margin:0;padding:8px 8px 16px;font:400 22px/1.45 var(--mao);-webkit-text-stroke:.35px}
 
 form:not([method]){padding:14px 16px;display:grid;gap:4px}
@@ -161,7 +172,7 @@ dialog[open]{display:flex;flex-direction:column;gap:10px}dialog h2{font-family:v
 .pino.live{width:26px;height:26px;background:var(--borda)}
 .pino.ativo{outline:4px solid #71102359;z-index:3}.pino.visto{opacity:.55}
 .eu{width:22px;height:22px;border-radius:50%;background:var(--azul);border:4px solid var(--tinta);box-shadow:0 0 0 3px var(--papel),0 0 0 12px #a5bcd680}
-@media(min-width:800px){#placa,nav{right:auto;width:380px}#lista-caixa{right:auto;width:380px;top:calc(var(--topo) + 10px);height:auto}#botoes-mapa,.cheio #botoes-mapa{bottom:16px;left:404px}main>section:not(#aba-mapa){right:auto;width:404px}}
+@media(min-width:800px){#placa,nav{right:auto;width:380px}#lista-caixa{right:auto;width:380px;top:calc(var(--topo) + 10px);height:auto}#botoes-mapa{bottom:16px;left:404px}#btn-puxar,#btn-tamanho{display:none}#filtros{top:0;padding-top:12px}main>section:not(#aba-mapa){right:auto;width:404px}}
 
 /* Na loja */
 #conversor{padding:14px 16px 4px}
@@ -375,7 +386,7 @@ nav .ic{width:27px;height:27px}nav button[aria-current],.fichas button[aria-pres
 #conversor summary{gap:10px}
 #escolha-lista button{justify-content:flex-start}#escolha-lista button span{margin-left:auto}#escolha-lista .ic{width:32px;height:32px;stroke-width:2}
 .com-ic{grid-template-columns:34px 1fr;column-gap:14px}.com-ic>.ic{grid-row:1/3;align-self:center;width:34px;height:34px;stroke-width:2}
-@media(max-width:420px){#botoes-mapa{gap:4px}.flutua{gap:5px;padding:0 9px 0 8px;font-size:13px}.flutua .ic{width:18px;height:18px}}
+@media(max-width:420px){#botoes-mapa{gap:4px}.flutua{gap:5px;padding:0 9px 0 8px;font-size:13px}.flutua .ic{width:18px;height:18px}}@media(max-width:350px){#btn-local .ic,#btn-3d .ic,#btn-tamanho .ic{display:none}}
 #familia-caixa h2,#familia-caixa button,#btn-nova-reserva,#btn-enviar,#btn-tenho-codigo{display:flex;align-items:center;justify-content:center;gap:10px}#familia-caixa h2{justify-content:flex-start}#btn-tenho-codigo[hidden],#btn-nova-reserva[hidden]{display:none}
 #familia-caixa h2 .ic{width:32px;height:32px}#familia-caixa .principal,#btn-nova-reserva,#btn-enviar{--i:var(--azul)}
 #copia-reservas summary{gap:10px;justify-content:flex-start}#copia-reservas summary::after{margin-left:auto}

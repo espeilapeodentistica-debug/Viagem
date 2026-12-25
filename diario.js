@@ -202,7 +202,6 @@ $('#fotos').onclose = () => { galeria?.urls.forEach(u => URL.revokeObjectURL(u))
 let trajeto = null, passos = [];
 function verCaminho(data) {
   const ps = pontosDoDia(itensDoDia(data)); if (!ps.length) return; irPara('mapa'); trajeto = ps;
-  if ($('#aba-mapa').classList.contains('cheio')) alternarTamanho();
   $('#caminho-titulo').textContent = dataBonita(data); $('#caminho-passos').innerHTML = ps.map((p, i) => `<li><button type="button" data-passo="${i}"><b>${i + 1}</b><span>${esc(p.nome)}</span>${p.hora ? `<time>${esc(p.hora)}</time>` : ''}</button></li>`).join('');
   $('#aba-mapa').classList.add('caminho'); $('#caminho').hidden = false; $('#lista-caixa').scrollTop = 0; medir(); if (!mapa) return;
   predios?.ligar(false); mexeu = true; tracarCaminho();

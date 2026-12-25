@@ -252,7 +252,7 @@ async function desenharCodigo(p, n, tipo) {
   };
   const banheiros3d = [[.0008, .0006], [-.0011, -.0009], [.0016, -.0013], [-.0006, .0017], [.0004, -.0021]].map(([a, o]) => ({ lat: 35.6595 + a, lon: 139.6980 + o, tags: { amenity: 'toilets' } }));
   const acesos = (g, n) => g.waitForFunction(n => predios?.estado?.acesos === n && predios.estado.predios > 100, n);
-  const g = await abrir(); await acesos(g, 1); await g.click('#btn-tamanho'); await g.waitForTimeout(1500); if (fotos) await g.screenshot({ path: path.join(fotos, '3d.png') });
+  const g = await abrir(); await acesos(g, 1); await g.waitForTimeout(1500); if (fotos) await g.screenshot({ path: path.join(fotos, '3d.png') });
   const semIcones = v => g.evaluate(async v => { mapa.setLayoutProperty('banheiros', 'visibility', v ? 'none' : 'visible'); await new Promise(ok => setTimeout(ok, 300)); }, v);   // o mini ícone do banheiro também tem vinho
   const vinho = async () => { await semIcones(true); const s = (await g.locator('#mapa canvas').screenshot({ style: 'body *{visibility:hidden!important}#mapa canvas{visibility:visible!important}' })).toString('base64'); await semIcones(false); return g.evaluate(async s => { const i = new Image(); i.src = `data:image/png;base64,${s}`; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k] > 70 && d[k + 1] < d[k] * .5 && d[k + 2] < d[k] * .6) n++; return n; }, s); };
   assert(await vinho() > 250, 'o prédio da loja não apareceu');

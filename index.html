@@ -20,7 +20,7 @@
 <header id="placa" aria-live="polite"></header>
 
 <main>
-  <section id="aba-mapa" aria-label="Mapa">
+  <section id="aba-mapa" aria-label="Mapa" data-quadro="fechado">
     <div id="mapa-caixa">
       <div id="mapa"></div>
       <div id="mira" aria-hidden="true"></div>
@@ -33,10 +33,12 @@
         <button id="btn-encontro" class="flutua" type="button" hidden>Marcar encontro</button>
         <button id="btn-local" class="flutua" type="button"><span>Onde estou</span></button>
         <button id="btn-3d" class="flutua" type="button">Ver em 2D</button>
-        <button id="btn-tamanho" class="flutua" type="button" aria-pressed="false">Ampliar</button>
+        <button id="btn-tamanho" class="flutua" type="button" aria-controls="lista-caixa" aria-expanded="false">Ver lista</button>
       </div>
     </div>
     <div id="lista-caixa">
+      <button id="btn-puxar" type="button" aria-label="Abrir ou fechar a lista de lugares"></button>
+      <button id="btn-fechar-lugar" type="button" aria-label="Fechar este lugar">×</button>
       <p id="sem-rede" class="aviso" role="status" hidden></p>
       <div id="caminho" hidden>
         <header><h2 id="caminho-titulo"></h2><button id="btn-caminho-fechar" type="button">Fechar</button></header>
