@@ -64,22 +64,36 @@ li.ativo{background:var(--fundo)}
 form:not([method]){padding:14px 16px;display:grid;gap:4px}
 form.linha{grid-template-columns:1fr auto;gap:6px 8px}form.linha label{grid-column:1/-1}
 /* Subtítulos em DM Mono, com letras espaçadas */
-label,#guia h2,#escolha-lista h3,#placa .quando,.dist{font:500 13px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+label,.subtitulo,#guia h2,#escolha-lista h3,#placa .quando,.dist{font:500 13px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
 .dist,#placa .quando{font-size:12px;letter-spacing:.03em}
 label{margin-top:6px}
 input,select,textarea{width:100%;min-height:48px;padding:8px 14px;border:1px solid #8b94a1;border-radius:16px;background:#fff;-webkit-appearance:none;appearance:none}
 input[type=checkbox]{appearance:auto;-webkit-appearance:auto;width:26px;min-height:26px;height:26px;margin:0;accent-color:var(--tinta)}
 form button[type=submit],:where(#aba-roteiro,#conversor) details button{min-height:48px;border:0;border-radius:24px;background:var(--tinta);color:#fff;font-weight:700;padding:0 20px}
-#form-compra,#form-dia,#conversor,#aba-roteiro details,#compras>li,#dias>li,#guia .cartao{background:#fff;border-radius:22px;box-shadow:0 4px 16px #2b3a5412}
-#form-compra,#form-dia{margin-bottom:14px}
+#novo-item,#lojas-setor>li:not(.vazio),#form-dia,#conversor,#aba-roteiro details,#compras>li:not(.vazio),#dias>li,#guia .cartao{background:#fff;border-radius:22px;box-shadow:0 4px 16px #2b3a5412}
+#novo-item,#form-dia{margin-bottom:14px}
 #form-compra button,#form-dia button{margin-top:12px}
-#compras>li,#dias>li{padding:14px 16px;margin-bottom:10px}
-#compras>li{display:grid;grid-template-columns:26px 1fr;gap:12px}
+#compras>li:not(.vazio),#lojas-setor>li:not(.vazio),#dias>li{padding:14px 16px;margin-bottom:10px}
+#compras>li:not(.vazio){display:grid;grid-template-columns:26px 1fr;gap:12px}
 #compras>li.ok{box-shadow:none;background:#f7f9fb}
 #compras>li.ok h3{text-decoration:line-through;color:var(--cinza)}
 #compras h3 label{font:inherit;letter-spacing:0;text-transform:none;margin:0}
 .tem{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:14px;background:var(--laranja-claro);color:var(--laranja-texto);font-weight:700}
 .nao{display:block;margin-top:6px;color:var(--cinza)}
+.subtitulo{padding:12px 8px 8px}
+#lista-setores{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#lista-setores button{display:grid;align-content:start;justify-items:start;gap:2px;width:100%;height:100%;min-height:132px;padding:16px;border:0;border-radius:24px;background:#fff;box-shadow:0 4px 16px #2b3a5412;text-align:left}
+#lista-setores svg{width:30px;height:30px;margin-bottom:10px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linejoin:round;stroke-linecap:round}
+#lista-setores b{font-size:18px;line-height:1.2}#lista-setores span{color:var(--cinza)}
+#lista-setores em{margin-top:6px;padding:3px 10px;border-radius:12px;background:var(--laranja-claro);color:var(--laranja-texto);font-style:normal;font-weight:700;font-size:15px}
+#btn-setores{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#fff;box-shadow:0 4px 16px #2b3a5412;font-weight:700}
+#setor h2{margin:0;padding:12px 8px 0;font-size:28px;font-weight:800;line-height:1.15;letter-spacing:-.01em}#setor h2:focus-visible{outline:0}
+#novo-item summary{min-height:56px;padding:0 16px;font-weight:700;display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer}#novo-item summary::-webkit-details-marker{display:none}
+#novo-item summary::after{content:"+";font-size:26px;font-weight:500}#novo-item[open] summary::after{content:"−"}#novo-item form{padding-top:0}
+#setor .vazio{padding:8px 8px 14px}
+#mudar p{margin:0;color:var(--cinza)}#mudar-lista{display:grid;gap:8px;overflow-y:auto}
+#mudar button{min-height:48px;padding:0 18px;border:0;border-radius:24px;background:var(--fundo);font-weight:700;text-align:left}#mudar button[aria-current]{box-shadow:inset 0 0 0 2px var(--laranja)}
+#btn-mudar-fechar{flex:none;background:var(--tinta)!important;color:#fff;text-align:center!important}
 #dias>li.hoje{box-shadow:inset 0 0 0 2px var(--laranja)}
 :where(#aba-roteiro,#conversor) details{padding:14px 16px;display:grid}:where(#aba-roteiro,#conversor) summary{min-height:44px;font-weight:700;display:flex;align-items:center}
 :where(#aba-roteiro,#conversor) details label{display:block;margin:14px 0 4px}:where(#aba-roteiro,#conversor) details button{margin-top:8px}

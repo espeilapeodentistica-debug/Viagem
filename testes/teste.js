@@ -1,6 +1,6 @@
 // Testa o app em tamanho de celular, com respostas de internet simuladas.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
-const { CIDADES, DESTAQUES } = require('../data.js');
+const { CIDADES, DESTAQUES, LOJAS, SETORES, SETOR_DA_LOJA, sugerirSetor } = require('../data.js');
 const raiz = path.join(__dirname, '..'), fotos = process.env.FOTOS;
 const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const srv = http.createServer((q, r) => { const f = path.join(raiz, q.url === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': tipos[path.extname(f)] || 'text/plain' }); r.end(b); }); });
@@ -17,6 +17,8 @@ async function desenharCodigo(p, n, tipo) {
 (async () => {
   for (const c of CIDADES) for (const l of c.lugares) assert(km(c, { lat: l[2], lon: l[3] }) < 40, `${l[0]} longe de ${c.nome}`);
   for (const c of CIDADES.filter(c => c.base)) for (const l of c.lugares) assert(l && km(c, { lat: l[2], lon: l[3] }) < 4, `${l?.[0]} longe de ${c.nome}`);
+  for (const l of [...SETORES.flatMap(s => s.lojas), ...Object.keys(SETOR_DA_LOJA)]) assert(LOJAS[l], `loja de setor desconhecida: ${l}`);
+  for (const [i, l, s] of [['Protetor solar', '', 'skincare'], ['Removedor de maquiagem', '', 'skincare'], ['Kit de maquiagem', '', 'maquiagem'], ['Máscara de cílios', '', 'maquiagem'], ['Máscara de cabelo', 'Daikoku Drug', 'cabelo'], ['Máscara quente para os olhos', '', 'farmacia'], ['Vitamina C', '', 'skincare'], ['Vitamina D', '', 'farmacia'], ['Caneta pincel', '', 'papelaria'], ['Fone de ouvido', '', 'eletronicos'], ['Calça', '', 'roupa'], ['Presente', 'uniqlo ', 'roupa'], ['クルトガ ペン', '', 'papelaria'], ['Kit Kat', 'Don Quijote', 'diferentes']]) assert.equal(sugerirSetor(i, l), s, i);
   await new Promise(r => srv.listen(0, r));
   const url = `http://localhost:${srv.address().port}/`, b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', geolocation: { latitude: 35.7100, longitude: 139.7950 }, permissions: ['geolocation'] });
@@ -30,7 +32,7 @@ async function desenharCodigo(p, n, tipo) {
   await p.route(/overpass/, r => {
     const q = new URLSearchParams(r.request().postData()).get('data'); consultas.push(q);
     if (falhar) return r.fulfill({ status: 504 });
-    const e = /ドン/.test(q) ? [{ lat: 35.7118, lon: 139.7930, tags: { name: 'ドン・キホーテ 浅草店', 'name:en': 'Don Quijote Asakusa' } }, { center: { lat: 35.6595, lon: 139.6980 }, tags: { name: 'MEGAドン・キホーテ 渋谷本店' } }] : /convenience/.test(q) ? [{ lat: 35.7103, lon: 139.7955, tags: { name: 'セブン-イレブン' } }] : [];
+    const e = /ドン/.test(q) ? [{ lat: 35.7118, lon: 139.7930, tags: { name: 'ドン・キホーテ 浅草店', 'name:en': 'Don Quijote Asakusa' } }, { center: { lat: 35.6595, lon: 139.6980 }, tags: { name: 'MEGAドン・キホーテ 渋谷本店' } }] : /マツモト/.test(q) ? [{ lat: 35.6720, lon: 139.7650, tags: { name: 'マツモトキヨシ 銀座店' } }] : /convenience/.test(q) ? [{ lat: 35.7103, lon: 139.7955, tags: { name: 'セブン-イレブン' } }] : [];
     r.fulfill({ json: { elements: e } });
   });
   await p.route(/nominatim/, r => r.fulfill({ json: /Kyoto|Atlantida/.test(r.request().url()) ? (/Kyoto/.test(r.request().url()) ? [{ osm_id: 5, name: 'Kyoto', lat: '35.0116', lon: '135.7681', display_name: 'Kyoto, Japan' }] : []) : /Matsumoto/.test(decodeURIComponent(r.request().url())) ? [{ osm_id: 7, name: 'Matsumoto', lat: '36.238', lon: '137.972', display_name: 'Matsumoto, Nagano' }] : [{ osm_id: 9, name: '<b>Kappabashi</b>', lat: '35.7142', lon: '139.7887', display_name: 'Kappabashi, Taito' }] }));
@@ -73,12 +75,26 @@ async function desenharCodigo(p, n, tipo) {
   assert.match(await p.locator('.quando').textContent(), /^Hoje/); assert.match(await p.locator('.prox').textContent(), /Quioto/); assert.match(await p.locator('.ant').textContent(), /Osaka/);
   await foto('roteiro');
   // compras
-  await p.click('[data-ir=compras]');
-  for (const [i, l, o] of [['Kit Kat de matcha', 'Don Quijote', '3 pacotes'], ['Caneta', 'Loja "X" (a.b)', ''], ['Leque', '', '']]) { await p.fill('#c-item', i); await p.fill('#c-loja', l); await p.fill('#c-nota', o); await p.click('#form-compra [type=submit]'); }
+  const setor = async s => { await p.click('[data-ir=compras]'); if (await p.locator('#setor').isVisible()) await p.click('#btn-setores'); await p.click(`[data-setor=${s}]`); };
+  await p.click('[data-ir=compras]'); assert.deepEqual(await p.locator('#lista-setores b').allTextContents(), SETORES.map(s => s.nome)); await foto('setores-vazio');
+  await p.click('[data-setor=diferentes]'); await p.locator('#compras').getByText('Nenhum item').waitFor();
+  for (const [i, l, o] of [['Kit Kat de matcha', 'Don Quijote', '3 pacotes'], ['Caneta', 'Loja "X" (a.b)', ''], ['Leque', '', '']]) { await p.click('#novo-item summary'); await p.fill('#c-item', i); await p.fill('#c-loja', l); await p.fill('#c-nota', o); await p.click('#form-compra [type=submit]'); }
   await p.getByText('Não achei esta loja').waitFor();
-  assert.match(await p.locator('.tem').textContent(), /Tem em Tóquio/); assert.equal(await p.locator('#selo').textContent(), '1');
+  assert.match(await p.locator('#compras .tem').textContent(), /Tem em Tóquio/); assert.equal(await p.locator('#selo').textContent(), '1');
   assert(consultas.some(q => q.includes('Loja \\"X\\" \\\\(a\\\\.b\\\\)')), 'nome de loja sem escape');
   await foto('compras');
+  // lojas do setor: a da lista primeiro, com distância; as que não existem aqui ficam em uma linha
+  await p.locator('#lojas-setor', { hasText: 'Não achei no mapa de Tóquio' }).waitFor(); assert.match(await p.locator('#lojas-setor [data-loja]').textContent(), /Don Quijote.*2 lojas.*Kit Kat de matcha/);
+  await p.locator('#lojas-titulo').scrollIntoViewIfNeeded(); await foto('lojas-setor');
+  // mudar de setor, e o setor do formulário
+  await p.locator('#compras li', { hasText: 'Caneta' }).locator('[data-mudar]').click(); await foto('mudar-setor'); await p.click('[data-para=papelaria]'); assert.equal(await p.locator('#compras li').count(), 2);
+  await p.click('#btn-setores'); assert.match(await p.locator('[data-setor=diferentes]').textContent(), /2 itens1 em Tóquio/); assert.match(await p.locator('[data-setor=papelaria]').textContent(), /1 item$/); await foto('setores');
+  // loja do setor que não está na lista: abre no mapa e some ao trocar o filtro
+  await p.click('[data-setor=skincare]'); await p.locator('#compras').getByText('Nenhum item').waitFor(); await p.locator('[data-loja="Matsumoto Kiyoshi"] [data-mapa-loja]').click(); assert.match(await p.locator('#lugares li.ativo').textContent(), /銀座店.*Loja ·/);
+  await p.click('[data-filtro=loja]'); assert.equal(await p.locator('#lugares', { hasText: '銀座店' }).count(), 0);
+  await p.click('[data-ir=compras]'); await p.click('#novo-item summary'); await p.selectOption('#c-setor', 'papelaria'); await p.fill('#c-item', 'Item de outro setor'); await p.click('#form-compra [type=submit]'); assert.equal(await p.textContent('#setor-nome'), 'Papelaria'); assert.equal(await p.locator('#compras li').count(), 2);
+  await p.locator('#compras li', { hasText: 'outro setor' }).locator('[data-apagar]').click();
+  await p.click('[data-ir=compras]'); assert(await p.locator('#setores').isVisible(), 'tocar em Compras de novo volta aos setores'); await setor('diferentes');
   // mapa e localização
   await p.click('[data-ver-loja]'); assert.match(await p.locator('#lugares li.ativo').textContent(), /Asakusa/);
   await p.click('[data-filtro=todos]'); await p.click('#btn-local'); await p.locator('.eu').waitFor(); await p.waitForTimeout(800);
@@ -94,11 +110,11 @@ async function desenharCodigo(p, n, tipo) {
   assert.equal(await p.locator('#lugares h3 b').count(), 0); assert.equal(await p.locator('[data-tirar]').count(), 1);
   // trocar de dia, falha de internet, cidade sem lugares prontos
   falhar = true; await p.click('.prox'); assert.equal(await p.locator('.cid').textContent(), 'Quioto');
-  await p.click('[data-ir=compras]'); await p.getByText('Não consegui verificar').first().waitFor();
-  falhar = false; await p.locator('[data-repetir]').first().click(); await p.locator('.tem').waitFor();
+  await p.click('[data-ir=compras]'); await p.locator('#compras').getByText('Não consegui verificar').waitFor();
+  await p.locator('[data-repetir-lojas]').waitFor(); falhar = false; await p.click('#compras [data-repetir]'); await p.locator('#compras .tem').waitFor();
   await p.click('.prox'); assert.equal(await p.locator('.cid').textContent(), 'Matsumoto');
   // guarda depois de fechar; cópia e recuperação
-  await p.reload(); assert.equal(await cid(), 'Matsumoto'); assert.equal(await p.locator('#compras li').count(), 3);
+  await p.reload(); assert.equal(await cid(), 'Matsumoto'); assert.equal(await p.evaluate(() => S.compras.length), 3);
   const copia = await p.evaluate(() => localStorage.viagem); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.click('#btn-fechar');
   await p.click('[data-ir=roteiro]'); await p.click('#aba-roteiro summary'); await p.fill('#colar', 'oi'); await p.click('#btn-colar'); await p.getByText('Nada foi alterado').waitFor();
   await p.fill('#colar', copia); await p.click('#btn-colar'); assert.equal(await p.locator('#dias [data-id]').count(), 4); assert.equal(await cid(), 'Matsumoto');
@@ -107,8 +123,13 @@ async function desenharCodigo(p, n, tipo) {
   await p.fill('#colar', soCompras); await p.click('#btn-colar'); await p.getByText('2 itens novos').waitFor();
   const depois = await p.evaluate(() => JSON.parse(localStorage.viagem));
   assert.deepEqual({ ...depois, compras: depois.compras.slice(0, 3) }, antes); assert.deepEqual(depois.compras.slice(3).map(c => c.loja), ['Daiso', 'Daikoku Drug']);
-  await p.fill('#colar', soCompras); await p.click('#btn-colar'); await p.getByText('já estavam').waitFor(); assert.equal(await p.locator('#compras li').count(), 5);
-  await p.fill('#colar', '{"compras":[]}'); await p.click('#btn-colar'); await p.getByText('Nada foi alterado').waitFor(); assert.equal(await p.locator('#compras li').count(), 5);
+  await p.fill('#colar', soCompras); await p.click('#btn-colar'); await p.getByText('já estavam').waitFor(); assert.equal(await p.evaluate(() => S.compras.length), 5);
+  await p.fill('#colar', '{"compras":[]}'); await p.click('#btn-colar'); await p.getByText('Nada foi alterado').waitFor(); assert.equal(await p.evaluate(() => S.compras.length), 5);
+  // setor no texto colado; item antigo, sem setor, continua na lista e recebe um sugerido
+  await p.fill('#colar', JSON.stringify({ compras: [{ item: 'A', setor: 'Eletrônicos' }, { item: 'B', setor: 'inventado' }] })); await p.click('#btn-colar'); await p.getByText('2 itens novos').waitFor();
+  assert.deepEqual(await p.evaluate(() => S.compras.slice(-2).map(c => [c.setor, setorDe(c)])), [['eletronicos', 'eletronicos'], [undefined, 'diferentes']]);
+  await p.evaluate(() => { const v = JSON.parse(localStorage.viagem); v.compras = [{ id: 'v1', item: 'Protetor solar', loja: 'Daiso', nota: '', ok: false }, { id: 'v2', item: 'Batom', loja: '', nota: '', ok: true }]; localStorage.viagem = JSON.stringify(v); }); await p.reload();
+  await setor('skincare'); assert.match(await p.textContent('#compras li'), /Protetor solar/); await p.click('#btn-setores'); assert.match(await p.textContent('[data-setor=maquiagem]'), /Tudo comprado/);
   // na loja: conversor nos dois sentidos, cotação própria e sem internet
   await p.click('[data-ir=loja]'); await p.getByText('1.000 ienes = R$ 40,00').waitFor();
   await p.locator('#v-iene').pressSequentially('12500'); assert.equal(await p.inputValue('#v-iene'), '12.500'); assert.equal(await p.inputValue('#v-real'), '500,00'); assert.match(await p.textContent('#v-cartao'), /517,50/); await foto('loja');
@@ -131,7 +152,7 @@ async function desenharCodigo(p, n, tipo) {
   ficha = { status: 1, product: { product_name: '<b>Melano CC</b>', brands: 'Rohto', quantity: '20 ml' } };
   await p.setInputFiles('#foto-codigo', { name: 'x.png', mimeType: 'image/png', buffer: await desenharCodigo(p, JAN, 'image/png') }); await p.getByText('<b>Melano CC</b>').waitFor(); await foto('produto');
   assert.equal(await p.locator('#p-sites a').first().getAttribute('href'), `https://www.cosme.com/products/list.php?name=${JAN}`);
-  await p.click('#btn-na-lista'); assert.equal(await p.inputValue('#c-item'), '<b>Melano CC</b>'); assert.equal(await p.inputValue('#c-nota'), `Código ${JAN}`);
+  await p.click('#btn-na-lista'); assert.equal(await p.textContent('#setor-nome'), 'Skincare'); assert(await p.locator('#c-item').isVisible()); assert.equal(await p.inputValue('#c-item'), '<b>Melano CC</b>'); assert.equal(await p.inputValue('#c-nota'), `Código ${JAN}`);
   ficha = { status: 0 }; await p.click('[data-ir=loja]'); await p.click('#btn-codigo'); await p.fill('#c-codigo', '4987241 168583'); await p.click('#form-codigo button'); await p.getByText('Veja o produto nos sites abaixo').waitFor();
   await p.click('#btn-outro'); await p.fill('#c-codigo', '2000000000008'); await p.click('#form-codigo button'); await p.getByText('Código próprio da loja').waitFor(); assert.equal(await p.locator('#p-sites a').count(), 0); await p.click('#btn-codigo-fechar');
   // câmera de mentira, com o código filmado
@@ -167,7 +188,7 @@ async function desenharCodigo(p, n, tipo) {
   // o celular descarta e devolve o desenho
   await g.evaluate(async () => { const x = mapa.getCanvas().getContext('webgl2').getExtension('WEBGL_lose_context'); x.loseContext(); await new Promise(r => setTimeout(r, 300)); x.restoreContext(); }); await g.waitForTimeout(2500); assert(await laranja() > 800, 'o 3D não voltou');
   // comprado: apaga o destaque; 2D e 3D
-  await g.click('[data-ir=compras]'); await g.click('#compras input'); await g.click('[data-ir=mapa]'); await acesos(g, 0); await g.waitForTimeout(500); assert(await laranja() < 50);
+  await g.click('[data-ir=compras]'); await g.click('[data-setor=diferentes]'); await g.click('#compras input'); await g.click('[data-ir=mapa]'); await acesos(g, 0); await g.waitForTimeout(500); assert(await laranja() < 50);
   await g.click('#btn-3d'); assert.equal(await g.evaluate(() => mapa.getPitch()), 0); await g.reload(); assert.match(await g.locator('#btn-3d').textContent(), /3D/); await g.click('#btn-3d'); await g.waitForFunction(() => mapa.getPitch() > 40 && predios?.estado);
   // sem o three.js ou sem o mapa principal, volta ao mapa plano
   for (const r of [/vendor\/three/, /planet$/]) { const h = await abrir(r); await h.locator('#btn-3d').waitFor({ state: 'hidden' }); assert.equal(await h.evaluate(() => mapa.getPitch()), 0); }
