@@ -77,7 +77,7 @@ const ICONES = {
   'frases: Farmácia': ['M8 4H5v7a6 6 0 0 0 12 0V4h-3M11 17v4a6.500 6.500 0 0 0 13 0v-3', '@24,14.5,3'],
   'frases: Roupa e calçado': ['M11 5L3 10l3 6 4-2v14h12V14l4 2 3-6-8-5', 'M11 5c1 5 9 5 10 0M13 20h6M13 23.500h6'],
   'frases: Papelaria': ['M16 3l8 13-4 8h-8l-4-8z', 'M16 3v10@16,15.5,2M11 28h10'],
-  'frases: Eletrônicos': ['M8 12h16v5a8 8 0 0 1-16 0zM16 25v4', 'M12 12V4M20 12V4M17 14.500l-3 3.500h4l-3 3.500'],
+  'frases: Eletrônicos': ['M10 9h12c4 0 6 4 6.500 9 .5 4-1 6-3 6s-3.500-2-5-4.500h-9C10 22 8.500 24 6.500 24s-3.500-2-3-6C4 13 6 9 10 9z', 'M11 12.500v4.500M8.700 14.700h4.600M20 13v.5M23 16v.5'],
   'rotulos: Preço e estoque': ['M16 3l4 3h5l1 5 3 5-3 5-1 5h-5l-4 3-4-3H7l-1-5-3-5 3-5 1-5h5z', 'M20 12l-8 8@12.5,12.5,1.3@19.5,19.500,1.3'],
   'rotulos: Cosméticos': ['M5 17h22v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM7 12h18v5H7z', 'M11 12c-1-4 4-4 4-9 4 3 7 5 6 9M10 22.500h12'],
   'rotulos: Farmácia': ['M10 19V7a3.500 3.500 0 0 1 7 0v12a5.500 5.500 0 1 1-7 0z', 'M13.500 12v11M22 7h5M22 11.500h3M22 16h5'],
@@ -90,9 +90,9 @@ const ICONES = {
   'produtos: Itens diferentes': ['M3 13C9 3 23 3 29 13L18 26h-4z', 'M16 6v20M9 8l6 18M23 8l-6 18M14.500 29.500h3'],
   'regras: Tax free na loja': ['M7 4v25l3-2.500 3 2.500 3-2.500 3 2.500 3-2.500 3 2.500V4z', 'M12 10h8M12 15h8M12 20h4'],
   'regras: Tax free no aeroporto': ['M3 16L29 4l-6 23-8-7z', 'M29 4L15 20v8l4-4.500'],
-  'regras: Volta ao Brasil': ['M4 11h24v15H4zM11 11V5h10v6', 'M10 11v15M22 11v15M8 26v3M24 26v3'],
+  'regras: Volta ao Brasil': ['M15 28c1-6 1-10-.5-15M4 28h24', 'M14.500 13C10 9 6 10 4 14c4-1.500 7-2 10.500-1zM14.500 13c4.500-4 8.500-3 11 1-4-1.500-7-2-11-1zM14.500 13C12 8 12.500 5 16 3c2 3.500 1.500 7-1.500 10z'],
   // regras de compra e da volta
-  'Leve o passaporte original': ['M7 3.500h18v25H7z', '@16,13,5M11 13h10M16 8c-3 3-3 7 0 10M12 23.500h8'],
+  'Leve o passaporte original': ['M3 6.500h26v19H3z', '@10.5,13,2.5M6 21.500c0-5 9-5 9 0M19 12h6M19 16h6M19 20h4'],
   'Mínimo de 5.000 ienes, sem imposto': ['M3 10c0-5 15-5 15 0s-15 5-15 0zM3 10v14c0 5 15 5 15 0V10', 'M3 15c0 5 15 5 15 0M3 19.500c0 5 15 5 15 0M22 17h7M25.500 13.500v7'],
   'Você paga o preço cheio': ['M4 10h22v18H4zM4 10L21 4v6', 'M28 16h-7a3 3 0 0 0 0 6h7z'],
   'Vai usar na viagem? Pague separado': ['M3 12h11v16H3zM6 12V8.500a2.500 2.500 0 0 1 5 0V12', 'M18 12h11v16H18zM21 12V8.500a2.500 2.500 0 0 1 5 0V12'],
@@ -111,7 +111,7 @@ const ICONES = {
   'na-lista': ['M8 4h16v25l-8-7-8 7z', 'M16 8.500v8M12 12.500h8'],
   'outro-codigo': ['M27 13A12 12 0 0 0 5 11M5 19a12 12 0 0 0 22 2', 'M5 4v7h7M27 28v-7h-7'],
   // roteiro
-  dia: ['M8 14c0-9 16-9 16 0v14H8zM13 7V4h6v3', 'M12 19h8v9M12 28v-9M12 14h8M5 18v8M27 18v8'],
+  dia: ['@16,16,12M16 4v2.500M16 25.500V28M4 16h2.500M25.500 16H28', 'M20.500 11.500l-3 6-6 3 3-6z'],
   copiar: ['M11 11h17v17H11z', 'M21 7V4H4v17h3'],
   colar: ['M4 15v13h24V15', 'M16 4v16M10 14l6 6 6-6'],
   // partes do roteiro, reservas e família
@@ -126,8 +126,23 @@ const ICONES = {
   familia: ['@10,9,4@22,9,4M3 27c0-7 3-10 7-10 2 0 3.500.7 4.500 2M29 27c0-7-3-10-7-10-2 0-3.500.7-4.500 2', '@16,20.5,2.5M11 29c0-3 2-4.500 5-4.500s5 1.500 5 4.500'],
   criar: ['M16 28C8 22 3 18 3 11.500 3 4 12.500 3 16 9.500 19.500 3 29 4 29 11.500c0 2-.5 3.500-1.500 5', 'M23 19v9M18.500 23.500h9'],
   convidar: ['M3 8h26v19H3z', 'M3 9l13 10L29 9M3.500 26l8-8.500M28.500 26l-8-8.500'],
-  entrar: ['@10,22,6M14.500 17.500L27 5', 'M21 11l4 4M24.500 7.500l4 4'],
+  entrar: ['M3 9h26v14H3z', 'M9 13.500v5M6.800 14.800l4.400 2.400M11.200 14.800l-4.400 2.400M16 13.500v5M13.800 14.800l4.400 2.400M18.200 14.800l-4.400 2.400M22 18.500h4'],
   sair: ['M19 10V4H6v24h13v-6', 'M12 16h16M23 11l5 5-5 5'],
+  // perto de mim, lugares cobertos e clima
+  perto: ['@16,22,2.5M9.500 16.500a9 9 0 0 1 13 0', 'M5 12a15.500 15.500 0 0 1 22 0'],
+  coberto: ['M3.500 17a12.500 12.500 0 0 1 25 0zM16 4.500V2.500', 'M16 17v9a3 3 0 0 1-6 0M11 17c0-5 2-9 5-12.500M21 17c0-5-2-9-5-12.500'],
+  caixa: ['M10 17H4V5h24v12h-6M8 11h16', 'M10 11v16h12V11@16,19.5,2.5'],
+  drogaria: ['M11 4h10v5H11zM9 9h14a3 3 0 0 1 3 3v16H6V12a3 3 0 0 1 3-3z', 'M16 14v9M11.500 18.500h9'],
+  sol: ['@16,16,5.5', 'M16 3.500V7M16 25v3.500M3.500 16H7M25 16h3.500M7.200 7.200l2.400 2.400M22.400 22.400l2.400 2.400M24.800 7.200l-2.400 2.400M9.600 22.400l-2.400 2.400'],
+  lua: ['M20 4.500a11.500 11.500 0 1 0 7.500 15.500A10 10 0 0 1 20 4.500z', 'M26 5v5M23.500 7.500h5'],
+  'sol-nuvem': ['M11 27h12a5 5 0 0 0 .5-10 7.500 7.500 0 0 0-14.300 1.500A4.300 4.300 0 0 0 11 27z', 'M8.500 14a5.500 5.500 0 0 1 8-6.500M12 2.500V4M3 12.500l1.700.3M5 5l1.300 1.300M19 4l-1 1.200'],
+  nublado: ['M9 27h14a5.500 5.500 0 0 0 .6-11A8 8 0 0 0 8.300 18 4.600 4.600 0 0 0 9 27z', 'M7 13a6 6 0 0 1 11-5M21.500 9.500A5.500 5.500 0 0 1 28 14', 'a'],
+  neblina: ['M7 16a8 8 0 0 1 15.500-3A5 5 0 0 1 27 16', 'M4 20.500h24M7 25h18M11 29.500h10', 'a'],
+  chuva: ['M9 19h14a5.500 5.500 0 0 0 .6-11A8 8 0 0 0 8.300 10 4.600 4.600 0 0 0 9 19z', 'M11 23l-1.500 5M17 23l-1.500 5M23 23l-1.500 5', 'a'],
+  neve: ['M9 18h14a5.500 5.500 0 0 0 .6-11A8 8 0 0 0 8.300 9 4.600 4.600 0 0 0 9 18z', '@10,23,1@16,23,1@22,23,1@13,28,1@19,28,1', 'a'],
+  // mala
+  mala: ['M8 11h16v16H8zM12 11V3h8v8', 'M13 15v8M19 15v8M11 27v2.500M21 27v2.500'],
+  falta: ['M7 4h18M7 28h18M9 4c0 7 5 8 5 12s-5 5-5 12M23 4c0 7-5 8-5 12s5 5 5 12', 'M12.500 9.500h7M12.500 25c1-2 2-3 3.500-3s2.500 1 3.500 3z'],
 };
 const circulos = d => d.replace(/@([\d.]+),([\d.]+),([\d.]+)/g, (_, x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`);
 function icone(nome) {
@@ -139,6 +154,6 @@ if (typeof document !== 'undefined') for (const [onde, nome] of [
   ['[data-ir=mapa]', 'mapa'], ['[data-ir=compras]', 'compras'], ['[data-ir=loja]', 'loja'], ['[data-ir=roteiro]', 'roteiro'], ['#btn-local', 'local'], ['#btn-tamanho', 'ampliar'],
   ['#setor > .subtitulo', 'lista-setor'], ['#novo-item summary', 'novo-item'], ['[for=v-iene]', 'iene'], ['[for=v-real]', 'real'], ['#btn-codigo', 'codigo'], ['[for=q-guia]', 'busca'],
   ['#codigo .botao', 'foto'], ['#btn-na-lista', 'na-lista'], ['#btn-outro', 'outro-codigo'], ['#form-dia [type=submit]', 'dia'], ['#btn-copiar', 'copiar'], ['#btn-colar', 'colar'],
-  ['#btn-nova-reserva', 'nova-reserva'], ['#copia-reservas summary', 'copia-reservas'], ['#btn-guardar-copia', 'guardar-copia'], ['#copia-reservas .botao', 'recuperar-copia'], ['#form-reserva .botao', 'anexar'], ['#btn-enviar', 'enviar'], ['#btn-tenho-codigo', 'entrar'],
+  ['#btn-nova-reserva', 'nova-reserva'], ['#copia-reservas summary', 'copia-reservas'], ['#btn-guardar-copia', 'guardar-copia'], ['#copia-reservas .botao', 'recuperar-copia'], ['#form-reserva .botao', 'anexar'], ['#btn-enviar', 'enviar'], ['#btn-tenho-codigo', 'entrar'], ['#btn-falta', 'falta'],
 ]) document.querySelector(onde)?.insertAdjacentHTML('afterbegin', icone(nome));
 if (typeof module !== 'undefined') module.exports = { ICONES };
