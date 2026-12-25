@@ -23,6 +23,7 @@
     <div id="mapa-caixa">
       <div id="mapa"></div>
       <button id="btn-local" class="flutua" type="button">Onde estou</button>
+      <button id="btn-3d" class="flutua" type="button">Ver em 2D</button>
       <button id="btn-tamanho" class="flutua" type="button" aria-pressed="false">Ampliar</button>
     </div>
     <div id="lista-caixa">
@@ -53,7 +54,34 @@
     <ul id="compras"></ul>
   </section>
 
+  <section id="aba-loja" aria-label="Na loja" hidden>
+    <div id="conversor">
+      <div class="valores">
+        <label for="v-iene">Ienes (¥)</label><label for="v-real">Reais (R$)</label>
+        <input id="v-iene" inputmode="numeric" autocomplete="off" placeholder="0">
+        <input id="v-real" inputmode="decimal" autocomplete="off" placeholder="0,00">
+      </div>
+      <p id="v-cartao" aria-live="polite"></p>
+      <details id="mudar-cotacao">
+        <summary id="v-cotacao"></summary>
+        <form id="form-cotacao" class="linha">
+          <label for="v-taxa">Quanto custam 1.000 ienes, em reais</label>
+          <input id="v-taxa" inputmode="decimal" autocomplete="off" required>
+          <button type="submit">Usar</button>
+        </form>
+        <button id="btn-cotacao-auto" type="button" hidden>Voltar para a cotação do dia</button>
+      </details>
+      <p id="msg-cotacao" class="aviso" role="status" hidden></p>
+    </div>
+    <button id="btn-codigo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 8v8M10.500 8v8M13.500 8v8M17 8v8"/></svg>Ler código de barras</button>
+    <form id="form-guia"><label for="q-guia">Procurar no guia</label><input id="q-guia" type="search" placeholder="refil, tamanho, 詰め替え" autocomplete="off" enterkeyhint="search"></form>
+    <div id="partes" class="fichas" role="group" aria-label="Partes do guia"></div>
+    <div id="guia"></div>
+    <p id="fontes"></p>
+  </section>
+
   <section id="aba-roteiro" aria-label="Roteiro" hidden>
+    <p class="explica">Opcional. Para usar o mapa, basta tocar no nome da cidade, no alto da tela. Aqui você pode anotar os dias, se quiser planejar.</p>
     <form id="form-dia">
       <label for="d-data">Dia</label>
       <input id="d-data" type="date" required>
@@ -71,7 +99,7 @@
     <ul id="dias"></ul>
     <details>
       <summary>Cópia dos meus dados</summary>
-      <p>O roteiro e as compras ficam guardados só neste celular. Copie o texto e guarde em uma nota, ou cole aqui um texto salvo para recuperar.</p>
+      <p>O roteiro e as compras ficam guardados só neste celular. Copie o texto e guarde em uma nota, ou cole aqui um texto salvo para recuperar. Uma lista só de compras é somada à sua, sem apagar nada.</p>
       <button id="btn-copiar" type="button">Copiar meus dados</button>
       <label for="colar">Texto salvo</label>
       <textarea id="colar" rows="4"></textarea>
@@ -84,13 +112,60 @@
 <nav aria-label="Seções">
   <button type="button" data-ir="mapa" aria-current="page"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>Mapa</button>
   <button type="button" data-ir="compras"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6.500a3 3 0 0 1 6 0V8"/></svg>Compras<span id="selo" hidden></span></button>
+  <button type="button" data-ir="loja"><svg viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/></svg>Na loja</button>
   <button type="button" data-ir="roteiro"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.500h16M8.500 3.500V7M15.500 3.500V7"/></svg>Roteiro</button>
 </nav>
 
-<dialog id="escolha"><form method="dialog"><h2>Trocar de cidade</h2><div id="escolha-lista"></div><button value="">Fechar</button></form></dialog>
+<dialog id="escolha" aria-labelledby="escolha-titulo">
+  <h2 id="escolha-titulo" tabindex="-1" autofocus>Onde você está passeando?</h2>
+  <form id="form-cidade" class="linha">
+    <label for="q-cidade">Escolha na lista ou escreva outra cidade</label>
+    <input id="q-cidade" type="search" placeholder="Nome da cidade" autocomplete="off" enterkeyhint="search">
+    <button type="submit">Buscar</button>
+  </form>
+  <p id="msg-cidade" class="aviso" role="status" hidden></p>
+  <div id="escolha-lista"></div>
+  <button id="btn-fechar" type="button">Fechar</button>
+</dialog>
+
+<dialog id="mostrar" aria-label="Mostrar ao vendedor">
+  <p id="mostrar-jp" lang="ja"></p>
+  <p id="mostrar-som"></p>
+  <p id="mostrar-pt"></p>
+  <button type="button">Fechar</button>
+</dialog>
+
+<dialog id="codigo" aria-label="Código de barras">
+  <div id="leitor">
+    <div id="visor"><video id="video" playsinline muted autoplay></video><i></i></div>
+    <p>Aponte para o código de barras do produto.</p>
+    <p id="msg-codigo" class="aviso" role="status" hidden></p>
+    <form id="form-codigo" class="linha">
+      <label for="c-codigo">Ou digite os números</label>
+      <input id="c-codigo" inputmode="numeric" autocomplete="off" enterkeyhint="search" required>
+      <button type="submit">Procurar</button>
+    </form>
+    <label class="botao">Usar uma foto<input id="foto-codigo" type="file" accept="image/*"></label>
+  </div>
+  <div id="produto" hidden>
+    <img id="p-foto" alt="" referrerpolicy="no-referrer" hidden>
+    <h2 id="p-nome" aria-live="polite"></h2>
+    <p id="p-marca"></p>
+    <p id="p-codigo"></p>
+    <div id="p-sites"></div>
+    <p id="p-traduzir">As páginas abrem em japonês. Use a tradução do navegador para ler em português.</p>
+    <button id="btn-na-lista" type="button">Pôr na lista de compras</button>
+    <button id="btn-outro" type="button">Ler outro código</button>
+  </div>
+  <button id="btn-codigo-fechar" type="button">Fechar</button>
+</dialog>
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="data.js"></script>
+<script src="estilo.js"></script>
 <script src="app.js"></script>
+<script src="guia.js"></script>
+<script src="loja.js"></script>
+<script src="codigo.js"></script>
 </body>
 </html>

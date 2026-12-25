@@ -1,0 +1,7 @@
+.*
+README.md
+wrangler.jsonc
+testes
+node_modules
+package.json
+package-lock.json
