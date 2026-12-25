@@ -107,19 +107,22 @@ let setorAberto = null, lojaVista = null;   // lojaVista: loja do setor aberta n
 const setorDe = c => SETORES.some(s => s.id === c.setor) ? c.setor : sugerirSetor(c.item, c.loja);
 const lojasDoSetor = s => semRepetir([...pendentes().filter(c => c.loja && setorDe(c) === s.id).map(c => c.loja.trim()), ...s.lojas]);
 const lojasAVerificar = () => { const s = SETORES.find(x => x.id === setorAberto); return semRepetir([...(s ? lojasDoSetor(s) : []), ...lojasPedidas()]); };
+const lojaEmDia = v => v?.itens && Date.now() - v.em < 12096e5;   // duas semanas
+async function buscarLoja(loja, c) {
+  const r = await overpass(`nwr[shop][~"^(name|name:en|brand|brand:en)$"~"${padraoLoja(loja)}",i](around:${c.raio},${c.lat},${c.lon});out center tags 300;`);
+  cacheLojas[chaveLoja(loja, c)] = { em: Date.now(), itens: r.map(e => ({ nome: nomeOsm(e.t) || loja, lat: e.lat, lon: e.lon, horas: e.t.opening_hours })) };
+  gravar('viagem-lojas', Object.fromEntries(Object.entries(cacheLojas).filter(([, x]) => x.itens)));
+}
 let rodada = 0;
 async function verificarLojas(forcar) {
-  const minha = ++rodada, c = atual, DUAS_SEMANAS = 12096e5;
+  const minha = ++rodada, c = atual;
   for (const loja of lojasAVerificar()) {
     if (minha !== rodada) return;
     const k = chaveLoja(loja, c), v = cacheLojas[k];
-    if (v?.itens && !forcar && Date.now() - v.em < DUAS_SEMANAS) continue;
+    if (lojaEmDia(v) && !forcar) continue;
     if (!v?.itens) { cacheLojas[k] = { estado: 'buscando' }; desenhar(); }
-    try {
-      const r = await overpass(`nwr[shop][~"^(name|name:en|brand|brand:en)$"~"${padraoLoja(loja)}",i](around:${c.raio},${c.lat},${c.lon});out center tags 300;`);
-      cacheLojas[k] = { em: Date.now(), itens: r.map(e => ({ nome: nomeOsm(e.t) || loja, lat: e.lat, lon: e.lon, horas: e.t.opening_hours })) };
-      gravar('viagem-lojas', Object.fromEntries(Object.entries(cacheLojas).filter(([, x]) => x.itens)));
-    } catch { if (!v?.itens) cacheLojas[k] = { estado: 'erro' }; }
+    try { await buscarLoja(loja, c); }
+    catch { if (!v?.itens) cacheLojas[k] = { estado: 'erro' }; }
     desenhar();
     if (em3d && !mexeu && !escolhido && !naCidade() && filtro !== 'perto') centralizar();
   }
@@ -237,7 +240,7 @@ function desenharRoteiro() {
   if (antes) sel.value = antes;
   $('#dias').innerHTML = diasEmOrdem().map(d => `<li data-id="${esc(d.id)}" class="${d.data === hoje() ? 'hoje' : ''}"><h3>${esc(cidade(d.cidade).nome)}</h3><p>${esc(dataBonita(d.data))}${d.nota ? `. ${esc(d.nota)}` : ''}</p><div class="acoes"><button type="button" data-abrir>Ver no mapa</button><button type="button" data-apagar>Apagar</button></div></li>`).join('') || '<li class="vazio">Nenhum dia anotado.</li>';
 }
-function desenhar() { desenharPlaca(); desenharLugares(); desenharCompras(); desenharRoteiro(); }
+function desenhar() { desenharPlaca(); desenharLugares(); desenharCompras(); desenharRoteiro(); desenharMapas(); }
 function avisar(sel, texto) { $(sel).textContent = texto; $(sel).hidden = !texto; }
 
 // ---------- mapa ----------
@@ -247,7 +250,7 @@ let predios = null, em3d = ler('viagem-vista', '3d') === '3d', mexeu = false;   
 const INCLINADO = { pitch: 52, bearing: -32 }, PLANO = { pitch: 0, bearing: 0 };
 const destacarLojas = () => predios?.destacar(lugaresLojas().map(l => ({ lat: l.lat, lon: l.lon })));
 try {
-  mapa = new maplibregl.Map({ container: 'mapa', style: ESTILO, center: [atual.lon, atual.lat], zoom: atual.zoom || 11.500, attributionControl: false, maxPitch: 60, pixelRatio: Math.min(devicePixelRatio, 2), canvasContextAttributes: { antialias: true } });
+  mapa = new maplibregl.Map({ container: 'mapa', style: ESTILO, transformRequest: pedirMapa, center: [atual.lon, atual.lat], zoom: atual.zoom || 11.500, attributionControl: false, maxPitch: 60, pixelRatio: Math.min(devicePixelRatio, 2), canvasContextAttributes: { antialias: true } });
   mapa.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-right');
   mapa.setVerticalFieldOfView(18);   // quase sem perspectiva, como uma maquete
   // Se o estilo principal não abrir, usa o mapa padrão do OpenStreetMap.

@@ -28,6 +28,7 @@
       <button id="btn-tamanho" class="flutua" type="button" aria-pressed="false">Ampliar</button>
     </div>
     <div id="lista-caixa">
+      <p id="sem-rede" class="aviso" role="status" hidden></p>
       <p id="aviso-local" class="aviso" hidden></p>
       <div id="filtros" class="fichas" role="group" aria-label="Filtrar lugares"></div>
       <div id="cabeca-lista"></div>
@@ -117,6 +118,7 @@
       <p id="msg-dia" class="aviso" hidden></p>
     </form>
     <ul id="dias"></ul>
+    <div id="mapas-caixa"></div>
     <details>
       <summary>Cópia dos meus dados</summary>
       <p id="sobre-dados"></p>
@@ -289,6 +291,7 @@
 <script src="vendor/maplibre-gl.js"></script>
 <script src="data.js"></script>
 <script src="estilo.js"></script>
+<script src="mapas.js"></script>
 <script src="perto.js"></script>
 <script src="clima.js"></script>
 <script src="app.js"></script>
