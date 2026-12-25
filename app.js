@@ -39,7 +39,7 @@ function trocar(novaCidade, novoDia) {
   atual = novaCidade; dia = novoDia; escolhido = null; lojaVista = null; aoRedor = []; msgAoRedor = '';
   S.aqui = { cidade: atual.id, dia: dia?.id }; salvar();
   $('#achados-lugar').innerHTML = '';
-  if (/^(vivo:|perto|coberto)/.test(filtro)) filtro = 'todos';
+  if (/^(vivo:|perto|saque|coberto)/.test(filtro)) filtro = 'todos';
   if (eu) avisarDistancia();
   desenhar(); centralizar(); verificarLojas(); atualizarClima();
 }
@@ -123,7 +123,7 @@ async function verificarLojas(forcar) {
     try { await buscarLoja(loja, c); }
     catch { if (!v?.itens) cacheLojas[k] = { estado: 'erro' }; }
     desenhar();
-    if (em3d && !mexeu && !escolhido && !naCidade() && filtro !== 'perto') centralizar();
+    if (em3d && !mexeu && !escolhido && !naCidade() && !noPerto()) centralizar();
   }
 }
 function lojaPerto(loja) {
@@ -150,7 +150,7 @@ function lugaresLojas() {
   });
 }
 function lugaresVisiveis() {
-  const l = filtro === 'perto' ? lugaresPerto() : filtro === 'coberto' ? lugaresCobertos() : filtro.startsWith('vivo:') ? aoRedor : filtro === 'loja' ? lugaresLojas() : filtro === 'todos' ? [...lugaresFixos(), ...lugaresLojas()] : lugaresFixos().filter(x => x.tipo === filtro);
+  const l = filtro === 'perto' ? lugaresPerto() : filtro === 'saque' ? lugaresSaque() : filtro === 'coberto' ? lugaresCobertos() : filtro.startsWith('vivo:') ? aoRedor : filtro === 'loja' ? lugaresLojas() : filtro === 'todos' ? [...lugaresFixos(), ...lugaresLojas()] : lugaresFixos().filter(x => x.tipo === filtro);
   const amor = amorPor();   // corações da família: juntos.js
   return l.map(x => ({ m: metros(origem(), x), amor: amor(x), ...comOriginal(x) })).sort((a, b) => b.amor - a.amor || a.m - b.m);
 }
@@ -182,15 +182,15 @@ function desenharPlaca() {
 }
 const TIPOS = { ver: 'Passeio', comer: 'Comer', comprar: 'Compras', loja: 'Da sua lista', live: '' };
 function desenharLugares() {
-  const fixos = [['todos', 'Todos'], ['perto', 'Perto de mim'], ['ver', 'Passeios'], ['comer', 'Comer'], ['comprar', 'Compras'], ['loja', 'Minha lista'], ['coberto', 'Lugares cobertos'], ...Object.entries(VIVOS).map(([k, v]) => [`vivo:${k}`, v[0]])];
+  const fixos = [['todos', 'Todos'], ['perto', 'Perto de mim'], ['saque', 'Sacar dinheiro'], ['ver', 'Passeios'], ['comer', 'Comer'], ['comprar', 'Compras'], ['loja', 'Minha lista'], ['coberto', 'Lugares cobertos'], ...Object.entries(VIVOS).map(([k, v]) => [`vivo:${k}`, v[0]])];
   const rol = $('#filtros').scrollLeft;
   $('#filtros').innerHTML = fixos.map(([k, n]) => `<button type="button" data-filtro="${k}" aria-pressed="${filtro === k}">${icone(k === 'loja' ? 'minha-lista' : k.replace('vivo:', ''))}${n}</button>`).join('');
   $('#filtros').scrollLeft = rol;
-  $('#cabeca-lista').innerHTML = filtro === 'perto' ? painelPerto() : filtro === 'coberto' ? painelCobertos() : '';
+  $('#cabeca-lista').innerHTML = noPerto() ? painelPerto() : filtro === 'coberto' ? painelCobertos() : '';
   const ls = lugaresVisiveis(), quer = coracoes();
-  const vazio = filtro === 'perto' ? vazioPerto() : filtro === 'coberto' ? vazioCobertos() : filtro.startsWith('vivo:') ? msgAoRedor : filtro === 'loja' ? (lojasPedidas().length ? 'Nenhuma loja da sua lista apareceu no mapa desta cidade até agora.' : 'Coloque itens com loja na aba Compras e as lojas aparecem aqui.') : 'Nada por aqui ainda. Use os filtros ao lado, como Mais atrações, ou adicione um lugar abaixo.';
+  const vazio = noPerto() ? vazioPerto() : filtro === 'coberto' ? vazioCobertos() : filtro.startsWith('vivo:') ? msgAoRedor : filtro === 'loja' ? (lojasPedidas().length ? 'Nenhuma loja da sua lista apareceu no mapa desta cidade até agora.' : 'Coloque itens com loja na aba Compras e as lojas aparecem aqui.') : 'Nada por aqui ainda. Use os filtros ao lado, como Mais atrações, ou adicione um lugar abaixo.';
   $('#lugares').innerHTML = ls.map((l, i) => `<li data-chave="${esc(l.chave)}" class="${S.vistos[l.chave] ? 'visto ' : ''}${escolhido === l.chave ? 'ativo' : ''}">
-    <button class="topo" type="button" data-lugar><span class="ponto ${l.tipo}">${i + 1}</span><h3>${esc(l.nome)}</h3>${l.jp ? `<span class="original">${emOriginal(l.jp)}${l.traducao ? ` <span>${esc(l.traducao)}</span>` : ''}</span>` : ''}<span class="dist">${l.rotulo || TIPOS[l.tipo] ? `${l.rotulo || TIPOS[l.tipo]} · ` : ''}${textoDist(l.m)}</span></button>${botaoCoracao(l, quer.get(l.chave))}
+    <button class="topo" type="button" data-lugar><span class="ponto ${l.tipo} ${l.nivel || ''}">${i + 1}</span><h3>${esc(l.nome)}</h3>${l.jp ? `<span class="original">${emOriginal(l.jp)}${l.traducao ? ` <span>${esc(l.traducao)}</span>` : ''}</span>` : ''}<span class="dist">${l.rotulo || TIPOS[l.tipo] ? `${l.rotulo || TIPOS[l.tipo]} · ` : ''}${textoDist(l.m)}</span></button>${botaoCoracao(l, quer.get(l.chave))}
     ${l.dica ? `<p>${esc(l.dica)}</p>` : ''}${linhaCoracao(l, quer.get(l.chave))}
     <div class="acoes"><a href="${esc(comoChegar(l))}" target="_blank" rel="noopener">Como chegar</a>${['loja', 'live'].includes(l.tipo) ? '' : `<button type="button" data-visto>${S.vistos[l.chave] ? 'Desmarcar visita' : S.familia ? 'Já visitamos' : 'Já visitei'}</button>`}${l.jp ? '<button type="button" data-nome>Japonês</button>' : ''}${S.familia && escolhido === l.chave ? '<button type="button" data-encontro-aqui>Encontro aqui</button>' : ''}${l.meu ? '<button type="button" data-tirar>Remover</button>' : ''}</div></li>`).join('') || `<li class="vazio">${esc(vazio)}</li>`;
   desenharPinos(ls); destacarLojas();
@@ -259,7 +259,7 @@ try {
   mapa.on('error', e => { if (e.sourceId === FONTE) reserva(); }); setTimeout(reserva, 12000);
   mapa.on('load', async () => {
     if (trocou) return;
-    try { const { criar3d } = await import('./mapa3d.js'); predios = criar3d(mapa, { fonte: FONTE, antesDe: 'nome-estacao', aoMontar: subirPinos }); predios.ligar(em3d); destacarLojas(); }
+    try { const { criar3d } = await import('./mapa3d.js'); predios = criar3d(mapa, { fonte: FONTE, antesDe: 'nome-estacao', aoMontar: () => { subirPinos(); subirBanheiros(); } }); predios.ligar(em3d); destacarLojas(); mostrarBanheiros(); }
     catch { em3d = false; $('#btn-3d').hidden = true; centralizar(); }
   });
   mapa.on('move', subirPinos); mapa.on('zoom', mostrarNomes); mostrarNomes(); mapa.on('dragstart', () => { mexeu = true; }); mapa.on('zoomstart', e => { if (e.originalEvent) mexeu = true; });
@@ -271,8 +271,8 @@ function desenharPinos(ls) {
   pinos.forEach(p => p.remove());
   pinos = ls.map((l, i) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = `pino ${l.tipo}${S.vistos[l.chave] ? ' visto' : ''}${escolhido === l.chave ? ' ativo' : ''}`;
-    b.innerHTML = `${i + 1}<span>${esc(l.nome)}${emOriginal(l.jp)}</span>`; b.setAttribute('aria-label', l.nome);
+    b.type = 'button'; b.className = `pino ${l.tipo}${l.taxa ? ` taxa ${l.nivel}` : ''}${S.vistos[l.chave] ? ' visto' : ''}${escolhido === l.chave ? ' ativo' : ''}`;
+    b.innerHTML = `${i + 1}${l.taxa ? `<em>${l.taxa}</em>` : ''}<span>${esc(l.nome)}${emOriginal(l.jp)}</span>`; b.setAttribute('aria-label', l.taxa ? `${l.nome}. ${l.rotulo}` : l.nome);
     b.onclick = e => { e.stopPropagation(); escolher(l.chave, true); };
     return Object.assign(new maplibregl.Marker({ element: b }).setLngLat([l.lon, l.lat]).addTo(mapa), { lugar: l });
   });
@@ -330,7 +330,7 @@ function alternarTamanho() {
 }
 
 // ---------- localização ----------
-const daquiMesmo = () => naCidade() || (filtro === 'perto' && noJapao(eu));   // as distâncias da tela partem dela, não do centro
+const daquiMesmo = () => naCidade() || (noPerto() && noJapao(eu));   // as distâncias da tela partem dela, não do centro
 let vigia = null, irAteMim = false, ultimoDesenho = null;
 function localizar() {
   if (!navigator.geolocation) return avisar('#aviso-local', 'Este navegador não informa a localização.');
@@ -434,7 +434,7 @@ $('#btn-tamanho').onclick = alternarTamanho;
 $('#btn-3d').onclick = alternar3d;
 $('#filtros').onclick = e => {
   const b = e.target.closest('[data-filtro]'); if (!b) return; const f = b.dataset.filtro;
-  if (f === 'perto') abrirPerto(); else if (f === 'coberto') abrirCobertos(); else if (f.startsWith('vivo:')) buscarAoRedor(f.slice(5));
+  if (f === 'perto' || f === 'saque') abrirPerto(f); else if (f === 'coberto') abrirCobertos(); else if (f.startsWith('vivo:')) buscarAoRedor(f.slice(5));
   else { filtro = f; escolhido = null; lojaVista = null; desenharLugares(); }
   if (eu) avisarDistancia();
 };

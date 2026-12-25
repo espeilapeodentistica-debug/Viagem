@@ -1,5 +1,5 @@
 // Abre o app sem internet e guarda as partes do mapa já vistas.
-const APP = 'app-v19', MAPA = 'mapa-v1', GUARDADOS = 'mapas-guardados-v1', LIMITE = 900;   // GUARDADOS: mapas.js
+const APP = 'app-v20', MAPA = 'mapa-v1', GUARDADOS = 'mapas-guardados-v1', LIMITE = 900;   // GUARDADOS: mapas.js
 const ARQUIVOS = ['./', 'style.css', 'vendor/quicksand.woff2', 'vendor/quicksand-ext.woff2', 'vendor/playfair.woff2', 'vendor/roboto-mono.woff2', 'vendor/manuscrita.woff2', 'icones.js', 'perto.js', 'clima.js', 'app.js', 'familia.js', 'guia.js', 'loja.js', 'codigo.js', 'cofre.js', 'reservas.js', 'vendor/zxing.js', 'vendor/zxing_reader.wasm', 'data.js', 'estilo.js', 'mapa3d.js', 'detalhes.js', 'vendor/three.js', 'japao.webp', 'manifest.webmanifest', 'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'icons/icon-180.png', 'icons/icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(APP).then(c => c.addAll(ARQUIVOS))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => ![APP, MAPA, GUARDADOS].includes(k)).map(k => caches.delete(k)))).then(() => clients.claim())));
@@ -10,6 +10,7 @@ ARQUIVOS.push('juntos.js');
 ARQUIVOS.push('carimbos.js', 'diario.js');
 ARQUIVOS.push('nomes.js');
 ARQUIVOS.push('tradutor.js');
+ARQUIVOS.push('saque.js', 'banheiros.js');
 // Usa a internet; sem ela, ou se demorar mais de 3 segundos (sinal fraco), abre o que está guardado.
 // Depois da primeira demora, os outros arquivos não esperam de novo: senão a barra de abas aparece e não responde ao toque.
 let fraco = 0;
