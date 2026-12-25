@@ -29,7 +29,7 @@ const fotos = process.env.FOTOS;
   await c.fill('#f-codigo', '22222-22222'); await c.click('#form-familia button'); await c.getByText('Não achei uma viagem').waitFor(); assert.equal(await c.evaluate(() => S.familia), null);
   await c.fill('#f-codigo', codigo.toLowerCase().replace('-', ' ')); await c.tela('familia-entrar'); await c.click('#form-familia button'); await c.locator('#escolha').waitFor({ state: 'hidden' });
   assert.equal(await c.textContent('.cid'), 'Tóquio'); await sinc(c, a); assert.deepEqual(await estado(c), await estado(a));
-  await c.getByText('Adicionado por Ana.').waitFor(); assert.equal(await c.locator('#lugares h3 b').count(), 0); await a.click('[data-ir=mapa]'); await a.getByText('Adicionado por você.').waitFor(); await c.tela('familia-mapa');
+  await c.click('#btn-tamanho'); await c.getByText('Adicionado por Ana.').waitFor(); assert.equal(await c.locator('#lugares h3 b').count(), 0); await a.click('[data-ir=mapa]'); await a.click('#btn-tamanho'); await a.getByText('Adicionado por você.').waitFor(); await c.tela('familia-mapa');
   // a lista de compras de cada um fica no próprio celular
   assert.deepEqual(await c.evaluate(() => S.compras), []); assert(!corpos.join().includes('Segredo') && !corpos.join().includes('compras')); assert(corpos.length > 4);
   await c.click('[data-ir=compras]'); await c.getByText('Só você vê esta lista.').waitFor(); await c.tela('familia-compras');
@@ -44,7 +44,7 @@ const fotos = process.env.FOTOS;
 
   // cidade fora da lista, lugar com barra no nome, visita, remoção
   await anotar(c, '2027-01-06', 'Matsumoto'); await sinc(c, a); assert.deepEqual(await estado(a), await estado(c)); await a.click('[data-ir=roteiro]'); assert.equal(await a.locator('#dias h3', { hasText: 'Matsumoto' }).count(), await c.locator('#dias h3', { hasText: 'Matsumoto' }).count());
-  for (const p of [a, c]) await p.evaluate(() => { irPara('mapa'); trocar(cidade('toquio')); });
+  for (const p of [a, c]) await p.evaluate(() => { irPara('mapa'); trocar(cidade('toquio')); abrirQuadro('lista'); });
   await c.fill('#novo-lugar', 'Kappabashi'); await c.click('#form-lugar button'); await c.click('[data-i="0"]'); await sinc(c, a); const k = a.locator('#lugares>li', { hasText: 'Kappabashi|1' }); assert.match(await k.textContent(), /Adicionado por Bia/);
   await k.locator('[data-visto]').click(); await sinc(a, c); assert.match(await c.locator('#lugares>li', { hasText: 'Kappabashi|1' }).getAttribute('class'), /visto/); assert.match(await c.locator('#lugares>li', { hasText: 'Tokyo Tower' }).textContent(), /Já visitamos/);
   await k.locator('[data-tirar]').click(); await sinc(a, c); assert.equal(await c.locator('#lugares>li', { hasText: 'Kappabashi|1' }).count(), 0);

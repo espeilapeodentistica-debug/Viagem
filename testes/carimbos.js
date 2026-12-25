@@ -27,7 +27,7 @@ const srv = http.createServer((q, r) => { if (fora) return r.destroy(); const f 
   await p.fill('#k-data', '2026-01-03'); await p.fill('#k-hora', '09:30'); await p.dispatchEvent('#k-hora', 'change'); assert.match(await p.locator('#k-quando').textContent(), /3 de janeiro, às 09:30/);
   await p.click('#btn-carimbo-fechar'); assert.match(await p.locator('#carimbos-conta').textContent(), /1 carimbo em 1 cidade/);
   // "Já fui" no mapa também carimba, e desmarcar tira
-  await p.click('[data-ir=mapa]'); const outro = p.locator('#lugares>li').nth(3); await outro.locator('[data-visto]').click(); await p.locator('#chegou').waitFor(); assert.match(await p.locator('#chegou').textContent(), /Carimbo número 2/); await p.waitForTimeout(600); await foto('2-novo');
+  await p.click('[data-ir=mapa]'); await p.click('#btn-tamanho'); const outro = p.locator('#lugares>li').nth(3); await outro.locator('[data-visto]').click(); await p.locator('#chegou').waitFor(); assert.match(await p.locator('#chegou').textContent(), /Carimbo número 2/); await p.waitForTimeout(600); await foto('2-novo');
   await p.click('#chegou button'); await p.locator('#carimbo[open]').waitFor(); await p.click('#btn-carimbo-mapa'); assert(await p.locator('#aba-mapa').isVisible()); assert.equal(await p.locator('#lugares>li.aberto, #lugares>li[aria-current], #lugares>li.ativo').count() <= 1, true);
   // perto de um lugar o app sugere o carimbo, e "Agora não" vale o dia todo
   const longe = await p.evaluate(() => { const l = lugaresTodos().find(l => l.cid === 'toquio' && Object.keys(S.vistos).every(k => metros(lugarDaChave(k), l) > 1000)); return { latitude: l.lat + .0005, longitude: l.lon }; });

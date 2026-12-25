@@ -60,8 +60,8 @@ async function desenharCodigo(p, n, tipo) {
   assert.equal(await p.locator('[data-cidade]').count(), CIDADES.length);
   // bairro: lugares próprios, e a visita vale também na cidade
   await p.click('[data-cidade=arashiyama]'); await p.waitForTimeout(500); await foto('bairro'); assert(await p.getByText('Ponte Togetsukyo').count());
-  const bambu = p.locator('#lugares>li', { hasText: 'Bosque de bambu de Arashiyama' }); await bambu.locator('[data-visto]').click();
-  await p.click('[data-trocar]'); await p.click('[data-cidade=quioto]'); assert.match(await bambu.getAttribute('class'), /visto/); await bambu.locator('[data-visto]').click();
+  const bambu = p.locator('#lugares>li', { hasText: 'Bosque de bambu de Arashiyama' }); await p.click('#btn-tamanho'); await bambu.locator('[data-visto]').click();
+  await p.click('[data-trocar]'); await p.click('[data-cidade=quioto]'); assert.match(await bambu.getAttribute('class'), /visto/); await p.click('#btn-tamanho'); await bambu.locator('[data-visto]').click();
   await p.click('[data-trocar]'); await p.click('[data-cidade=osaka]'); assert.equal(await cid(), 'Osaka'); await p.reload(); assert.equal(await cid(), 'Osaka'); assert.equal(await p.locator('#escolha[open]').count(), 0);
   // filtro sem acento, em inglês, cidade fora da lista, sem resultado, nome que já existe na lista
   await p.click('[data-trocar]'); await p.fill('#q-cidade', 'toq'); assert.equal(await p.locator('[data-cidade]').count(), 1);
@@ -106,13 +106,13 @@ async function desenharCodigo(p, n, tipo) {
   await p.click('#btn-setores'); assert.match(await p.locator('[data-setor=diferentes]').textContent(), /2 itens1 em Tóquio/); assert.match(await p.locator('[data-setor=papelaria]').textContent(), /1 item$/); await foto('setores');
   // loja do setor que não está na lista: abre no mapa e some ao trocar o filtro
   await p.click('[data-setor=skincare]'); await p.locator('#compras').getByText('Nenhum item').waitFor(); await p.locator('[data-loja="Matsumoto Kiyoshi"] [data-mapa-loja]').click(); assert.match(await p.locator('#lugares li.ativo').textContent(), /銀座店.*Loja ·/);
-  await p.click('[data-filtro=loja]'); assert.equal(await p.locator('#lugares', { hasText: '銀座店' }).count(), 0);
+  await p.click('#btn-fechar-lugar'); await p.click('[data-filtro=loja]'); assert.equal(await p.locator('#lugares', { hasText: '銀座店' }).count(), 0);
   await p.click('[data-ir=compras]'); await p.click('#novo-item summary'); await p.selectOption('#c-setor', 'papelaria'); await p.fill('#c-item', 'Item de outro setor'); await p.click('#form-compra [type=submit]'); assert.equal(await p.textContent('#setor-nome'), 'Papelaria'); assert.equal(await p.locator('#compras li').count(), 2);
   await p.locator('#compras li', { hasText: 'outro setor' }).locator('[data-apagar]').click();
   await p.click('[data-ir=compras]'); assert(await p.locator('#setores').isVisible(), 'tocar em Compras de novo volta aos setores'); await setor('diferentes');
   // mapa e localização
   await p.click('[data-ver-loja]'); assert.match(await p.locator('#lugares li.ativo').textContent(), /Asakusa/);
-  await p.click('[data-filtro=todos]'); await p.click('#btn-local'); await p.locator('.eu').waitFor(); await p.waitForTimeout(800);
+  await p.click('#btn-fechar-lugar'); await p.click('[data-filtro=todos]'); await p.click('#btn-local'); await p.locator('.eu').waitFor(); await p.waitForTimeout(800);
   const nomes = await p.locator('#lugares h3').allTextContents();
   assert(nomes.indexOf('Senso-ji') < nomes.indexOf('Tokyo Tower')); assert.match(nomes[0], /Quijote/); assert(await p.locator('#aviso-local').isHidden());
   assert.deepEqual(await p.locator('.pino').evaluateAll(bs => bs.map(b => [parseInt(b.textContent), b.ariaLabel])), (await p.locator('#lugares h3').allTextContents()).map((n, i) => [i + 1, n]), 'número do pino diferente da lista');
@@ -272,7 +272,7 @@ async function desenharCodigo(p, n, tipo) {
   assert.deepEqual(comIcone.filter(n => !ICONES[n]), []);
   await p.setViewportSize({ width: 360, height: 740 }); await p.click('[data-ir=mapa]');
   assert.deepEqual(await p.evaluate(() => { $('#btn-local span').textContent = 'Localizando…'; const b = [...document.querySelectorAll('.flutua:not([hidden])')].map(e => [e.querySelectorAll('.ic').length, e.getBoundingClientRect().right <= innerWidth - 10]); $('#btn-local span').textContent = 'Onde estou'; return b; }), [[1, true], [1, true], [1, true]], 'botões do mapa cabem em 360 px, cada um com um ícone');
-  assert.equal(await p.locator('nav .ic').count(), 5); assert.equal(await p.locator('#filtros button').count(), await p.locator('#filtros .ic').count());
+  assert.equal(await p.locator('nav .ic').count(), 4); assert.equal(await p.locator('#filtros button').count(), await p.locator('#filtros .ic').count());
   assert.deepEqual(erros, []);
   await b.close(); srv.close(); console.log('Tudo certo');
 })().catch(e => { console.error(e); process.exit(1); });

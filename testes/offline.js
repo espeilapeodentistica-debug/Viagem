@@ -37,6 +37,7 @@ const fotos = process.env.FOTOS;
 
   // sem internet: o app abre, o mapa de Nara aparece até onde ela nunca olhou, e o de Quioto avisa que falta
   rede.fora = true; await c.setOffline(true); await p.reload({ waitUntil: 'commit' }); await p.locator('.cid').waitFor(); await p.click('[data-trocar]'); await p.click('[data-cidade=nara]');
+  await p.getByText('Sem internet. O mapa de Nara').waitFor({ state: 'attached' }); assert.equal(await p.locator('#sem-rede').isVisible(), false, 'com o mapa guardado, o aviso não cobre o mapa'); await p.click('#btn-tamanho');   // fica na lista
   await p.getByText('Sem internet. O mapa de Nara está guardado neste celular.').waitFor(); assert(await predios(...NARA) > 20, 'mapa de Nara sem internet'); await foto('sem-internet-guardado');
   await p.click('[data-ir=compras]'); await p.click('[data-setor=diferentes]').catch(() => { }); assert.equal(await p.evaluate(() => lojaPerto('Daiso').estado), 'tem');
   await p.click('[data-trocar]'); await p.click('[data-cidade=quioto]'); await p.getByText('o mapa de Quioto não foi guardado').waitFor(); assert.equal(await predios(...QUIOTO), 0); await foto('sem-internet-falta');

@@ -135,7 +135,7 @@ form button[type=submit],:where(#aba-roteiro,#conversor) details button{min-heig
 #f-codigo{font:600 20px/1.2 var(--mono);text-transform:uppercase}#f-codigo::placeholder{color:#4a2e2780}
 #btn-tenho-codigo{width:100%}
 
-nav{position:absolute;z-index:5;left:12px;right:12px;bottom:max(env(safe-area-inset-bottom),8px);height:66px;padding:5px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:var(--papel);border-radius:33px;box-shadow:var(--sombra)}
+nav{position:absolute;z-index:5;left:12px;right:12px;bottom:max(env(safe-area-inset-bottom),8px);height:66px;padding:5px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--papel);border-radius:33px;box-shadow:var(--sombra)}
 nav button{position:relative;padding:0;border:0;border-radius:28px;background:none;font-size:13px;font-weight:700;color:var(--cinza);display:grid;justify-items:center;align-content:center;gap:1px}
 nav button[aria-current]{background:var(--acao);color:var(--papel)}
 #selo{position:absolute;top:4px;left:calc(50% + 8px);min-width:20px;padding:0 5px;border-radius:10px;background:var(--destaque);color:var(--papel);font-size:13px;line-height:20px}nav button[aria-current] #selo{background:var(--papel);color:var(--acao)}
@@ -398,9 +398,3 @@ nav .ic{width:27px;height:27px}nav button[aria-current],.fichas button[aria-pres
 #dias h3 .jp{font-size:15px}#lojas-setor .jp,#achados-lugar .jp{display:block;font-size:15px}
 .pino>span>.jp{display:block;position:static;transform:none;max-width:none;padding:0;border-radius:0;background:none!important;box-shadow:none;color:inherit;font-weight:500}
 #mostrar-ir{font-size:18px;color:var(--cinza)}#mostrar-ir b{display:block;font-size:24px;color:var(--tinta)}
-/* tradução por câmera */
-#tradutor{background:var(--fundo)}#tradutor-corpo{display:grid;gap:16px;padding-top:12px}
-#tradutor-abrir{--i:var(--azul);display:flex;align-items:center;justify-content:center;gap:12px;min-height:64px;padding:8px 20px;border-radius:32px;background:var(--acao);color:var(--papel);font-size:18px;font-weight:700;text-align:center;text-decoration:none}#tradutor-abrir .ic{width:34px;height:34px;flex:none}
-#tradutor ol{margin:0;padding-left:24px;display:grid;gap:8px}#tradutor li{overflow-wrap:anywhere}#tradutor p a,#tradutor li a{display:inline-block;padding:10px 0;margin:-10px 0;color:var(--link);font-weight:700}
-#tradutor-direto{display:flex;align-items:center;gap:12px;min-height:44px;font:500 16px/1.4 var(--texto);letter-spacing:0}#tradutor-direto input{flex:none}
-#tradutor section{display:grid;gap:8px;padding:16px;border-radius:22px;background:var(--papel);box-shadow:0 4px 16px #4a2e2712}
