@@ -308,7 +308,7 @@ function escolher(chave, doMapa) {
   if (doMapa && $('#aba-mapa').classList.contains('cheio')) alternarTamanho();
   desenharLugares();
   const l = lugaresVisiveis().find(x => x.chave === chave);
-  if (l && mapa) mapa.easeTo({ center: [l.lon, l.lat], zoom: Math.max(mapa.getZoom(), em3d ? 16.5 : 14.500) });
+  if (l && mapa) mapa.easeTo({ center: [l.lon, l.lat], zoom: Math.max(mapa.getZoom(), em3d ? 17.2 : 14.500) });
   if (doMapa) [...document.querySelectorAll('#lugares>li')].find(li => li.dataset.chave === chave)?.scrollIntoView({ block: 'nearest' });
   else $('#lista-caixa').scrollTop = Math.max(0, $('#lista-caixa').scrollTop);
 }
