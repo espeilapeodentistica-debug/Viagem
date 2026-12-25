@@ -12,10 +12,10 @@ function camada(nome, itens) {
 }
 const caixa = (x, y, l, a) => [[x, y], [x + l, y], [x + l, y + a], [x, y + a]];
 module.exports = () => {
-  let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647, predios = [], ruas = [], parques = [], Q = 256;
+  let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647, predios = [], ruas = [], parques = [], Q = 256, passos = Array.from({ length: 17 }, (_, k) => k * Q);
   for (let i = 0; i < 16; i++) {
     const grande = i % 4 === 0, props = { class: grande ? 'primary' : 'minor' };
-    ruas.push({ tipo: 2, pts: [[i * Q, 0], [i * Q, 4096]], props }, { tipo: 2, pts: [[0, i * Q], [4096, i * Q]], props });
+    ruas.push({ tipo: 2, pts: passos.map(k => [i * Q, k]), props }, { tipo: 2, pts: passos.map(k => [k, i * Q]), props });
     for (let j = 0; j < 16; j++) {
       const x = i * Q + 26, y = j * Q + 26;
       if ((i * 5 + j * 3) % 13 === 0) { parques.push({ tipo: 3, pts: caixa(x, y, 204, 204), props: { class: 'grass' } }); continue; }
