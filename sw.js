@@ -1,0 +1,21 @@
+// Abre o app sem internet e guarda as partes do mapa já vistas.
+const APP = 'app-v1', MAPA = 'mapa-v1', LIMITE = 900;
+const ARQUIVOS = ['./', 'style.css', 'app.js', 'data.js', 'manifest.webmanifest', 'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'icons/icon-180.png', 'icons/icon-192.png'];
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(APP).then(c => c.addAll(ARQUIVOS))); });
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== APP && k !== MAPA).map(k => caches.delete(k)))).then(() => clients.claim())));
+async function redePrimeiro(req, nome) {
+  const c = await caches.open(nome);
+  try { const r = await fetch(req); if (r.ok) c.put(req, r.clone()); return r; }
+  catch (e) { const g = await c.match(req, { ignoreSearch: true }); if (g) return g; throw e; }
+}
+async function cachePrimeiro(req) {
+  const c = await caches.open(MAPA), g = await c.match(req); if (g) return g;
+  const r = await fetch(req);
+  if (r.ok) { await c.put(req, r.clone()); const ks = await c.keys(); if (ks.length > LIMITE) await Promise.all(ks.slice(0, 100).map(k => c.delete(k))); }
+  return r;
+}
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url); if (e.request.method !== 'GET') return;
+  if (u.origin === location.origin) e.respondWith(redePrimeiro(e.request, APP));
+  else if (u.host === 'tiles.openfreemap.org') e.respondWith(/\.pbf$|\/sprites\//.test(u.pathname) ? cachePrimeiro(e.request) : redePrimeiro(e.request, MAPA));
+});
