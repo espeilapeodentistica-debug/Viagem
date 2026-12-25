@@ -43,6 +43,7 @@
   <section id="aba-compras" aria-label="Compras" hidden>
     <div id="setores">
       <p id="resumo-compras" class="resumo"></p>
+      <p id="so-minha" class="explica" hidden>Só você vê esta lista.</p>
       <ul id="lista-setores"></ul>
     </div>
     <div id="setor" hidden>
@@ -99,6 +100,7 @@
   <section id="aba-roteiro" aria-label="Roteiro" hidden>
     <div id="partes-roteiro" class="fichas" role="group" aria-label="Partes do roteiro"></div>
     <p class="explica">Opcional. Para usar o mapa, basta tocar no nome da cidade, no alto da tela. Aqui você pode anotar os dias, se quiser planejar.</p>
+    <div id="familia-caixa"></div>
     <form id="form-dia">
       <label for="d-data">Dia</label>
       <input id="d-data" type="date" required>
@@ -116,7 +118,7 @@
     <ul id="dias"></ul>
     <details>
       <summary>Cópia dos meus dados</summary>
-      <p>O roteiro e as compras ficam guardados só neste celular. Copie o texto e guarde em uma nota, ou cole aqui um texto salvo para recuperar. Uma lista só de compras é somada à sua, sem apagar nada.</p>
+      <p id="sobre-dados"></p>
       <button id="btn-copiar" type="button">Copiar meus dados</button>
       <label for="colar">Texto salvo</label>
       <textarea id="colar" rows="4"></textarea>
@@ -152,6 +154,7 @@
     <button type="submit">Buscar</button>
   </form>
   <p id="msg-cidade" class="aviso" role="status" hidden></p>
+  <button id="btn-tenho-codigo" type="button">Tenho um código da família</button>
   <div id="japao"></div>
   <div id="escolha-lista"></div>
 </dialog>
@@ -161,6 +164,29 @@
   <p id="mudar-item"></p>
   <div id="mudar-lista"></div>
   <button id="btn-mudar-fechar" type="button">Cancelar</button>
+</dialog>
+
+<dialog id="entrar" aria-labelledby="entrar-titulo">
+  <h2 id="entrar-titulo" tabindex="-1" autofocus></h2>
+  <form id="form-familia">
+    <label for="f-nome">Seu nome (um diferente para cada pessoa)</label>
+    <input id="f-nome" maxlength="40" autocomplete="given-name" required>
+    <div id="f-com-codigo">
+      <label for="f-codigo">Código da família</label>
+      <input id="f-codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX">
+    </div>
+    <p id="f-explica"></p>
+    <button type="submit"></button>
+  </form>
+  <p id="msg-familia" class="aviso" role="status" hidden></p>
+  <button id="btn-familia-fechar" type="button">Cancelar</button>
+</dialog>
+
+<dialog id="sair" aria-labelledby="sair-titulo">
+  <h2 id="sair-titulo" tabindex="-1" autofocus>Sair da viagem em família?</h2>
+  <p>O roteiro e os lugares continuam neste celular, mas param de receber as mudanças dos outros. Para voltar, use o código <b id="sair-codigo"></b>.</p>
+  <button id="btn-ficar" type="button">Continuar na viagem</button>
+  <button id="btn-sair" type="button">Sair</button>
 </dialog>
 
 <dialog id="mostrar" aria-label="Mostrar ao vendedor">
@@ -250,6 +276,7 @@
 <script src="data.js"></script>
 <script src="estilo.js"></script>
 <script src="app.js"></script>
+<script src="familia.js"></script>
 <script src="guia.js"></script>
 <script src="loja.js"></script>
 <script src="codigo.js"></script>
