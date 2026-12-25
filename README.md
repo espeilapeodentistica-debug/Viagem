@@ -8,6 +8,7 @@ App para usar no celular durante a viagem: mapa da cidade escolhida com a sua lo
 - **Roteiro**: opcional, para anotar dias e cidades.
 - **Viagem em família** (dentro de Roteiro): uma pessoa cria e as outras entram com um código ou pelo convite. O mapa e o roteiro ficam iguais no celular de todos, e a lista de compras continua só de cada um.
 - **Reservas** (dentro de Roteiro): hotéis, passagens e ingressos com horário, código, print ou PDF. O toque no bilhete abre a tela para mostrar na entrada, com o código grande e o print. Abre sem internet.
+- **Mala** (dentro de Roteiro): lista do que levar no inverno, em grupos, para marcar, acrescentar e tirar itens. Fica só no aparelho de cada pessoa.
 
 São arquivos estáticos, sem compilação. Para testar no computador: `python3 -m http.server` e abra `http://localhost:8000`, ou `npx wrangler dev`, que inclui a viagem em família. No celular, a localização só funciona em um endereço `https`.
 
@@ -19,7 +20,7 @@ Em Roteiro, "Cópia dos meus dados" recupera uma cópia completa (substitui tudo
 
 As reservas ficam em um banco separado (`viagem-cofre`, no IndexedDB, em `cofre.js`), que não entra em "Cópia dos meus dados". A cópia delas é um arquivo .zip. Quando a viagem é compartilhada com a família, cada reserva só aparece para os outros se a pessoa marcar, o código só vai se ela marcar também, e os prints não vão. Páginas de PDF viram imagem no próprio celular, com o pdf.js 6.5.438 (`vendor/pdf`), baixado no primeiro uso.
 
-Teste: `node testes/teste.js`, `node testes/reservas.js` e `node testes/familia.js` (o último usa o servidor de verdade com o SQLite do Node 22 ou mais novo; precisa do Playwright; as respostas da internet são simuladas).
+Teste: `node testes/teste.js`, `node testes/reservas.js`, `node testes/mala.js` e `node testes/familia.js` (o último usa o servidor de verdade com o SQLite do Node 22 ou mais novo; precisa do Playwright; as respostas da internet são simuladas).
 
 Fontes: Playfair Display nos títulos, Quicksand nos textos, Roboto Mono nos subtítulos e números, Nothing You Could Do (letra de mão) no resumo das compras (licença OFL), em `vendor`. O japonês e os nomes dentro do mapa usam outras fontes, porque essas não têm letras japonesas.
 

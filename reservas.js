@@ -15,7 +15,7 @@ const iconeReserva = t => `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true
 const temFamilia = () => typeof familia !== 'undefined' && familia.ativa();
 
 // ---------- partes da aba Roteiro ----------
-const PARTES_ROTEIRO = [['dias', 'Dias'], ['reservas', 'Reservas']];
+const PARTES_ROTEIRO = [['dias', 'Dias'], ['reservas', 'Reservas'], ['mala', 'Mala']];
 function abrirParte(id) {
   $('#aba-roteiro').dataset.parte = id; gravar('viagem-parte', id);
   $('#partes-roteiro').innerHTML = PARTES_ROTEIRO.map(([k, n]) => `<button type="button" data-parte="${k}" aria-pressed="${k === id}">${n}</button>`).join('');

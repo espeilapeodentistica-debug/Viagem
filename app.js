@@ -502,7 +502,7 @@ $('#dias').onclick = e => {
   if (e.target.closest('[data-apagar]')) { S.dias = S.dias.filter(x => x !== d); salvar(); if (dia === d) dia = undefined; desenhar(); }
 };
 $('#btn-copiar').onclick = async () => {
-  const t = JSON.stringify({ ...S, familia: undefined });   // o código da família não vai na cópia
+  const t = JSON.stringify({ ...S, familia: undefined, mala: ler('viagem-mala', undefined) });   // o código da família não vai na cópia
   try { await navigator.clipboard.writeText(t); avisar('#msg-dados', 'Copiado. Cole em uma nota para guardar.'); }
   catch { $('#colar').value = t; $('#colar').select(); avisar('#msg-dados', 'Selecione e copie o texto acima.'); }
 };
@@ -539,6 +539,7 @@ $('#btn-colar').onclick = () => {
     };
     for (const [k, v] of Object.entries(n.extras || {})) if (idValido(k)) novo.extras[k] = listaDe(v).filter(x => x?.nome && limparLugar(x)).map(x => ({ nome: String(x.nome), ...limparLugar(x) }));
     if (!novo.aqui && !novo.dias.length && !novo.compras.length && !Object.keys(novo.extras).length) throw 0;
+    if (n.mala) receberMala(n.mala, S.familia);
     if (S.familia) { somarCopia(novo); salvar(); $('#colar').value = ''; desenhar(); verificarLojas(); return avisar('#msg-dados', 'Pronto. O texto foi somado à viagem da família, sem apagar nada.'); }
     S = novo; salvar(); $('#colar').value = '';
     const c = cidade(S.aqui?.cidade), p = c ? undefined : diaPadrao(); trocar(c || cidade(p?.cidade) || CIDADES[0], p); avisar('#msg-dados', 'Pronto, dados carregados.');
