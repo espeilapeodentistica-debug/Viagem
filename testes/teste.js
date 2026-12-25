@@ -124,19 +124,19 @@ async function desenharCodigo(p, n, tipo) {
   const servico = k => p.locator(`[data-servico=${k}]`), lugares = () => p.locator('#lugares h3').allTextContents(), tres = () => p.waitForFunction(() => document.querySelectorAll('#lugares [data-chave]').length === 3 && !perto.estado);
   consultas = []; await p.click('[data-filtro=perto]'); await tres(); await foto('perto');
   for (const [k, t] of [['banheiro', 'Banheiro1,1 km'], ['konbini', 'Konbini60 m'], ['caixa', 'Caixa60 m'], ['farmacia', 'Farmácia1 km']]) assert.equal(await servico(k).textContent(), t);
-  assert.deepEqual(await lugares(), ['ローソン', 'マツモトキヨシ', 'Banheiro público']); assert.match(await p.textContent('#lugares'), /Konbini e caixa eletrônico.*Aberto 24 horas\. Aceita cartão de fora do Japão\. Taxa por saque: não confirmada\./s);
+  assert.deepEqual(await lugares(), ['Lawson', 'Matsumoto Kiyoshi', 'Banheiro público']); assert.deepEqual(await p.locator('#lugares .original').allTextContents(), ['ローソン', 'マツモトキヨシ']); assert.match(await p.textContent('#lugares'), /Konbini e caixa eletrônico.*Aberto 24 horas\. Aceita cartão de fora do Japão\. Taxa por saque: não confirmada\./s);
   assert.equal(consultas.length, 2); assert(consultas.every(q => q.includes('35.71000,139.79500'))); assert(!consultas[1].includes('convenience'), 'procurou de novo o que já tinha achado');
   assert.deepEqual(await p.locator('.pino').evaluateAll(bs => bs.map(b => b.ariaLabel)), await lugares());
   await servico('banheiro').click(); assert.equal(await servico('banheiro').getAttribute('aria-pressed'), 'true'); assert.deepEqual(await lugares(), ['Banheiro para clientes', 'Banheiro público']); assert.match(await p.textContent('#cabeca-lista'), /só os que atendem a todos/); assert.match(await p.textContent('#lugares'), /Só para clientes.*seg-dom 09:00-17:00/s); await foto('perto-banheiro');
   // sacar dinheiro: a taxa de cada caixa no pino, na lista e na tabela
   consultas = []; await servico('caixa').click(); await p.waitForFunction(() => filtro === 'saque' && perto.de && !perto.estado); await p.waitForTimeout(700); await foto('saque');
   assert.equal(await p.getAttribute('[data-filtro=saque]', 'aria-pressed'), 'true'); assert(consultas.every(q => !/toilets|pharmacy/.test(q))); assert(!/ローソン/.test(consultas[1] || ''), 'procurou de novo a rede que já tinha achado');
-  assert.deepEqual(await lugares(), ['ローソン', 'Asakusa Post Office (浅草郵便局)', 'セブン-イレブン', '三菱UFJ銀行', '三井住友銀行', 'Caixa Aeon Bank'], 'caixa que não aceita cartão de fora, ou o mesmo caixa duas vezes');
-  assert.deepEqual(await p.locator('.pino em').allTextContents(), ['¥?', 'até ¥220', '¥?', '¥660', '¥110–220', '¥880']); assert.equal(await p.locator('.pino').nth(3).getAttribute('aria-label'), '三菱UFJ銀行. Taxa: ¥660');
+  assert.deepEqual(await lugares(), ['Lawson', 'Asakusa Post Office', '7-Eleven', 'MUFG', 'SMBC', 'Caixa Aeon Bank'], 'caixa que não aceita cartão de fora, ou o mesmo caixa duas vezes');
+  assert.deepEqual(await p.locator('.pino em').allTextContents(), ['¥?', 'até ¥220', '¥?', '¥660', '¥110–220', '¥880']); assert.equal(await p.locator('.pino').nth(3).getAttribute('aria-label'), 'MUFG. Taxa: ¥660');
   const linhaTaxa = async k => (await servico(k).innerText()).replace(/\s+/g, ' ').trim();
   assert.match(await linhaTaxa('smbc'), /SMBC 310 m ¥110 ou ¥220 R\$ 4,40 ou 8,80/); assert.match(await linhaTaxa('correios'), /Até ¥220 até R\$ 8,80/); assert.match(await linhaTaxa('seven'), /7-Eleven, 220 m Não confirmada/); assert.match(await linhaTaxa('enet'), /FamilyMart, longe Não confirmada/); assert.match(await linhaTaxa('aeon'), /¥880 R\$ 35,20, a conferir/);
   await p.click('#btn-taxas'); assert.match(await p.textContent('#explica-taxas'), /IOF de 3,5%.*Taxas consultadas em 25\/12\/2026/s); await p.locator('#explica-taxas').scrollIntoViewIfNeeded(); await foto('saque-banco'); await p.click('#btn-taxas'); assert.equal(await p.locator('#explica-taxas').count(), 0);
-  await servico('mufg').click(); assert.deepEqual(await lugares(), ['三菱UFJ銀行']); assert.match(await p.getAttribute('#cabeca-lista .nota a', 'href'), /^https:\/\/www\.bk\.mufg\.jp/); await servico('mufg').click(); assert.equal((await lugares()).length, 6);
+  await servico('mufg').click(); assert.deepEqual(await lugares(), ['MUFG']); assert.equal(await p.textContent('#lugares .original'), '三菱UFJ銀行'); assert.match(await p.getAttribute('#cabeca-lista .nota a', 'href'), /^https:\/\/www\.bk\.mufg\.jp/); await servico('mufg').click(); assert.equal((await lugares()).length, 6);
   // em toda tela, os banheiros já estão no mapa, com o balão ao tocar
   const icones = () => p.evaluate(() => mapa.querySourceFeatures('banheiros').length && mapa.queryRenderedFeatures({ layers: ['banheiros'] }).length);
   await p.click('[data-filtro=todos]'); await p.evaluate(() => mapa.jumpTo({ center: [139.795, 35.71], zoom: 16, pitch: 0, bearing: 0 })); await p.waitForFunction(() => wcs.length === 2 && mapa.loaded()); await p.waitForTimeout(400); await foto('banheiros'); assert(await icones() >= 1, 'banheiro não apareceu no mapa'); assert.equal(await p.evaluate(() => wcs.filter(l => l.reserva).length), 0, 'dois banheiros no mesmo ponto');
@@ -271,8 +271,8 @@ async function desenharCodigo(p, n, tipo) {
   const comIcone = [...CIDADES.map(c => c.id), ...SETORES.map(s => s.id), ...Object.values(G.regras).flat().map(r => r[0]), ...['frases', 'rotulos', 'produtos', 'regras'].flatMap(p => [p, ...Object.keys(G[p]).map(n => `${p}: ${n}`)])];
   assert.deepEqual(comIcone.filter(n => !ICONES[n]), []);
   await p.setViewportSize({ width: 360, height: 740 }); await p.click('[data-ir=mapa]');
-  assert.deepEqual(await p.evaluate(() => { $('#btn-local span').textContent = 'Localizando…'; const b = [...document.querySelectorAll('.flutua')].map(e => [e.querySelectorAll('.ic').length, e.getBoundingClientRect().right <= innerWidth - 10]); $('#btn-local span').textContent = 'Onde estou'; return b; }), [[1, true], [1, true], [1, true]], 'botões do mapa cabem em 360 px, cada um com um ícone');
-  assert.equal(await p.locator('nav .ic').count(), 4); assert.equal(await p.locator('#filtros button').count(), await p.locator('#filtros .ic').count());
+  assert.deepEqual(await p.evaluate(() => { $('#btn-local span').textContent = 'Localizando…'; const b = [...document.querySelectorAll('.flutua:not([hidden])')].map(e => [e.querySelectorAll('.ic').length, e.getBoundingClientRect().right <= innerWidth - 10]); $('#btn-local span').textContent = 'Onde estou'; return b; }), [[1, true], [1, true], [1, true]], 'botões do mapa cabem em 360 px, cada um com um ícone');
+  assert.equal(await p.locator('nav .ic').count(), 5); assert.equal(await p.locator('#filtros button').count(), await p.locator('#filtros .ic').count());
   assert.deepEqual(erros, []);
   await b.close(); srv.close(); console.log('Tudo certo');
 })().catch(e => { console.error(e); process.exit(1); });

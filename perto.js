@@ -18,13 +18,13 @@ const osmTem = (t, r) => ['name', 'name:en', 'brand', 'brand:en', 'operator', 'o
 
 // Cada leitor diz se um ponto do OpenStreetMap é aquele serviço. "reserva": só serve se não houver outro.
 const LEITORES = {
-  banheiro: t => t.amenity === 'toilets' && { nome: nomeOsm(t) || (t.access === 'customers' ? 'Banheiro para clientes' : 'Banheiro público'), reserva: t.access === 'customers', dicas: [t.access === 'customers' && 'Só para clientes.', t.fee === 'yes' && 'Pago.', t.wheelchair === 'yes' && 'Acessível.', t.changing_table === 'yes' && 'Tem trocador.', horarioOsm(t.opening_hours)] },
-  konbini: t => t.shop === 'convenience' && { nome: nomeOsm(t) || 'Konbini', dicas: [horarioOsm(t.opening_hours)] },
+  banheiro: t => t.amenity === 'toilets' && { ...nomesOsm(t, t.access === 'customers' ? 'Banheiro para clientes' : 'Banheiro público'), reserva: t.access === 'customers', dicas: [t.access === 'customers' && 'Só para clientes.', t.fee === 'yes' && 'Pago.', t.wheelchair === 'yes' && 'Acessível.', t.changing_table === 'yes' && 'Tem trocador.', horarioOsm(t.opening_hours)] },
+  konbini: t => t.shop === 'convenience' && { ...nomesOsm(t, 'Konbini'), dicas: [horarioOsm(t.opening_hours)] },
   caixa: lerCaixa,
   farmacia: t => {
     if (t.amenity !== 'pharmacy' && t.shop !== 'chemist') return;
     const receita = t.shop !== 'chemist' && !osmTem(t, /ドラッグ|くすり|drug|マツモト|matsumoto|ココカラ|cocokara|スギ|sugi|ツルハ|tsuruha|ウエルシア|welcia|キリン堂|トモズ|tomod/i) && (t.dispensing === 'yes' || osmTem(t, /薬局|調剤/));
-    return { nome: nomeOsm(t) || 'Farmácia', reserva: receita, dicas: [receita && 'Farmácia de receita.', horarioOsm(t.opening_hours)] };
+    return { ...nomesOsm(t, 'Farmácia'), reserva: receita, dicas: [receita && 'Farmácia de receita.', horarioOsm(t.opening_hours)] };
   },
 };
 
@@ -35,14 +35,14 @@ const RAIOS = [600, 2500];
 const noPerto = () => filtro === 'perto' || filtro === 'saque';
 let perto = { tipo: null, de: null, achados: {}, estado: '' }, rodadaPerto = 0;   // de: de onde partiu a última busca
 async function buscarPerto() {
-  const minha = ++rodadaPerto, o = pontoPerto(), achados = {}, saque = filtro === 'saque', primeira = !perto.de; let faltam = Object.keys(saque ? REDES : PERTO);
+  const minha = ++rodadaPerto, o = pontoPerto(), achados = {}, saque = filtro === 'saque', primeira = !perto.de; let faltam = Object.keys(saque ? CAIXAS : PERTO);
   perto.estado = 'buscando'; desenharLugares();
   try {
     for (const raio of RAIOS) {                            // só procura mais longe o que não apareceu perto
       const buscas = [...new Set(saque ? buscaRedes(faltam) : faltam.flatMap(k => PERTO[k].busca))].map(b => `${b}(around:${raio},${o.lat.toFixed(5)},${o.lon.toFixed(5)});`);
       const r = await overpass(`(${buscas.join('')});out center tags;`); if (minha !== rodadaPerto) return;
       for (const k of faltam) {
-        const ls = r.flatMap(e => { const l = saque ? lerCaixa(e.t) : LEITORES[k](e.t); return l && (!saque || l.rede === k) ? [{ nome: l.nome, reserva: !saque && !!l.reserva, rede: l.rede, dica: l.dicas.filter(Boolean).join(' '), tipo: 'live', rotulo: PERTO[k]?.rotulo || PERTO[k]?.nome, lat: e.lat, lon: e.lon, chave: `p|${k}|${e.lat},${e.lon}` }] : []; });
+        const ls = r.flatMap(e => { const l = saque ? lerCaixa(e.t) : LEITORES[k](e.t); return l && (!saque || l.rede === k) ? [{ nome: l.nome, jp: l.jp, reserva: !saque && !!l.reserva, rede: l.rede, dica: l.dicas.filter(Boolean).join(' '), tipo: 'live', rotulo: PERTO[k]?.rotulo || PERTO[k]?.nome, lat: e.lat, lon: e.lon, chave: `p|${k}|${e.lat},${e.lon}` }] : []; });
         achados[k] = ls.filter((l, i) => !l.rede || !ls.some((x, j) => j < i && x.rede === l.rede && metros(x, l) < 40));   // a loja e o caixa dentro dela são um só
       }
       faltam = faltam.filter(k => !achados[k].some(l => !l.reserva)); if (!faltam.length) break;
@@ -56,7 +56,7 @@ const maisPerto = k => { const ls = servicoPerto(k); return ls.find(l => !l.rese
 // Sem escolher um serviço, a lista traz o mais próximo de cada um.
 function lugaresPerto() {
   if (perto.tipo) return servicoPerto(perto.tipo);
-  const { konbini: k, caixa } = Object.fromEntries(Object.keys(PERTO).map(s => [s, maisPerto(s)])), r = REDES[caixa?.rede];
+  const { konbini: k, caixa } = Object.fromEntries(Object.keys(PERTO).map(s => [s, maisPerto(s)])), r = CAIXAS[caixa?.rede];
   const c = caixa && { ...caixa, dica: `${caixa.dica} Aceita cartão de fora do Japão. Taxa por saque: ${textoTaxa(r).toLowerCase()}.`.trim() };
   // o konbini mais próximo e o caixa mais próximo na mesma loja: um lugar só na lista
   const juntos = k && c && metros(k, c) < 40 && { ...k, rotulo: 'Konbini e caixa eletrônico', dica: c.dica.includes(k.dica) ? c.dica : `${k.dica} ${c.dica}` };

@@ -18,7 +18,7 @@ const idValido = id => /^[a-z0-9][^|]{0,60}$/i.test(id) && !(id in {});
 const noMapa = p => Number.isFinite(p?.lat) && Number.isFinite(p?.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180;
 const limparDia = d => /^\d{4}-\d\d-\d\d$/.test(d?.data) && d.cidade ? { data: d.data, cidade: textoDe(d.cidade, 61), nota: textoDe(d.nota) } : null;
 const limparCidade = c => c?.nome && noMapa(c) ? { nome: textoDe(c.nome, 200), jp: textoDe(c.jp, 200), cor: /^#[0-9a-f]{6}$/i.test(c.cor) ? c.cor : '#3f51b5', lat: c.lat, lon: c.lon, raio: c.raio > 0 && c.raio <= 50000 ? c.raio : 8000 } : null;
-const limparLugar = l => noMapa(l) ? { tipo: ['ver', 'comer', 'comprar'].includes(l.tipo) ? l.tipo : 'ver', lat: l.lat, lon: l.lon, dica: textoDe(l.dica), ...(l.por ? { por: textoDe(l.por, 40) } : {}) } : null;
+const limparLugar = l => noMapa(l) ? { tipo: ['ver', 'comer', 'comprar'].includes(l.tipo) ? l.tipo : 'ver', lat: l.lat, lon: l.lon, dica: textoDe(l.dica), ...(l.jp ? { jp: textoDe(l.jp, 200) } : {}), ...(l.por ? { por: textoDe(l.por, 40) } : {}) } : null;
 
 // ---------- cidades e datas ----------
 const cidades = () => [...CIDADES, ...S.cidades];
@@ -72,9 +72,8 @@ async function overpass(consulta) {
   }
   throw erro;
 }
-const nomeOsm = t => { const l = t['name:pt'] || t['name:en'] || t['brand:en'], n = t.name || t.brand; return l && n && l !== n ? `${l} (${n})` : l || n || ''; };
 async function nominatim(texto, perto, mais = {}) {
-  const p = new URLSearchParams({ q: texto, format: 'jsonv2', countrycodes: 'jp', limit: 5, 'accept-language': 'pt,en', ...mais });
+  const p = new URLSearchParams({ q: texto, format: 'jsonv2', countrycodes: 'jp', limit: 5, 'accept-language': 'pt,en', namedetails: 1, ...mais });
   if (perto) { p.set('viewbox', [perto.lon - .4, perto.lat + .4, perto.lon + .4, perto.lat - .4].join()); p.set('bounded', 1); }
   return buscarJson(`https://nominatim.openstreetmap.org/search?${p}`);
 }
@@ -88,7 +87,7 @@ function cidadeAchada(a, texto) {
   const p = { lat: +a.lat, lon: +a.lon }, id = `x${a.osm_id}`;
   const c = cidade(id) || CIDADES.find(x => !x.base && metros(x, p) < 6000);   // já está na lista, com lugares prontos
   if (c) return c;
-  const nova = { id, nome: a.name || texto, jp: '', cor: '#3f51b5', ...p, raio: 8000, lugares: [] };
+  const nova = { id, nome: a.name || texto, jp: originalAchado(a), cor: '#3f51b5', ...p, raio: 8000, lugares: [] };
   S.cidades.push(nova); salvar(); return nova;
 }
 
@@ -110,7 +109,7 @@ const lojasAVerificar = () => { const s = SETORES.find(x => x.id === setorAberto
 const lojaEmDia = v => v?.itens && Date.now() - v.em < 12096e5;   // duas semanas
 async function buscarLoja(loja, c) {
   const r = await overpass(`nwr[shop][~"^(name|name:en|brand|brand:en)$"~"${padraoLoja(loja)}",i](around:${c.raio},${c.lat},${c.lon});out center tags 300;`);
-  cacheLojas[chaveLoja(loja, c)] = { em: Date.now(), itens: r.map(e => ({ nome: nomeOsm(e.t) || loja, lat: e.lat, lon: e.lon, horas: e.t.opening_hours })) };
+  cacheLojas[chaveLoja(loja, c)] = { em: Date.now(), itens: r.map(e => ({ ...nomesOsm(e.t, loja), lat: e.lat, lon: e.lon, horas: e.t.opening_hours })) };
   gravar('viagem-lojas', Object.fromEntries(Object.entries(cacheLojas).filter(([, x]) => x.itens)));
 }
 let rodada = 0;
@@ -130,7 +129,7 @@ async function verificarLojas(forcar) {
 function lojaPerto(loja) {
   const v = cacheLojas[chaveLoja(loja)];
   if (!v?.itens) return { estado: v?.estado || 'buscando' };
-  const itens = v.itens.map(i => ({ ...i, m: metros(origem(), i) })).sort((a, b) => a.m - b.m);
+  const itens = v.itens.map(i => ({ ...separarNome(i, loja), m: metros(origem(), i) })).sort((a, b) => a.m - b.m);
   return { estado: itens.length ? 'tem' : 'nao', itens };
 }
 
@@ -147,12 +146,13 @@ function lugaresFixos() {
 function lugaresLojas() {
   return semRepetir([...lojasPedidas(), ...(lojaVista ? [lojaVista] : [])]).flatMap(loja => {
     const r = lojaPerto(loja), itens = pendentes().filter(c => mesmaLoja(c.loja, loja)).map(c => c.item);
-    return (r.itens || []).slice(0, 3).map(i => ({ nome: i.nome, tipo: 'loja', lat: i.lat, lon: i.lon, dica: itens.length ? `Na sua lista: ${itens.join(', ')}` : '', rotulo: itens.length ? '' : 'Loja', chave: `loja|${i.lat},${i.lon}` }));
+    return (r.itens || []).slice(0, 3).map(i => ({ nome: i.nome, jp: i.jp || lojaOriginal(loja), tipo: 'loja', lat: i.lat, lon: i.lon, dica: itens.length ? `Na sua lista: ${itens.join(', ')}` : '', rotulo: itens.length ? '' : 'Loja', chave: `loja|${i.lat},${i.lon}` }));
   });
 }
 function lugaresVisiveis() {
   const l = filtro === 'perto' ? lugaresPerto() : filtro === 'saque' ? lugaresSaque() : filtro === 'coberto' ? lugaresCobertos() : filtro.startsWith('vivo:') ? aoRedor : filtro === 'loja' ? lugaresLojas() : filtro === 'todos' ? [...lugaresFixos(), ...lugaresLojas()] : lugaresFixos().filter(x => x.tipo === filtro);
-  return l.map(x => ({ m: metros(origem(), x), ...x })).sort((a, b) => a.m - b.m);
+  const amor = amorPor();   // corações da família: juntos.js
+  return l.map(x => ({ m: metros(origem(), x), amor: amor(x), ...comOriginal(x) })).sort((a, b) => b.amor - a.amor || a.m - b.m);
 }
 async function buscarAoRedor(tipo) {
   filtro = `vivo:${tipo}`; escolhido = null; aoRedor = []; msgAoRedor = 'Buscando no mapa…'; desenhar();
@@ -160,7 +160,7 @@ async function buscarAoRedor(tipo) {
   try {
     const r = await overpass(`${consulta}(around:${raio},${o.lat.toFixed(4)},${o.lon.toFixed(4)});out center tags 200;`);
     if (filtro !== meuFiltro || c !== atual) return;
-    aoRedor = r.map(e => ({ nome: nomeOsm(e.t), tipo: 'live', lat: e.lat, lon: e.lon, dica: horarioOsm(e.t.opening_hours), chave: `v|${e.lat},${e.lon}` }))
+    aoRedor = r.map(e => ({ ...nomesOsm(e.t), tipo: 'live', lat: e.lat, lon: e.lon, dica: horarioOsm(e.t.opening_hours), chave: `v|${e.lat},${e.lon}` }))
       .sort((a, b) => metros(o, a) - metros(o, b)).slice(0, 40);
     msgAoRedor = aoRedor.length ? '' : `Não encontrei nada em ${textoDist(raio)}.`;
   } catch { if (filtro !== meuFiltro || c !== atual) return; msgAoRedor = 'Não consegui buscar agora. Confira a internet e toque de novo no filtro.'; }
@@ -178,7 +178,7 @@ function desenharPlaca() {
   const quando = !dia ? '' : `${dia.data === hoje() ? 'Hoje, ' : ''}${dataBonita(dia.data)}${dia.nota ? `. ${dia.nota}` : ''}`;
   $('#placa').innerHTML = `<button class="nome" type="button" data-trocar>${iconeCidade(atual.id)}<span class="cid">${esc(atual.nome)}</span><span class="jp">${esc(atual.jp)}</span>${quando ? `<span class="quando">${esc(quando)}</span>` : ''}<span class="mudar">Trocar<span class="so-voz"> de cidade</span></span></button>
     <div class="faixa"${ant || prox ? '' : ' hidden'}>${ant ? `<button class="ant" type="button" data-dia="${esc(ant.id)}" aria-label="Dia anterior: ${esc(cidade(ant.cidade).nome)}">‹ ${esc(cidade(ant.cidade).nome)}</button>` : ''}${prox ? `<button class="prox" type="button" data-dia="${esc(prox.id)}" aria-label="Próximo dia: ${esc(cidade(prox.cidade).nome)}">${esc(cidade(prox.cidade).nome)} ›</button>` : ''}</div>`;
-  $('#placa .nome').insertAdjacentHTML('afterend', climaPlaca());
+  $('#placa .nome').insertAdjacentHTML('afterend', `${climaPlaca()}<div class="encontros" aria-live="off"></div>`); desenharEncontros();
 }
 const TIPOS = { ver: 'Passeio', comer: 'Comer', comprar: 'Compras', loja: 'Da sua lista', live: '' };
 function desenharLugares() {
@@ -187,12 +187,12 @@ function desenharLugares() {
   $('#filtros').innerHTML = fixos.map(([k, n]) => `<button type="button" data-filtro="${k}" aria-pressed="${filtro === k}">${icone(k === 'loja' ? 'minha-lista' : k.replace('vivo:', ''))}${n}</button>`).join('');
   $('#filtros').scrollLeft = rol;
   $('#cabeca-lista').innerHTML = noPerto() ? painelPerto() : filtro === 'coberto' ? painelCobertos() : '';
-  const ls = lugaresVisiveis();
+  const ls = lugaresVisiveis(), quer = coracoes();
   const vazio = noPerto() ? vazioPerto() : filtro === 'coberto' ? vazioCobertos() : filtro.startsWith('vivo:') ? msgAoRedor : filtro === 'loja' ? (lojasPedidas().length ? 'Nenhuma loja da sua lista apareceu no mapa desta cidade até agora.' : 'Coloque itens com loja na aba Compras e as lojas aparecem aqui.') : 'Nada por aqui ainda. Use os filtros ao lado, como Mais atrações, ou adicione um lugar abaixo.';
   $('#lugares').innerHTML = ls.map((l, i) => `<li data-chave="${esc(l.chave)}" class="${S.vistos[l.chave] ? 'visto ' : ''}${escolhido === l.chave ? 'ativo' : ''}">
-    <button class="topo" type="button" data-lugar><span class="ponto ${l.tipo} ${l.nivel || ''}">${i + 1}</span><h3>${esc(l.nome)}</h3><span class="dist">${l.rotulo || TIPOS[l.tipo] ? `${l.rotulo || TIPOS[l.tipo]} · ` : ''}${textoDist(l.m)}</span></button>
-    ${l.dica ? `<p>${esc(l.dica)}</p>` : ''}
-    <div class="acoes"><a href="${esc(comoChegar(l))}" target="_blank" rel="noopener">Como chegar</a>${['loja', 'live'].includes(l.tipo) ? '' : `<button type="button" data-visto>${S.vistos[l.chave] ? 'Desmarcar visita' : S.familia ? 'Já visitamos' : 'Já visitei'}</button>`}${l.meu ? '<button type="button" data-tirar>Remover</button>' : ''}</div></li>`).join('') || `<li class="vazio">${esc(vazio)}</li>`;
+    <button class="topo" type="button" data-lugar><span class="ponto ${l.tipo} ${l.nivel || ''}">${i + 1}</span><h3>${esc(l.nome)}</h3>${l.jp ? `<span class="original">${emOriginal(l.jp)}${l.traducao ? ` <span>${esc(l.traducao)}</span>` : ''}</span>` : ''}<span class="dist">${l.rotulo || TIPOS[l.tipo] ? `${l.rotulo || TIPOS[l.tipo]} · ` : ''}${textoDist(l.m)}</span></button>${botaoCoracao(l, quer.get(l.chave))}
+    ${l.dica ? `<p>${esc(l.dica)}</p>` : ''}${linhaCoracao(l, quer.get(l.chave))}
+    <div class="acoes"><a href="${esc(comoChegar(l))}" target="_blank" rel="noopener">Como chegar</a>${['loja', 'live'].includes(l.tipo) ? '' : `<button type="button" data-visto>${S.vistos[l.chave] ? 'Desmarcar visita' : S.familia ? 'Já visitamos' : 'Já visitei'}</button>`}${l.jp ? '<button type="button" data-nome>Japonês</button>' : ''}${S.familia && escolhido === l.chave ? '<button type="button" data-encontro-aqui>Encontro aqui</button>' : ''}${l.meu ? '<button type="button" data-tirar>Remover</button>' : ''}</div></li>`).join('') || `<li class="vazio">${esc(vazio)}</li>`;
   desenharPinos(ls); destacarLojas();
 }
 const plural = n => `${n} ${n === 1 ? 'item' : 'itens'}`;
@@ -222,13 +222,13 @@ function desenharSetor(s) {
       else if (r.estado === 'erro') { st = '<span class="nao">Não consegui verificar agora.</span>'; acoes = `<button type="button" data-repetir>Tentar de novo</button>${google}`; }
       else st = `<span class="nao">Procurando em ${esc(atual.nome)}…</span>`;
     } else if (!c.ok) st = '<span class="nao">Sem loja definida.</span>';
-    return `<li data-id="${esc(c.id)}" class="${c.ok ? 'ok' : ''}"><input type="checkbox" id="ok-${esc(c.id)}" ${c.ok ? 'checked' : ''}><div><h3><label for="ok-${esc(c.id)}">${esc(c.item)}</label></h3><p>${esc([c.loja, c.nota].filter(Boolean).join('. '))}</p>${st}<div class="acoes">${acoes}<button type="button" data-mudar>Mudar setor</button><button type="button" data-apagar>Apagar</button></div></div></li>`;
+    return `<li data-id="${esc(c.id)}" class="${c.ok ? 'ok' : ''}"><input type="checkbox" id="ok-${esc(c.id)}" ${c.ok ? 'checked' : ''}><div><h3><label for="ok-${esc(c.id)}">${esc(c.item)}</label></h3><p>${[c.loja && `${esc(c.loja)}${lojaOriginal(c.loja) ? ` ${emOriginal(lojaOriginal(c.loja))}` : ''}`, esc(c.nota)].filter(Boolean).join('. ')}</p>${st}<div class="acoes">${acoes}<button type="button" data-mudar>Mudar setor</button><button type="button" data-apagar>Apagar</button></div></div></li>`;
   }).join('') || '<li class="vazio">Nenhum item neste setor ainda.</li>';
   // lojas do setor na cidade: primeiro as dos itens dela, depois as mais próximas
   const ls = lojasDoSetor(s).map(loja => ({ loja, r: lojaPerto(loja), itens: itens.filter(c => !c.ok && mesmaLoja(c.loja, loja)).map(c => c.item) }));
   const nomes = e => ls.filter(l => l.r.estado === e).map(l => l.loja).join(', '), erro = nomes('erro'), nao = nomes('nao');
   $('#lojas-titulo').innerHTML = `${icone('lojas-setor')}Lojas em ${esc(atual.nome)}`;
-  $('#lojas-setor').innerHTML = ls.filter(l => l.r.estado === 'tem').sort((a, b) => !a.itens.length - !b.itens.length || a.r.itens[0].m - b.r.itens[0].m).map(l => `<li data-loja="${esc(l.loja)}"><h3>${esc(l.loja)}</h3><p>A ${textoDist(l.r.itens[0].m)}${doCentro()}${l.r.itens.length > 1 ? `. ${l.r.itens.length} lojas na cidade` : ''}</p>${l.itens.length ? `<span class="tem">Na sua lista: ${esc(l.itens.join(', '))}</span>` : ''}<div class="acoes"><button type="button" data-mapa-loja>Ver no mapa</button><a href="${esc(comoChegar({ tipo: 'loja', ...l.r.itens[0] }))}" target="_blank" rel="noopener">Como chegar</a></div></li>`).join('')
+  $('#lojas-setor').innerHTML = ls.filter(l => l.r.estado === 'tem').sort((a, b) => !a.itens.length - !b.itens.length || a.r.itens[0].m - b.r.itens[0].m).map(l => `<li data-loja="${esc(l.loja)}"><h3>${esc(l.loja)}</h3>${emOriginal(lojaOriginal(l.loja))}<p>A ${textoDist(l.r.itens[0].m)}${doCentro()}${l.r.itens.length > 1 ? `. ${l.r.itens.length} lojas na cidade` : ''}</p>${l.itens.length ? `<span class="tem">Na sua lista: ${esc(l.itens.join(', '))}</span>` : ''}<div class="acoes"><button type="button" data-mapa-loja>Ver no mapa</button><a href="${esc(comoChegar({ tipo: 'loja', ...l.r.itens[0] }))}" target="_blank" rel="noopener">Como chegar</a></div></li>`).join('')
     + (nomes('buscando') ? `<li class="vazio">Procurando lojas em ${esc(atual.nome)}…</li>` : '')
     + (erro ? `<li class="vazio">Não consegui verificar agora: ${esc(erro)}.<div class="acoes"><button type="button" data-repetir-lojas>Tentar de novo</button></div></li>` : '')
     + (nao ? `<li class="vazio">Não achei no mapa de ${esc(atual.nome)}: ${esc(nao)}.</li>` : '');
@@ -237,7 +237,7 @@ function desenharRoteiro() {
   const sel = $('#d-cidade'), antes = sel.value;
   sel.innerHTML = cidades().map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('') + '<option value="outra">Outra cidade…</option>';
   if (antes) sel.value = antes;
-  $('#dias').innerHTML = diasEmOrdem().map(d => `<li data-id="${esc(d.id)}" class="${d.data === hoje() ? 'hoje' : ''}"><h3>${iconeCidade(d.cidade)}${esc(cidade(d.cidade).nome)}</h3><p>${esc(dataBonita(d.data))}${d.nota ? `. ${esc(d.nota)}` : ''}</p><div class="acoes"><button type="button" data-abrir>Ver no mapa</button><button type="button" data-apagar>Apagar</button></div></li>`).join('') || '<li class="vazio">Nenhum dia anotado.</li>';
+  $('#dias').innerHTML = diasEmOrdem().map(d => `<li data-id="${esc(d.id)}" class="${d.data === hoje() ? 'hoje' : ''}"><h3>${iconeCidade(d.cidade)}${esc(cidade(d.cidade).nome)}${emOriginal(cidade(d.cidade).jp)}</h3><p>${esc(dataBonita(d.data))}${d.nota ? `. ${esc(d.nota)}` : ''}</p><div class="acoes"><button type="button" data-abrir>Ver no mapa</button><button type="button" data-apagar>Apagar</button></div></li>`).join('') || '<li class="vazio">Nenhum dia anotado.</li>';
 }
 function desenhar() { desenharPlaca(); desenharLugares(); desenharCompras(); desenharRoteiro(); desenharMapas(); }
 function avisar(sel, texto) { $(sel).textContent = texto; $(sel).hidden = !texto; }
@@ -272,7 +272,7 @@ function desenharPinos(ls) {
   pinos = ls.map((l, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = `pino ${l.tipo}${l.taxa ? ` taxa ${l.nivel}` : ''}${S.vistos[l.chave] ? ' visto' : ''}${escolhido === l.chave ? ' ativo' : ''}`;
-    b.innerHTML = `${i + 1}${l.taxa ? `<em>${l.taxa}</em>` : ''}<span>${esc(l.nome)}</span>`; b.setAttribute('aria-label', l.taxa ? `${l.nome}. ${l.rotulo}` : l.nome);
+    b.innerHTML = `${i + 1}${l.taxa ? `<em>${l.taxa}</em>` : ''}<span>${esc(l.nome)}${emOriginal(l.jp)}</span>`; b.setAttribute('aria-label', l.taxa ? `${l.nome}. ${l.rotulo}` : l.nome);
     b.onclick = e => { e.stopPropagation(); escolher(l.chave, true); };
     return Object.assign(new maplibregl.Marker({ element: b }).setLngLat([l.lon, l.lat]).addTo(mapa), { lugar: l });
   });
@@ -350,6 +350,7 @@ function avisarDistancia() {
 }
 function posicao(p) {
   eu = p; gravar('viagem-local', 1); $('#btn-local span').textContent = 'Onde estou';
+  document.dispatchEvent(new Event('posicao'));
   if (mapa) {
     if (!pinoEu) { const d = document.createElement('div'); d.className = 'eu'; d.setAttribute('aria-label', 'Você está aqui'); pinoEu = new maplibregl.Marker({ element: d }).setLngLat([p.lon, p.lat]).addTo(mapa); }
     pinoEu.setLngLat([p.lon, p.lat]);
@@ -361,7 +362,13 @@ function posicao(p) {
 }
 
 // ---------- toques e formulários ----------
+// Marca ou desmarca uma visita e avisa os carimbos e o diário.
+function marcarVisita(chave, sim) {
+  if (sim) S.vistos[chave] = 1; else delete S.vistos[chave];
+  salvar(); desenharLugares(); document.dispatchEvent(new CustomEvent('visita', { detail: { chave, sim } }));
+}
 function irPara(aba) {
+  document.dispatchEvent(new CustomEvent('aba', { detail: aba }));
   for (const a of ['mapa', 'compras', 'loja', 'roteiro']) $(`#aba-${a}`).hidden = a !== aba;
   document.querySelectorAll('nav button').forEach(b => b.dataset.ir === aba ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (aba === 'mapa') medir();
@@ -386,7 +393,7 @@ let cidadesAchadas = [], buscaCidade = 0, primeiraVezAberta = false;
 const cidadesFiltradas = () => { const q = simples($('#q-cidade').value); return cidades().filter(c => [c.nome, c.jp, OUTRO_NOME[c.id] || ''].some(n => simples(n).includes(q))); };
 function listarCidades() {
   const ls = cidadesFiltradas(), q = $('#q-cidade').value.trim();
-  const botao = c => `<button type="button" data-cidade="${esc(c.id)}" ${c === atual && !primeiraVezAberta ? 'aria-current="true"' : ''}>${iconeCidade(c.id)}${esc(c.nome)}<span>${esc(c.base ? cidade(c.base).nome : c.jp)}</span></button>`;
+  const botao = c => `<button type="button" data-cidade="${esc(c.id)}" ${c === atual && !primeiraVezAberta ? 'aria-current="true"' : ''}>${iconeCidade(c.id)}${esc(c.nome)}<span>${emOriginal(c.jp)}${c.base ? ` ${esc(cidade(c.base).nome)}` : ''}</span></button>`;
   const topo = DESTAQUES.map(cidade);
   $('#japao').hidden = !!q;
   if (!q) { desenharJapao(); $('#escolha-lista').innerHTML = `${topo.map(botao).join('')}<h3>Outras cidades</h3>${ls.filter(c => !topo.includes(c)).map(botao).join('')}`; return; }
@@ -413,7 +420,7 @@ $('#form-cidade').onsubmit = async e => {
   try {
     const r = await buscarCidades(q); if (minha !== buscaCidade) return;
     cidadesAchadas = r; avisar('#msg-cidade', r.length ? '' : 'Não encontrei essa cidade no Japão. Tente o nome em inglês.');
-    $('#japao').hidden = true; if (r.length) $('#escolha-lista').innerHTML = r.map((a, i) => `<button type="button" data-achada="${i}">${esc(a.name || q)}<span>${esc(a.display_name)}</span></button>`).join('');
+    $('#japao').hidden = true; if (r.length) $('#escolha-lista').innerHTML = r.map((a, i) => `<button type="button" data-achada="${i}">${esc(a.name || q)}<span>${emOriginal(originalAchado(a))} ${esc(a.display_name)}</span></button>`).join('');
   } catch { if (minha === buscaCidade) avisar('#msg-cidade', 'Não consegui buscar agora. Confira a internet.'); }
 };
 $('#escolha-lista').onclick = e => {
@@ -435,7 +442,8 @@ $('#cabeca-lista').onclick = tocarPerto;
 $('#lugares').onclick = e => {
   const li = e.target.closest('[data-chave]'); if (!li) return; const k = li.dataset.chave;
   if (e.target.closest('[data-lugar]')) return escolher(k);
-  if (e.target.closest('[data-visto]')) { S.vistos[k] ? delete S.vistos[k] : S.vistos[k] = 1; salvar(); desenharLugares(); }
+  if (e.target.closest('[data-nome]')) { const l = lugaresVisiveis().find(x => x.chave === k); return l && mostrarGrande(l.jp, l.nome, l.traducao, true); }
+  if (e.target.closest('[data-visto]')) marcarVisita(k, !S.vistos[k]);
   if (e.target.closest('[data-tirar]')) { S.extras[atual.id] = S.extras[atual.id].filter(x => `${atual.id}|${x.nome}` !== k); salvar(); desenharLugares(); }
 };
 let achados = [];
@@ -444,13 +452,13 @@ $('#form-lugar').onsubmit = async e => {
   $('#achados-lugar').innerHTML = '<li class="vazio">Buscando…</li>';
   try {
     achados = await nominatim(q, atual);
-    $('#achados-lugar').innerHTML = achados.map((a, i) => `<li><h3>${esc(a.name || q)}</h3><p>${esc(a.display_name)}</p><div class="acoes"><button type="button" data-i="${i}">Adicionar</button></div></li>`).join('') || '<li class="vazio">Não encontrei. Tente o nome em inglês ou japonês.</li>';
+    $('#achados-lugar').innerHTML = achados.map((a, i) => `<li><h3>${esc(a.name || q)}</h3>${emOriginal(originalAchado(a))}<p>${esc(a.display_name)}</p><div class="acoes"><button type="button" data-i="${i}">Adicionar</button></div></li>`).join('') || '<li class="vazio">Não encontrei. Tente o nome em inglês ou japonês.</li>';
   } catch { $('#achados-lugar').innerHTML = '<li class="vazio">Não consegui buscar agora. Confira a internet.</li>'; }
 };
 $('#achados-lugar').onclick = e => {
   const b = e.target.closest('[data-i]'); if (!b) return; const a = achados[b.dataset.i];
   const nome = a.name || $('#novo-lugar').value.trim(), lista = S.extras[atual.id] ||= [];
-  if (!lugaresFixos().some(x => x.nome === nome)) lista.push({ nome, tipo: 'ver', lat: +a.lat, lon: +a.lon, ...(S.familia ? { dica: '', por: S.familia.nome } : { dica: 'Adicionado por você.' }) });
+  if (!lugaresFixos().some(x => x.nome === nome)) lista.push({ nome, tipo: 'ver', lat: +a.lat, lon: +a.lon, ...(originalAchado(a) ? { jp: originalAchado(a) } : {}), ...(S.familia ? { dica: '', por: S.familia.nome } : { dica: 'Adicionado por você.' }) });
   salvar(); $('#achados-lugar').innerHTML = ''; $('#form-lugar').reset(); filtro = 'todos'; escolher(lugaresFixos().find(x => x.nome === nome).chave, true);
 };
 // ---------- setores da lista de compras ----------
@@ -518,7 +526,7 @@ $('#dias').onclick = e => {
   if (e.target.closest('[data-apagar]')) { S.dias = S.dias.filter(x => x !== d); salvar(); if (dia === d) dia = undefined; desenhar(); }
 };
 $('#btn-copiar').onclick = async () => {
-  const t = JSON.stringify({ ...S, familia: undefined, mala: ler('viagem-mala', undefined) });   // o código da família não vai na cópia
+  const t = JSON.stringify({ ...S, familia: undefined, mala: ler('viagem-mala', undefined), carimbos: ler('viagem-carimbos', undefined) });   // o código da família não vai na cópia
   try { await navigator.clipboard.writeText(t); avisar('#msg-dados', 'Copiado. Cole em uma nota para guardar.'); }
   catch { $('#colar').value = t; $('#colar').select(); avisar('#msg-dados', 'Selecione e copie o texto acima.'); }
 };
@@ -556,6 +564,7 @@ $('#btn-colar').onclick = () => {
     for (const [k, v] of Object.entries(n.extras || {})) if (idValido(k)) novo.extras[k] = listaDe(v).filter(x => x?.nome && limparLugar(x)).map(x => ({ nome: String(x.nome), ...limparLugar(x) }));
     if (!novo.aqui && !novo.dias.length && !novo.compras.length && !Object.keys(novo.extras).length) throw 0;
     if (n.mala) receberMala(n.mala, S.familia);
+    if (n.carimbos) receberCarimbos(n.carimbos, S.familia);
     if (S.familia) { somarCopia(novo); salvar(); $('#colar').value = ''; desenhar(); verificarLojas(); return avisar('#msg-dados', 'Pronto. O texto foi somado à viagem da família, sem apagar nada.'); }
     S = novo; salvar(); $('#colar').value = '';
     const c = cidade(S.aqui?.cidade), p = c ? undefined : diaPadrao(); trocar(c || cidade(p?.cidade) || CIDADES[0], p); avisar('#msg-dados', 'Pronto, dados carregados.');

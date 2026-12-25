@@ -23,7 +23,7 @@ async function buscarBanheiros() {
     for (const k of faltam) blocosWc[k] = { em: Date.now(), itens: [] };
     for (const e of r) {
       const l = LEITORES.banheiro(e.t), k = blocoWc(e.lat, e.lon); if (!l || !faltam.includes(k)) continue;
-      blocosWc[k].itens.push({ lat: e.lat, lon: e.lon, nome: l.nome, dica: l.dicas.filter(Boolean).join(' '), ...(l.reserva ? { reserva: 1 } : {}) });
+      blocosWc[k].itens.push({ lat: e.lat, lon: e.lon, nome: l.nome, ...(l.jp ? { jp: l.jp } : {}), dica: l.dicas.filter(Boolean).join(' '), ...(l.reserva ? { reserva: 1 } : {}) });
     }
     blocosWc = Object.fromEntries(Object.entries(blocosWc).sort((a, b) => b[1].em - a[1].em).slice(0, WC.blocos)); gravar('viagem-banheiros', blocosWc); falhasWc = 0;
   } catch { const e = Math.min(6e5, 2e4 * 2 ** falhasWc++); pausaWc = Date.now() + e; setTimeout(buscarBanheiros, e + 100); }   // tenta de novo sozinho, cada vez mais espaçado
@@ -70,10 +70,11 @@ function subirBanheiros() {
 // No mapa plano, a planta do prédio fica azul. Em 3D, quem pinta é mapa3d.js.
 function plantasWc() { mapa.getSource('banheiros-predios')?.setData(geoWc(em3d ? [] : (predios?.plantas(wcs) || []).map(coordinates => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates } })))); }
 function abrirWc(e) {
+  if (mirando()) return;                                    // está escolhendo o ponto de encontro (juntos.js)
   if (!mapa.getLayer('banheiros')) return;
   const { x, y } = e.point, f = mapa.queryRenderedFeatures([[x - 14, y - 14], [x + 14, y + 14]], { layers: ['banheiros'] })[0], l = wcs[f?.properties.i]; balaoWc?.remove(); if (!l) return;
   balaoWc = new maplibregl.Popup({ offset: 14, maxWidth: '240px', className: 'balao-wc' }).setLngLat(f.geometry.coordinates)
-    .setHTML(`<h3>${esc(l.nome)}</h3>${eu ? `<p>A ${textoDist(metros(eu, l))} de você.</p>` : ''}${l.dica ? `<p>${esc(l.dica)}</p>` : ''}<a href="${esc(comoChegar({ ...l, tipo: 'live' }))}" target="_blank" rel="noopener">Como chegar</a>`).addTo(mapa);
+    .setHTML(`<h3>${esc(l.nome)} ${emOriginal(l.jp)}</h3>${eu ? `<p>A ${textoDist(metros(eu, l))} de você.</p>` : ''}${l.dica ? `<p>${esc(l.dica)}</p>` : ''}<a href="${esc(comoChegar({ ...l, tipo: 'live' }))}" target="_blank" rel="noopener">Como chegar</a>`).addTo(mapa);
 }
 if (mapa) {
   let espera = 0; const jaja = () => { clearTimeout(espera); espera = setTimeout(buscarBanheiros, 500); };
