@@ -243,4 +243,8 @@ CIDADES.push(
 // Destaques no topo da escolha, por região; o resto aparece em "Outras cidades".
 const DESTAQUES = ['toquio', 'shibuya', 'fuji', 'quioto', 'higashiyama', 'arashiyama', 'kinkakuji', 'osaka', 'nara'];
 
-if (typeof module !== 'undefined') module.exports = { CIDADES, LOJAS, DESTAQUES };
+// Área de japao.webp (feito por testes/japao.js) e as etiquetas sobre ele: [cidade, texto, posição da etiqueta em % da imagem].
+const MAPA_JAPAO = { oeste: 128.6, leste: 146.4, norte: 46, sul: 30.6, fator: .79 };
+const ETIQUETAS = [['sapporo', 'Sapporo', 50, 13], ['kanazawa', 'Kanazawa', 34, 41], ['quioto', 'Quioto', 24, 50.5], ['hiroshima', 'Hiroshima', 15, 60], ['fukuoka', 'Fukuoka', 30, 97], ['osaka', 'Osaka', 43, 87], ['nara', 'Nara', 64, 90], ['fuji', 'Monte Fuji', 73, 80], ['toquio', 'Tóquio', 84, 69]];
+
+if (typeof module !== 'undefined') module.exports = { CIDADES, LOJAS, DESTAQUES, MAPA_JAPAO };

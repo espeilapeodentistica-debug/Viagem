@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const { CIDADES, DESTAQUES } = require('../data.js');
 const raiz = path.join(__dirname, '..'), fotos = process.env.FOTOS;
-const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json' };
+const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const srv = http.createServer((q, r) => { const f = path.join(raiz, q.url === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': tipos[path.extname(f)] || 'text/plain' }); r.end(b); }); });
 const km = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat * Math.PI / 180)) * 111;
 const JAN = '4987241169658';
@@ -23,7 +23,7 @@ async function desenharCodigo(p, n, tipo) {
   ctx.setDefaultTimeout(6000); const p = await ctx.newPage(), erros = []; let falhar = false, consultas = [];
   p.on('pageerror', e => erros.push(e.message));
   const bloco = require('./bloco.js')(), semMapa = r => r.abort();
-  const mapaFalso = r => { const u = r.request().url(); return /planet$/.test(u) ? r.fulfill({ json: { tilejson: '3.0.0', tiles: ['https://tiles.openfreemap.org/teste/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 14 } }) : /teste\/14\//.test(u) ? r.fulfill({ body: bloco, contentType: 'application/x-protobuf' }) : r.fulfill({ status: 204 }); };
+  const mapaFalso = r => { const u = r.request().url(); return /planet$/.test(u) ? r.fulfill({ json: { tilejson: '3.0.0', attribution: '© OpenStreetMap', tiles: ['https://tiles.openfreemap.org/teste/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 14 } }) : /teste\/14\//.test(u) ? r.fulfill({ body: bloco, contentType: 'application/x-protobuf' }) : r.fulfill({ status: 204 }); };
   await ctx.route(/openfreemap/, mapaFalso);
   let semCambio = false; const cotacao = r => semCambio ? r.abort() : r.fulfill({ json: { rates: { BRL: 0.04 }, time_last_update_unix: 1798243200 } });
   await ctx.route(/er-api|frankfurter/, cotacao);
@@ -54,6 +54,10 @@ async function desenharCodigo(p, n, tipo) {
   await p.reload(); assert.equal(await cid(), 'Matsumoto');
   await p.click('[data-trocar]'); await p.fill('#q-cidade', 'Kyoto Japan'); await p.click('#form-cidade button'); await p.click('[data-achada="0"]'); assert.equal(await cid(), 'Quioto');
   await p.click('[data-trocar]'); await p.click('#btn-fechar'); assert.equal(await cid(), 'Quioto');
+  // Japão em relevo: cada etiqueta leva à sua cidade, sem uma cobrir a outra
+  await p.click('[data-trocar]'); const caixas = await p.locator('[data-ponto]').evaluateAll(bs => bs.map(b => b.getBoundingClientRect().toJSON())); assert(await p.evaluate(() => document.querySelector('#japao img').naturalWidth > 0));
+  caixas.forEach((a, i) => { assert(a.left >= 0 && a.right <= 390, 'etiqueta fora da tela'); caixas.slice(i + 1).forEach(b => assert(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, 'etiquetas sobrepostas')); });
+  await p.click('[data-ponto=nara]'); assert.equal(await cid(), 'Nara');
   await p.click('[data-trocar]'); await p.click('[data-cidade=toquio]'); assert.equal(await cid(), 'Tóquio');
   // roteiro: ontem Osaka, hoje Tóquio, amanhã Quioto, depois cidade fora da lista
   const data = n => new Date(Date.now() + 9 * 36e5 + n * 864e5).toISOString().slice(0, 10);
@@ -80,8 +84,11 @@ async function desenharCodigo(p, n, tipo) {
   await p.click('[data-filtro=todos]'); await p.click('#btn-local'); await p.locator('.eu').waitFor(); await p.waitForTimeout(800);
   const nomes = await p.locator('#lugares h3').allTextContents();
   assert(nomes.indexOf('Senso-ji') < nomes.indexOf('Tokyo Tower')); assert.match(nomes[0], /Quijote/); assert(await p.locator('#aviso-local').isHidden());
+  assert.deepEqual(await p.locator('.pino').evaluateAll(bs => bs.map(b => [parseInt(b.textContent), b.ariaLabel])), (await p.locator('#lugares h3').allTextContents()).map((n, i) => [i + 1, n]), 'número do pino diferente da lista');
+  { const e = await p.locator('.eu').boundingBox(), l = await p.locator('#lista-caixa').boundingBox(), t = await p.locator('#placa').boundingBox(); assert(e.y > t.y + t.height && e.y < l.y, 'a posição dela ficou atrás de um painel'); }
+  assert(await p.evaluate(() => { const c = document.querySelector('.maplibregl-ctrl-attrib'), r = c.getBoundingClientRect(); return /OpenStreetMap/.test(c.textContent) && c.contains(document.elementFromPoint(r.right - 12, r.top + r.height / 2)); }), 'crédito do mapa coberto');
   await foto('mapa');
-  await p.click('[data-filtro="vivo:konbini"]'); await p.getByText('セブン').waitFor();
+  await p.click('[data-filtro="vivo:konbini"]'); await p.locator('#lugares').getByText('セブン').waitFor();
   // lugar próprio; texto externo não vira HTML
   await p.fill('#novo-lugar', 'Kappabashi'); await p.click('#form-lugar button'); await p.click('[data-i="0"]');
   assert.equal(await p.locator('#lugares h3 b').count(), 0); assert.equal(await p.locator('[data-tirar]').count(), 1);
@@ -155,7 +162,7 @@ async function desenharCodigo(p, n, tipo) {
   };
   const acesos = (g, n) => g.waitForFunction(n => predios?.estado?.acesos === n && predios.estado.predios > 100, n);
   const g = await abrir(); await acesos(g, 1); await g.click('#btn-tamanho'); await g.waitForTimeout(1500); if (fotos) await g.screenshot({ path: path.join(fotos, '3d.png') });
-  const laranja = async () => { const s = (await g.locator('#mapa canvas').screenshot()).toString('base64'); return g.evaluate(async s => { const i = new Image(); i.src = `data:image/png;base64,${s}`; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k] > 220 && d[k + 1] > 60 && d[k + 1] < 190 && d[k + 2] < 70) n++; return n; }, s); };
+  const laranja = async () => { const s = (await g.locator('#mapa canvas').screenshot({ style: 'body *{visibility:hidden!important}#mapa canvas{visibility:visible!important}' })).toString('base64'); return g.evaluate(async s => { const i = new Image(); i.src = `data:image/png;base64,${s}`; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k] > 220 && d[k + 1] > 60 && d[k + 1] < 190 && d[k + 2] < 70) n++; return n; }, s); };
   assert(await laranja() > 800, 'fachada laranja não apareceu');
   // o celular descarta e devolve o desenho
   await g.evaluate(async () => { const x = mapa.getCanvas().getContext('webgl2').getExtension('WEBGL_lose_context'); x.loseContext(); await new Promise(r => setTimeout(r, 300)); x.restoreContext(); }); await g.waitForTimeout(2500); assert(await laranja() > 800, 'o 3D não voltou');

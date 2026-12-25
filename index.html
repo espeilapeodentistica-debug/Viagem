@@ -5,7 +5,7 @@
 <title>Viagem Japão</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#eceff3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Japão">
@@ -13,9 +13,10 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="preload" href="vendor/urbanist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-aba="mapa">
+<body>
 <header id="placa" aria-live="polite"></header>
 
 <main>
@@ -117,15 +118,15 @@
 </nav>
 
 <dialog id="escolha" aria-labelledby="escolha-titulo">
-  <h2 id="escolha-titulo" tabindex="-1" autofocus>Onde você está passeando?</h2>
+  <header><h2 id="escolha-titulo" tabindex="-1" autofocus>Onde você está passeando?</h2><button id="btn-fechar" type="button">Fechar</button></header>
   <form id="form-cidade" class="linha">
     <label for="q-cidade">Escolha na lista ou escreva outra cidade</label>
     <input id="q-cidade" type="search" placeholder="Nome da cidade" autocomplete="off" enterkeyhint="search">
     <button type="submit">Buscar</button>
   </form>
   <p id="msg-cidade" class="aviso" role="status" hidden></p>
+  <div id="japao"></div>
   <div id="escolha-lista"></div>
-  <button id="btn-fechar" type="button">Fechar</button>
 </dialog>
 
 <dialog id="mostrar" aria-label="Mostrar ao vendedor">
