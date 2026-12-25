@@ -69,10 +69,13 @@ $('#form-guia').onsubmit = e => { e.preventDefault(); $('#q-guia').blur(); };
 $('#partes').onclick = e => { const b = e.target.closest('[data-parte]'); if (!b) return; parte = b.dataset.parte; $('#q-guia').value = ''; desenharGuia(); $('#guia').scrollIntoView({ block: 'start' }); };
 $('#guia').onclick = e => {
   const b = e.target.closest('[data-jp]'); if (!b) return; const { jp, pt, som, pergunta } = b.dataset;
-  $('#mostrar-jp').textContent = pergunta === undefined ? jp : `${jp}はありますか？`;
-  $('#mostrar-pt').textContent = pergunta === undefined ? pt : `Vocês têm ${pt}?`;
-  $('#mostrar-som').textContent = som || ''; $('#mostrar').showModal();
+  if (pergunta === undefined) mostrarGrande(jp, som, pt); else mostrarGrande(`${jp}はありますか？`, som, `Vocês têm ${pt}?`);
 };
+// Letras grandes, para outra pessoa ler. ir: é um lugar, então vai junto o pedido para chegar lá.
+function mostrarGrande(jp, som, pt, ir = false) {
+  $('#mostrar-jp').textContent = jp; $('#mostrar-som').textContent = som || ''; $('#mostrar-pt').textContent = pt || '';
+  $('#mostrar-ir').hidden = !ir; $('#mostrar').showModal();
+}
 $('#mostrar').onclick = () => $('#mostrar').close();
 $('#fontes').innerHTML = GUIA.fontes.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' ') + ' <a href="https://world.openbeautyfacts.org/data" target="_blank" rel="noopener">Produtos: Open Food Facts e Open Beauty Facts (ODbL)</a> <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>';
 

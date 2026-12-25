@@ -113,7 +113,7 @@ function abrirCarimbo(chave) {
 }
 function desenharAberto() {
   const l = aberto, visto = !!S.vistos[l.chave], c = carimbadas[l.chave], mae = cidadeMae(cidade(l.cid));
-  $('#k-titulo').textContent = l.nome; $('#k-cidade').textContent = mae?.nome || '';
+  $('#k-titulo').textContent = l.nome; $('#k-cidade').innerHTML = [emOriginal(comOriginal(l).jp), esc(mae?.nome || '')].filter(Boolean).join(' · ');
   $('#k-desenho').innerHTML = desenhoCarimbo(l, visto ? c : null); $('#k-desenho').classList.toggle('falta', !visto);
   $('#k-quando').textContent = visto ? [c ? `Carimbado em ${dataBonita(c.data)}${c.hora ? `, às ${c.hora}` : ''}` : 'Visitado. Falta o dia.', c?.por && c.por !== (temFamilia() && familia.nome()) ? `por ${c.por}` : ''].filter(Boolean).join(', ') : 'Você ainda não carimbou este lugar.';
   $('#k-datas').hidden = !visto; $('#k-data').value = c?.data || ''; $('#k-hora').value = c?.hora || ''; $('#k-data').max = hoje();

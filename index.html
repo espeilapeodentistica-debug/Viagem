@@ -182,6 +182,7 @@
 <nav aria-label="Seções">
   <button type="button" data-ir="mapa" aria-current="page">Mapa</button>
   <button type="button" data-ir="compras">Compras<span id="selo" hidden></span></button>
+  <button type="button" id="btn-traduzir" aria-haspopup="dialog">Traduzir</button>
   <button type="button" data-ir="loja">Na loja</button>
   <button type="button" data-ir="roteiro">Roteiro</button>
 </nav>
@@ -229,10 +230,16 @@
   <button id="btn-sair" type="button">Sair</button>
 </dialog>
 
-<dialog id="mostrar" aria-label="Mostrar ao vendedor">
+<dialog id="tradutor" class="inteira" aria-labelledby="tradutor-titulo">
+  <header><h2 id="tradutor-titulo" tabindex="-1" autofocus>Traduzir com a câmera</h2><button type="button" data-fechar>Fechar</button></header>
+  <div id="tradutor-corpo"></div>
+</dialog>
+
+<dialog id="mostrar" aria-label="Mostrar em letras grandes">
   <p id="mostrar-jp" lang="ja"></p>
   <p id="mostrar-som"></p>
   <p id="mostrar-pt"></p>
+  <p id="mostrar-ir" hidden><b lang="ja">ここへ行きたいです。</b> Quero ir a este lugar.</p>
   <button type="button">Fechar</button>
 </dialog>
 
@@ -359,6 +366,7 @@
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="data.js"></script>
+<script src="nomes.js"></script>
 <script src="estilo.js"></script>
 <script src="icones.js"></script>
 <script src="mapas.js"></script>
@@ -374,5 +382,6 @@
 <script src="mala.js"></script>
 <script src="carimbos.js"></script>
 <script src="diario.js"></script>
+<script src="tradutor.js"></script>
 </body>
 </html>
