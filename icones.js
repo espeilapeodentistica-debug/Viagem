@@ -114,6 +114,20 @@ const ICONES = {
   dia: ['M8 14c0-9 16-9 16 0v14H8zM13 7V4h6v3', 'M12 19h8v9M12 28v-9M12 14h8M5 18v8M27 18v8'],
   copiar: ['M11 11h17v17H11z', 'M21 7V4H4v17h3'],
   colar: ['M4 15v13h24V15', 'M16 4v16M10 14l6 6 6-6'],
+  // partes do roteiro, reservas e família
+  dias: ['M7 27h13a5 5 0 0 0 0-10h-8a5 5 0 0 1 0-10h7', '@5,27,2M24 3v11M24 3.500l6 2.700-6 2.800'],
+  reservas: ['M16 8c-3-3-7-3.500-13-3v20c6-.5 10 0 13 3 3-3 7-3.500 13-3V5c-6-.5-10 0-13 3z', 'M16 8v20M20 12.500c1.500-.7 3-1 5-1M20 17.500c1.500-.7 3-1 5-1'],
+  'nova-reserva': ['M27.500 13A12 12 0 1 0 28 16', 'M16 10.500v11M10.500 16h11'],
+  'copia-reservas': ['M4 5h24v7H4zM6 12v15h20V12', 'M12.500 17.500h7'],
+  'guardar-copia': ['M5 5h18l4 4v18H5z', 'M10 5v7h10V5M10 27v-8h12v8'],
+  'recuperar-copia': ['M5 8v6h6M5.500 14A11 11 0 1 1 6 20', 'M16 10v6.500l4.500 2.500'],
+  anexar: ['M27 14L15 26a6.500 6.500 0 0 1-9-9L18 5a4.500 4.500 0 0 1 6.500 6.500', 'M24.500 11.500L13 23a2.300 2.300 0 0 1-3.500-3.500L19 10'],
+  enviar: ['M10 13H6v15h20V13h-4', 'M16 20V4M10.500 9L16 3.500 21.500 9'],
+  familia: ['@10,9,4@22,9,4M3 27c0-7 3-10 7-10 2 0 3.500.7 4.500 2M29 27c0-7-3-10-7-10-2 0-3.500.7-4.500 2', '@16,20.5,2.5M11 29c0-3 2-4.500 5-4.500s5 1.500 5 4.500'],
+  criar: ['M16 28C8 22 3 18 3 11.500 3 4 12.500 3 16 9.500 19.500 3 29 4 29 11.500c0 2-.5 3.500-1.500 5', 'M23 19v9M18.500 23.500h9'],
+  convidar: ['M3 8h26v19H3z', 'M3 9l13 10L29 9M3.500 26l8-8.500M28.500 26l-8-8.500'],
+  entrar: ['@10,22,6M14.500 17.500L27 5', 'M21 11l4 4M24.500 7.500l4 4'],
+  sair: ['M19 10V4H6v24h13v-6', 'M12 16h16M23 11l5 5-5 5'],
 };
 const circulos = d => d.replace(/@([\d.]+),([\d.]+),([\d.]+)/g, (_, x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`);
 function icone(nome) {
@@ -125,5 +139,6 @@ if (typeof document !== 'undefined') for (const [onde, nome] of [
   ['[data-ir=mapa]', 'mapa'], ['[data-ir=compras]', 'compras'], ['[data-ir=loja]', 'loja'], ['[data-ir=roteiro]', 'roteiro'], ['#btn-local', 'local'], ['#btn-tamanho', 'ampliar'],
   ['#setor > .subtitulo', 'lista-setor'], ['#novo-item summary', 'novo-item'], ['[for=v-iene]', 'iene'], ['[for=v-real]', 'real'], ['#btn-codigo', 'codigo'], ['[for=q-guia]', 'busca'],
   ['#codigo .botao', 'foto'], ['#btn-na-lista', 'na-lista'], ['#btn-outro', 'outro-codigo'], ['#form-dia [type=submit]', 'dia'], ['#btn-copiar', 'copiar'], ['#btn-colar', 'colar'],
+  ['#btn-nova-reserva', 'nova-reserva'], ['#copia-reservas summary', 'copia-reservas'], ['#btn-guardar-copia', 'guardar-copia'], ['#copia-reservas .botao', 'recuperar-copia'], ['#form-reserva .botao', 'anexar'], ['#btn-enviar', 'enviar'], ['#btn-tenho-codigo', 'entrar'],
 ]) document.querySelector(onde)?.insertAdjacentHTML('afterbegin', icone(nome));
 if (typeof module !== 'undefined') module.exports = { ICONES };

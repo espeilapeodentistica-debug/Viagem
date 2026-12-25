@@ -1,12 +1,13 @@
 // Abre o app sem internet e guarda as partes do mapa já vistas.
-const APP = 'app-v11', MAPA = 'mapa-v1', LIMITE = 900;
-const ARQUIVOS = ['./', 'style.css', 'vendor/quicksand.woff2', 'vendor/quicksand-ext.woff2', 'vendor/playfair.woff2', 'vendor/roboto-mono.woff2', 'vendor/manuscrita.woff2', 'icones.js', 'app.js', 'guia.js', 'loja.js', 'codigo.js', 'vendor/zxing.js', 'vendor/zxing_reader.wasm', 'data.js', 'estilo.js', 'mapa3d.js', 'detalhes.js', 'vendor/three.js', 'japao.webp', 'manifest.webmanifest', 'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'icons/icon-180.png', 'icons/icon-192.png'];
+const APP = 'app-v15', MAPA = 'mapa-v1', LIMITE = 900;
+const ARQUIVOS = ['./', 'style.css', 'vendor/quicksand.woff2', 'vendor/quicksand-ext.woff2', 'vendor/playfair.woff2', 'vendor/roboto-mono.woff2', 'vendor/manuscrita.woff2', 'icones.js', 'app.js', 'familia.js', 'guia.js', 'loja.js', 'codigo.js', 'cofre.js', 'reservas.js', 'vendor/zxing.js', 'vendor/zxing_reader.wasm', 'data.js', 'estilo.js', 'mapa3d.js', 'detalhes.js', 'vendor/three.js', 'japao.webp', 'manifest.webmanifest', 'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'icons/icon-180.png', 'icons/icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(APP).then(c => c.addAll(ARQUIVOS))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== APP && k !== MAPA).map(k => caches.delete(k)))).then(() => clients.claim())));
+// Usa a internet; sem ela, ou se demorar mais de 3 segundos (sinal fraco), abre o que está guardado.
 async function redePrimeiro(req, nome) {
-  const c = await caches.open(nome);
-  try { const r = await fetch(req); if (r.ok) c.put(req, r.clone()); return r; }
-  catch (e) { const g = await c.match(req, { ignoreSearch: true }); if (g) return g; throw e; }
+  const c = await caches.open(nome), g = await c.match(req, { ignoreSearch: true });
+  const rede = fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; });
+  return g ? Promise.race([rede.catch(() => g), new Promise(ok => setTimeout(ok, 3000, g))]) : rede;
 }
 async function cachePrimeiro(req) {
   const c = await caches.open(MAPA), g = await c.match(req); if (g) return g;

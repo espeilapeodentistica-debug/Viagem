@@ -194,7 +194,7 @@ async function desenharCodigo(p, n, tipo) {
   for (const r of [/vendor\/three/, /planet$/]) { const h = await abrir(r); await h.locator('#btn-3d').waitFor({ state: 'hidden' }); assert.equal(await h.evaluate(() => mapa.getPitch()), 0); }
   // ícones: nenhum desenho repetido, e cada cidade, setor, filtro e grupo do guia tem o seu
   const { ICONES } = require('../icones.js'), G = require('../guia.js').GUIA;
-  assert.equal(new Set(Object.values(ICONES).map(i => i.slice(0, 2).join('|'))).size, Object.keys(ICONES).length, 'ícone repetido');
+  assert.equal(await p.evaluate(() => Object.keys(ICONES).length - new Set(Object.values(ICONES).map(i => i.slice(0, 2).join('|'))).size), 0, 'ícone repetido');
   const pedidos = [...CIDADES.map(c => c.id), ...SETORES.map(s => s.id), ...Object.values(G.regras).flat().map(r => r[0]), ...['frases', 'rotulos', 'produtos', 'regras'].flatMap(p => [p, ...Object.keys(G[p]).map(n => `${p}: ${n}`)])];
   assert.deepEqual(pedidos.filter(n => !ICONES[n]), []);
   await p.setViewportSize({ width: 360, height: 740 }); await p.click('[data-ir=mapa]');
