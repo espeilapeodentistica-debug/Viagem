@@ -166,14 +166,14 @@ function desenharPlaca() {
   const ds = diasEmOrdem(), i = ds.findIndex(d => d.id === dia?.id);
   const ant = i > 0 ? ds[i - 1] : null, prox = i >= 0 ? ds[i + 1] : null;
   const quando = !dia ? '' : `${dia.data === hoje() ? 'Hoje, ' : ''}${dataBonita(dia.data)}${dia.nota ? `. ${dia.nota}` : ''}`;
-  $('#placa').innerHTML = `<button class="nome" type="button" data-trocar><span class="cid">${esc(atual.nome)}</span><span class="jp">${esc(atual.jp)}</span>${quando ? `<span class="quando">${esc(quando)}</span>` : ''}<span class="mudar">Trocar<span class="so-voz"> de cidade</span></span></button>
+  $('#placa').innerHTML = `<button class="nome" type="button" data-trocar>${iconeCidade(atual.id)}<span class="cid">${esc(atual.nome)}</span><span class="jp">${esc(atual.jp)}</span>${quando ? `<span class="quando">${esc(quando)}</span>` : ''}<span class="mudar">Trocar<span class="so-voz"> de cidade</span></span></button>
     <div class="faixa"${ant || prox ? '' : ' hidden'}>${ant ? `<button class="ant" type="button" data-dia="${esc(ant.id)}" aria-label="Dia anterior: ${esc(cidade(ant.cidade).nome)}">‹ ${esc(cidade(ant.cidade).nome)}</button>` : ''}${prox ? `<button class="prox" type="button" data-dia="${esc(prox.id)}" aria-label="Próximo dia: ${esc(cidade(prox.cidade).nome)}">${esc(cidade(prox.cidade).nome)} ›</button>` : ''}</div>`;
 }
 const TIPOS = { ver: 'Passeio', comer: 'Comer', comprar: 'Compras', loja: 'Da sua lista', live: '' };
 function desenharLugares() {
   const fixos = [['todos', 'Todos'], ['ver', 'Passeios'], ['comer', 'Comer'], ['comprar', 'Compras'], ['loja', 'Minha lista'], ...Object.entries(VIVOS).map(([k, v]) => [`vivo:${k}`, v[0]])];
   const rol = $('#filtros').scrollLeft;
-  $('#filtros').innerHTML = fixos.map(([k, n]) => `<button type="button" data-filtro="${k}" aria-pressed="${filtro === k}">${n}</button>`).join('');
+  $('#filtros').innerHTML = fixos.map(([k, n]) => `<button type="button" data-filtro="${k}" aria-pressed="${filtro === k}">${icone(k === 'loja' ? 'minha-lista' : k.replace('vivo:', ''))}${n}</button>`).join('');
   $('#filtros').scrollLeft = rol;
   const ls = lugaresVisiveis();
   const vazio = filtro.startsWith('vivo:') ? msgAoRedor : filtro === 'loja' ? (lojasPedidas().length ? 'Nenhuma loja da sua lista apareceu no mapa desta cidade até agora.' : 'Coloque itens com loja na aba Compras e as lojas aparecem aqui.') : 'Nada por aqui ainda. Use os filtros ao lado, como Mais atrações, ou adicione um lugar abaixo.';
@@ -187,7 +187,6 @@ const plural = n => `${n} ${n === 1 ? 'item' : 'itens'}`;
 const temAqui = c => !c.ok && c.loja && lojaPerto(c.loja).estado === 'tem';
 const doCentro = () => naCidade() ? '' : ' do centro';
 const noGoogle = loja => `<a href="https://www.google.com/maps/search/?${esc(new URLSearchParams({ api: 1, query: `${loja} ${atual.nome}` }))}" target="_blank" rel="noopener">Procurar no Google Maps</a>`;
-const desenhoSetor = s => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${s.icone}"/></svg>`;
 function desenharCompras() {
   const pend = pendentes(), aqui = pend.filter(temAqui).length, s = SETORES.find(x => x.id === setorAberto);
   $('#selo').hidden = !aqui; $('#selo').textContent = aqui;
@@ -196,12 +195,12 @@ function desenharCompras() {
   $('#resumo-compras').textContent = !S.compras.length ? 'Escolha um setor para montar sua lista.' : !pend.length ? 'Tudo comprado!' : aqui ? `Em ${atual.nome} você encontra a loja de ${aqui} de ${plural(pend.length)}.` : `${plural(pend.length)} para comprar.`;
   $('#lista-setores').innerHTML = SETORES.map(x => {
     const todos = S.compras.filter(c => setorDe(c) === x.id), falta = todos.filter(c => !c.ok), n = falta.filter(temAqui).length;
-    return `<li><button type="button" data-setor="${x.id}">${desenhoSetor(x)}<b>${x.nome}</b><span>${falta.length ? plural(falta.length) : todos.length ? 'Tudo comprado' : 'Nenhum item'}</span>${n ? `<em>${n} em ${esc(atual.nome)}</em>` : ''}</button></li>`;
+    return `<li><button type="button" data-setor="${x.id}">${icone(x.id)}<b>${x.nome}</b><span>${falta.length ? plural(falta.length) : todos.length ? 'Tudo comprado' : 'Nenhum item'}</span>${n ? `<em>${n} em ${esc(atual.nome)}</em>` : ''}</button></li>`;
   }).join('');
 }
 function desenharSetor(s) {
   const itens = S.compras.filter(c => setorDe(c) === s.id), peso = c => c.ok ? 2 : temAqui(c) ? 0 : 1;
-  $('#setor-nome').textContent = s.nome;
+  $('#setor-nome').innerHTML = icone(s.id) + s.nome;
   $('#compras').innerHTML = [...itens].sort((a, b) => peso(a) - peso(b)).map(c => {
     let st = '', acoes = '';
     if (!c.ok && c.loja) {
@@ -216,7 +215,7 @@ function desenharSetor(s) {
   // lojas do setor na cidade: primeiro as dos itens dela, depois as mais próximas
   const ls = lojasDoSetor(s).map(loja => ({ loja, r: lojaPerto(loja), itens: itens.filter(c => !c.ok && mesmaLoja(c.loja, loja)).map(c => c.item) }));
   const nomes = e => ls.filter(l => l.r.estado === e).map(l => l.loja).join(', '), erro = nomes('erro'), nao = nomes('nao');
-  $('#lojas-titulo').textContent = `Lojas em ${atual.nome}`;
+  $('#lojas-titulo').innerHTML = `${icone('lojas-setor')}Lojas em ${esc(atual.nome)}`;
   $('#lojas-setor').innerHTML = ls.filter(l => l.r.estado === 'tem').sort((a, b) => !a.itens.length - !b.itens.length || a.r.itens[0].m - b.r.itens[0].m).map(l => `<li data-loja="${esc(l.loja)}"><h3>${esc(l.loja)}</h3><p>A ${textoDist(l.r.itens[0].m)}${doCentro()}${l.r.itens.length > 1 ? `. ${l.r.itens.length} lojas na cidade` : ''}</p>${l.itens.length ? `<span class="tem">Na sua lista: ${esc(l.itens.join(', '))}</span>` : ''}<div class="acoes"><button type="button" data-mapa-loja>Ver no mapa</button><a href="${esc(comoChegar({ tipo: 'loja', ...l.r.itens[0] }))}" target="_blank" rel="noopener">Como chegar</a></div></li>`).join('')
     + (nomes('buscando') ? `<li class="vazio">Procurando lojas em ${esc(atual.nome)}…</li>` : '')
     + (erro ? `<li class="vazio">Não consegui verificar agora: ${esc(erro)}.<div class="acoes"><button type="button" data-repetir-lojas>Tentar de novo</button></div></li>` : '')
@@ -226,7 +225,7 @@ function desenharRoteiro() {
   const sel = $('#d-cidade'), antes = sel.value;
   sel.innerHTML = cidades().map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('') + '<option value="outra">Outra cidade…</option>';
   if (antes) sel.value = antes;
-  $('#dias').innerHTML = diasEmOrdem().map(d => `<li data-id="${esc(d.id)}" class="${d.data === hoje() ? 'hoje' : ''}"><h3>${esc(cidade(d.cidade).nome)}</h3><p>${esc(dataBonita(d.data))}${d.nota ? `. ${esc(d.nota)}` : ''}</p><div class="acoes"><button type="button" data-abrir>Ver no mapa</button><button type="button" data-apagar>Apagar</button></div></li>`).join('') || '<li class="vazio">Nenhum dia anotado.</li>';
+  $('#dias').innerHTML = diasEmOrdem().map(d => `<li data-id="${esc(d.id)}" class="${d.data === hoje() ? 'hoje' : ''}"><h3>${iconeCidade(d.cidade)}${esc(cidade(d.cidade).nome)}</h3><p>${esc(dataBonita(d.data))}${d.nota ? `. ${esc(d.nota)}` : ''}</p><div class="acoes"><button type="button" data-abrir>Ver no mapa</button><button type="button" data-apagar>Apagar</button></div></li>`).join('') || '<li class="vazio">Nenhum dia anotado.</li>';
 }
 function desenhar() { desenharPlaca(); desenharLugares(); desenharCompras(); desenharRoteiro(); }
 function avisar(sel, texto) { $(sel).textContent = texto; $(sel).hidden = !texto; }
@@ -302,7 +301,7 @@ function alternar3d() {
   const l = lugaresVisiveis().find(x => x.chave === escolhido);
   centralizar(); if (l) mapa.jumpTo({ center: [l.lon, l.lat], zoom: em3d ? 16.5 : 14.500 });
 }
-function mostrarBotao3d() { $('#btn-3d').textContent = em3d ? 'Ver em 2D' : 'Ver em 3D'; }
+function mostrarBotao3d() { $('#btn-3d').innerHTML = em3d ? `${icone('ver-2d')}Ver em 2D` : `${icone('ver-3d')}Ver em 3D`; }
 function escolher(chave, doMapa) {
   escolhido = chave;
   if (doMapa && $('#aba-mapa').classList.contains('cheio')) alternarTamanho();
@@ -314,7 +313,7 @@ function escolher(chave, doMapa) {
 }
 function alternarTamanho() {
   const cheio = $('#aba-mapa').classList.toggle('cheio');
-  $('#btn-tamanho').textContent = cheio ? 'Ver lista' : 'Ampliar'; $('#btn-tamanho').setAttribute('aria-pressed', cheio);
+  $('#btn-tamanho').innerHTML = cheio ? `${icone('ver-lista')}Ver lista` : `${icone('ampliar')}Ampliar`; $('#btn-tamanho').setAttribute('aria-pressed', cheio);
   medir();
 }
 
@@ -367,7 +366,7 @@ let cidadesAchadas = [], buscaCidade = 0, primeiraVezAberta = false;
 const cidadesFiltradas = () => { const q = simples($('#q-cidade').value); return cidades().filter(c => [c.nome, c.jp, OUTRO_NOME[c.id] || ''].some(n => simples(n).includes(q))); };
 function listarCidades() {
   const ls = cidadesFiltradas(), q = $('#q-cidade').value.trim();
-  const botao = c => `<button type="button" data-cidade="${esc(c.id)}" ${c === atual && !primeiraVezAberta ? 'aria-current="true"' : ''}>${esc(c.nome)}<span>${esc(c.base ? cidade(c.base).nome : c.jp)}</span></button>`;
+  const botao = c => `<button type="button" data-cidade="${esc(c.id)}" ${c === atual && !primeiraVezAberta ? 'aria-current="true"' : ''}>${iconeCidade(c.id)}${esc(c.nome)}<span>${esc(c.base ? cidade(c.base).nome : c.jp)}</span></button>`;
   const topo = DESTAQUES.map(cidade);
   $('#japao').hidden = !!q;
   if (!q) { desenharJapao(); $('#escolha-lista').innerHTML = `${topo.map(botao).join('')}<h3>Outras cidades</h3>${ls.filter(c => !topo.includes(c)).map(botao).join('')}`; return; }

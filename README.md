@@ -3,6 +3,7 @@
 App para usar no celular durante a viagem: mapa da cidade escolhida com a sua localização, lugares próximos e lista de compras que mostra se a loja existe na cidade.
 
 - **Mapa**: toque no nome da cidade para escolher outra, no Japão em relevo, na lista ou de qualquer lugar do Japão. Alguns bairros, como Arashiyama e Shibuya, têm mapa próprio. O app abre na última escolhida, com os lugares em ordem de distância. A vista 3D destaca em vinho os prédios das lojas da lista de compras; o botão "Ver em 2D" mostra o mapa plano. O número de cada pino é o mesmo da lista.
+- **Ícones**: desenhos próprios em traço de duas cores, na paleta do app, em `icones.js`. Cada um tem um só significado e não se repete.
 - **Compras**: dividida em setores (Skincare, Maquiagem, Cabelo, Farmácia, Papelaria, Eletrônicos, Roupa e Itens diferentes). Cada setor tem a sua lista e as lojas dele na cidade escolhida, com a mais próxima primeiro. O app sugere o setor de cada item, e dá para mudar. Os setores, as lojas de cada um e as palavras da sugestão estão em `data.js`.
 - **Na loja**: conversor de ienes para reais, frases em japonês para mostrar ao vendedor, rótulos, produtos conhecidos e regras do tax free. Isso funciona sem internet, com a última cotação guardada. "Ler código de barras" usa a câmera e, com internet, mostra a ficha do produto quando existe e abre as avaliações no @cosme ou no Rakuten.
 - **Roteiro**: opcional, para anotar dias e cidades.

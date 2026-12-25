@@ -34,10 +34,10 @@ main>section{top:calc(var(--topo) + 2px);overflow-y:auto;-webkit-overflow-scroll
 #mapa .maplibregl-ctrl-top-right{top:calc(var(--topo) + 2px);z-index:2}
 #lista-caixa{position:absolute;z-index:3;left:12px;right:12px;bottom:var(--nav);height:39dvh;overflow-y:auto;background:var(--papel);border-radius:26px;box-shadow:var(--sombra);padding-bottom:8px}
 .cheio #lista-caixa{display:none}
-.flutua{position:absolute;z-index:2;bottom:calc(var(--nav) + 39dvh + 10px);min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--papel);font-weight:700;font-size:15px;box-shadow:var(--sombra)}
-.cheio .flutua{bottom:calc(var(--nav) + 10px)}
-#btn-local{left:12px;color:var(--link)}#btn-tamanho{right:12px}#btn-3d{right:108px}
-.cheio #btn-3d{right:114px}
+#botoes-mapa{position:absolute;z-index:2;left:12px;right:12px;bottom:calc(var(--nav) + 39dvh + 10px);display:flex;gap:6px;pointer-events:none}
+.cheio #botoes-mapa{bottom:calc(var(--nav) + 10px)}
+.flutua{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 10px;border:0;border-radius:22px;background:var(--papel);font-weight:700;font-size:14px;white-space:nowrap;box-shadow:var(--sombra);pointer-events:auto}
+#btn-local{margin-right:auto;color:var(--link)}
 .sem-mapa{position:absolute;inset:calc(var(--topo) + 10px) 16px auto;margin:0;background:var(--papel);padding:12px 16px;border-radius:18px}
 
 .fichas{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}
@@ -85,7 +85,6 @@ form button[type=submit],:where(#aba-roteiro,#conversor) details button{min-heig
 .subtitulo{padding:12px 8px 8px}
 #lista-setores{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #lista-setores button{display:grid;align-content:start;justify-items:start;gap:2px;width:100%;height:100%;min-height:132px;padding:16px;border:0;border-radius:24px;background:var(--papel);box-shadow:0 4px 16px #4a2e2712;text-align:left}
-#lista-setores svg{width:30px;height:30px;margin-bottom:10px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linejoin:round;stroke-linecap:round}
 #lista-setores b{font:600 20px/1.2 var(--titulo);line-height:1.2}#lista-setores span{color:var(--cinza)}
 #lista-setores em{margin-top:6px;padding:3px 10px;border-radius:12px;background:var(--lavanda);color:var(--acao);font-style:normal;font-weight:700;font-size:15px}
 /* Cada cartão de setor repete uma cor da paleta */
@@ -110,7 +109,6 @@ form button[type=submit],:where(#aba-roteiro,#conversor) details button{min-heig
 
 nav{position:absolute;z-index:5;left:12px;right:12px;bottom:max(env(safe-area-inset-bottom),8px);height:66px;padding:5px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--papel);border-radius:33px;box-shadow:var(--sombra)}
 nav button{position:relative;border:0;border-radius:28px;background:none;font-size:13px;font-weight:700;color:var(--cinza);display:grid;justify-items:center;align-content:center;gap:1px}
-nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linejoin:round}
 nav button[aria-current]{background:var(--acao);color:var(--papel)}
 #selo{position:absolute;top:4px;left:calc(50% + 8px);min-width:20px;padding:0 5px;border-radius:10px;background:var(--destaque);color:var(--papel);font-size:13px;line-height:20px}nav button[aria-current] #selo{background:var(--papel);color:var(--acao)}
 
@@ -145,7 +143,7 @@ dialog[open]{display:flex;flex-direction:column;gap:10px}dialog h2{font-family:v
 .pino.live{width:26px;height:26px;background:var(--borda)}
 .pino.ativo{outline:4px solid #71102359;z-index:3}.pino.visto{opacity:.55}
 .eu{width:22px;height:22px;border-radius:50%;background:var(--azul);border:4px solid var(--tinta);box-shadow:0 0 0 3px var(--papel),0 0 0 12px #a5bcd680}
-@media(min-width:800px){#placa,nav{right:auto;width:380px}#lista-caixa{right:auto;width:380px;top:calc(var(--topo) + 10px);height:auto}.flutua,.cheio .flutua{bottom:16px}#btn-local{left:404px}main>section:not(#aba-mapa){right:auto;width:404px}}
+@media(min-width:800px){#placa,nav{right:auto;width:380px}#lista-caixa{right:auto;width:380px;top:calc(var(--topo) + 10px);height:auto}#botoes-mapa,.cheio #botoes-mapa{bottom:16px;left:404px}main>section:not(#aba-mapa){right:auto;width:404px}}
 
 /* Na loja */
 #conversor{padding:14px 16px 4px}
@@ -170,15 +168,30 @@ dialog[open]{display:flex;flex-direction:column;gap:10px}dialog h2{font-family:v
 
 /* Código de barras */
 #btn-codigo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin:12px 0 0;border:0;border-radius:29px;background:var(--acao);color:var(--papel);font-weight:700;font-size:17px}
-#btn-codigo svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2}
 #codigo{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
 #codigo p{margin:0}#codigo form{padding:0}#codigo .aviso{margin:0}
 #leitor,#produto{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow-y:auto}
 #visor{position:relative;flex:0 0 auto;height:46dvh;border-radius:26px;overflow:hidden;background:#000}
 #visor video{width:100%;height:100%;object-fit:cover}
 #visor i{position:absolute;inset:30% 8%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 100vmax #0007}
-#codigo .botao,#btn-outro,#btn-codigo-fechar,#btn-na-lista{display:grid;place-items:center;flex:none;min-height:48px;border:1px solid var(--borda);border-radius:24px;background:var(--papel);font-weight:700;margin:0;font-size:16px;color:var(--tinta);cursor:pointer}
+#codigo .botao,#btn-outro,#btn-codigo-fechar,#btn-na-lista{display:flex;align-items:center;justify-content:center;gap:8px;flex:none;min-height:48px;border:1px solid var(--borda);border-radius:24px;background:var(--papel);font-weight:700;margin:0;font-size:16px;color:var(--tinta);cursor:pointer}
 #codigo .botao{position:relative;font-family:var(--texto);letter-spacing:0;text-transform:none}#codigo .botao:focus-within{outline:3px solid var(--destaque)}#foto-codigo{position:absolute;inset:0;opacity:0;cursor:pointer}
 #p-foto{align-self:center;height:150px;max-width:100%;object-fit:contain}
 #p-nome{font-size:22px;overflow-wrap:anywhere}#p-codigo,#p-traduzir{color:var(--cinza);font-size:15px}#p-marca:empty{display:none}
 #p-sites .cartao{text-decoration:none;color:inherit;border:1px solid var(--linha);border-radius:20px;margin-bottom:8px}#p-sites b{color:var(--link)}
+
+/* Ícones de duas cores (icones.js). --i troca o traço de cor em fundos escuros ou coloridos. */
+.ic{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.300;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.ic path+path{stroke:var(--i,var(--ic,var(--destaque)))}.ic-a{--ic:var(--azul)}.ic-b{--ic:var(--borda)}
+nav .ic{width:27px;height:27px}nav button[aria-current],.fichas button[aria-pressed=true],#btn-codigo,form button[type=submit],#aba-roteiro details button{--i:var(--azul)}
+#placa .nome{padding-left:60px}#placa .nome>.ic{position:absolute;left:16px;top:50%;width:34px;height:34px;margin-top:-17px;stroke-width:2}
+.fichas button,#aba-roteiro button[type=submit],#aba-roteiro details button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#lista-setores .ic{width:44px;height:44px;margin-bottom:8px;stroke-width:1.900}
+#lista-setores li:nth-child(8n+2) button,#lista-setores li:nth-child(8n+7) button{--i:var(--amarelo)}#lista-setores li:nth-child(8n+5) button{--i:var(--azul)}
+#setor h2{display:flex;align-items:center;gap:12px}#setor h2 .ic{width:38px;height:38px;stroke-width:2}
+.subtitulo,#guia h2,#dias h3,.valores label,[for=q-guia]{display:flex;align-items:center;gap:8px}
+#dias h3 .ic,#guia h2 .ic{width:28px;height:28px;stroke-width:2.100}
+#novo-item summary{justify-content:flex-start;gap:10px}#novo-item summary::after{margin-left:auto}
+#conversor summary{gap:10px}
+#escolha-lista button{justify-content:flex-start}#escolha-lista button span{margin-left:auto}#escolha-lista .ic{width:32px;height:32px;stroke-width:2}
+.com-ic{grid-template-columns:34px 1fr;column-gap:14px}.com-ic>.ic{grid-row:1/3;align-self:center;width:34px;height:34px;stroke-width:2}

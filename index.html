@@ -23,9 +23,11 @@
   <section id="aba-mapa" aria-label="Mapa">
     <div id="mapa-caixa">
       <div id="mapa"></div>
-      <button id="btn-local" class="flutua" type="button">Onde estou</button>
-      <button id="btn-3d" class="flutua" type="button">Ver em 2D</button>
-      <button id="btn-tamanho" class="flutua" type="button" aria-pressed="false">Ampliar</button>
+      <div id="botoes-mapa">
+        <button id="btn-local" class="flutua" type="button">Onde estou</button>
+        <button id="btn-3d" class="flutua" type="button">Ver em 2D</button>
+        <button id="btn-tamanho" class="flutua" type="button" aria-pressed="false">Ampliar</button>
+      </div>
     </div>
     <div id="lista-caixa">
       <p id="aviso-local" class="aviso" hidden></p>
@@ -89,7 +91,7 @@
       </details>
       <p id="msg-cotacao" class="aviso" role="status" hidden></p>
     </div>
-    <button id="btn-codigo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 8v8M10.500 8v8M13.500 8v8M17 8v8"/></svg>Ler código de barras</button>
+    <button id="btn-codigo" type="button">Ler código de barras</button>
     <form id="form-guia"><label for="q-guia">Procurar no guia</label><input id="q-guia" type="search" placeholder="refil, tamanho, 詰め替え" autocomplete="off" enterkeyhint="search"></form>
     <div id="partes" class="fichas" role="group" aria-label="Partes do guia"></div>
     <div id="guia"></div>
@@ -126,10 +128,10 @@
 </main>
 
 <nav aria-label="Seções">
-  <button type="button" data-ir="mapa" aria-current="page"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>Mapa</button>
-  <button type="button" data-ir="compras"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6.500a3 3 0 0 1 6 0V8"/></svg>Compras<span id="selo" hidden></span></button>
-  <button type="button" data-ir="loja"><svg viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/></svg>Na loja</button>
-  <button type="button" data-ir="roteiro"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.500h16M8.500 3.500V7M15.500 3.500V7"/></svg>Roteiro</button>
+  <button type="button" data-ir="mapa" aria-current="page">Mapa</button>
+  <button type="button" data-ir="compras">Compras<span id="selo" hidden></span></button>
+  <button type="button" data-ir="loja">Na loja</button>
+  <button type="button" data-ir="roteiro">Roteiro</button>
 </nav>
 
 <dialog id="escolha" aria-labelledby="escolha-titulo">
@@ -186,6 +188,7 @@
 <script src="vendor/maplibre-gl.js"></script>
 <script src="data.js"></script>
 <script src="estilo.js"></script>
+<script src="icones.js"></script>
 <script src="app.js"></script>
 <script src="guia.js"></script>
 <script src="loja.js"></script>

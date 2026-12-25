@@ -192,6 +192,12 @@ async function desenharCodigo(p, n, tipo) {
   await g.click('#btn-3d'); assert.equal(await g.evaluate(() => mapa.getPitch()), 0); await g.reload(); assert.match(await g.locator('#btn-3d').textContent(), /3D/); await g.click('#btn-3d'); await g.waitForFunction(() => mapa.getPitch() > 40 && predios?.estado);
   // sem o three.js ou sem o mapa principal, volta ao mapa plano
   for (const r of [/vendor\/three/, /planet$/]) { const h = await abrir(r); await h.locator('#btn-3d').waitFor({ state: 'hidden' }); assert.equal(await h.evaluate(() => mapa.getPitch()), 0); }
+  // ícones: nenhum desenho repetido, e cada cidade, setor, filtro e grupo do guia tem o seu
+  const { ICONES } = require('../icones.js'), G = require('../guia.js').GUIA;
+  assert.equal(new Set(Object.values(ICONES).map(i => i.slice(0, 2).join('|'))).size, Object.keys(ICONES).length, 'ícone repetido');
+  const pedidos = [...CIDADES.map(c => c.id), ...SETORES.map(s => s.id), ...Object.values(G.regras).flat().map(r => r[0]), ...['frases', 'rotulos', 'produtos', 'regras'].flatMap(p => [p, ...Object.keys(G[p]).map(n => `${p}: ${n}`)])];
+  assert.deepEqual(pedidos.filter(n => !ICONES[n]), []);
+  assert.equal(await p.locator('nav .ic').count(), 4); assert.equal(await p.locator('#filtros button').count(), await p.locator('#filtros .ic').count());
   assert.deepEqual(erros, []);
   await b.close(); srv.close(); console.log('Tudo certo');
 })().catch(e => { console.error(e); process.exit(1); });

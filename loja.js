@@ -18,7 +18,7 @@ function converter() {
 }
 function desenharCotacao() {
   const [a, m, d] = cambio.dia.split('-');
-  $('#v-cotacao').textContent = `1.000 ienes = R$ ${reais(cambio.taxa * 1000)}. ${cambio.manual ? 'Cotação que você digitou em' : 'Cotação de'} ${d}/${m}/${a}. Mudar`;
+  $('#v-cotacao').innerHTML = `${icone('cotacao')}1.000 ienes = R$ ${reais(cambio.taxa * 1000)}. ${cambio.manual ? 'Cotação que você digitou em' : 'Cotação de'} ${d}/${m}/${a}. Mudar`;
   $('#btn-cotacao-auto').hidden = !cambio.manual; converter();
 }
 let buscando = false;
@@ -53,15 +53,15 @@ const cartao = {
   frases: ([pt, jp, som]) => `<button type="button" class="cartao" data-jp="${esc(jp)}" data-pt="${esc(pt)}" data-som="${esc(som)}"><b>${esc(pt)}</b><span lang="ja">${esc(jp)}</span></button>`,
   rotulos: ([jp, pt, alerta]) => `<div class="cartao"><b lang="ja">${esc(jp)}</b><span>${esc(pt)}</span>${alerta ? `<em>${esc(alerta)}</em>` : ''}</div>`,
   produtos: ([nome, jp, uso, preco]) => `<button type="button" class="cartao" data-jp="${esc(jp)}" data-pt="${esc(nome)}" data-pergunta><b>${esc(nome)}</b><span lang="ja">${esc(jp)}</span><span>${esc(uso)}${preco ? `, ${esc(preco)} ienes` : ''}</span></button>`,
-  regras: ([titulo, texto]) => `<div class="cartao"><b>${esc(titulo)}</b><span>${esc(texto)}</span></div>`,
+  regras: ([titulo, texto]) => `<div class="cartao com-ic">${icone(titulo)}<b>${esc(titulo)}</b><span>${esc(texto)}</span></div>`,
 };
 const DICAS = { frases: 'Toque na frase para mostrar em letras grandes.', rotulos: 'Compare com o que está escrito na embalagem ou na placa.', produtos: 'Toque no produto para perguntar se a loja tem.', regras: GUIA.conferido };
 function desenharGuia() {
   const q = simples($('#q-guia').value);
-  $('#partes').innerHTML = Object.entries(PARTES).map(([k, n]) => `<button type="button" data-parte="${k}" aria-pressed="${!q && parte === k}">${n}</button>`).join('');
+  $('#partes').innerHTML = Object.entries(PARTES).map(([k, n]) => `<button type="button" data-parte="${k}" aria-pressed="${!q && parte === k}">${icone(k)}${n}</button>`).join('');
   $('#guia').innerHTML = (q ? Object.keys(PARTES) : [parte]).map(p => {
     const grupos = Object.entries(GUIA[p]).map(([g, itens]) => [g, q && !simples(g).includes(q) ? itens.filter(i => simples(i.join(' ')).includes(q)) : itens]).filter(([, i]) => i.length);
-    return grupos.length ? `${q ? '' : `<p class="explica">${esc(DICAS[p])}</p>`}${grupos.map(([g, itens]) => `<h2>${esc(q ? `${PARTES[p]}: ${g}` : g)}</h2>${itens.map(cartao[p]).join('')}`).join('')}` : '';
+    return grupos.length ? `${q ? '' : `<p class="explica">${esc(DICAS[p])}</p>`}${grupos.map(([g, itens]) => `<h2>${icone(`${p}: ${g}`)}${esc(q ? `${PARTES[p]}: ${g}` : g)}</h2>${itens.map(cartao[p]).join('')}`).join('')}` : '';
   }).join('') || '<p class="vazio">Não achei no guia. Tente outra palavra, como "refil" ou "tamanho".</p>';
 }
 $('#q-guia').oninput = desenharGuia;

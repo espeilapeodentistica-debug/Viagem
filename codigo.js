@@ -56,7 +56,7 @@ async function abrirProduto(codigo) {
   produto = { codigo, nome: '' }; mostrarParte('produto'); navigator.vibrate?.(60);
   $('#p-codigo').textContent = `Código ${codigo}`; $('#p-foto').hidden = true; $('#p-marca').textContent = '';
   const interno = codigo.length === 13 && codigo[0] === '2';
-  $('#p-sites').innerHTML = interno ? '' : SITES.map(([n, d, u]) => `<a class="cartao" href="${u(codigo)}" target="_blank" rel="noopener noreferrer"><b>Ver no ${n}</b><span>${d}</span></a>`).join('');
+  $('#p-sites').innerHTML = interno ? '' : SITES.map(([n, d, u]) => `<a class="cartao com-ic" href="${u(codigo)}" target="_blank" rel="noopener noreferrer">${icone(n)}<b>Ver no ${n}</b><span>${d}</span></a>`).join('');
   $('#p-traduzir').hidden = interno;
   if (interno) { $('#p-nome').textContent = 'Código próprio da loja'; $('#p-marca').textContent = 'Os sites não conhecem este número. Procure outro código na embalagem.'; return; }
   $('#p-nome').textContent = 'Procurando o produto…';
