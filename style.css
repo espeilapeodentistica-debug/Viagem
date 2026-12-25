@@ -69,7 +69,7 @@ form.linha{grid-template-columns:1fr auto;gap:6px 8px}form.linha label{grid-colu
 label,.subtitulo,#guia h2,#escolha-lista h3,#placa .quando,.dist{font:500 13px/1.4 var(--mono);letter-spacing:.02em}
 .dist,#placa .quando{font-size:13px;letter-spacing:0}
 label{margin-top:6px}
-input,select,textarea{width:100%;min-height:48px;padding:8px 14px;border:1px solid var(--borda);border-radius:16px;background:var(--papel);-webkit-appearance:none;appearance:none}
+input,select,textarea{width:100%;min-height:48px;padding:8px 14px;border:1px solid var(--borda);border-radius:16px;background:var(--papel);-webkit-appearance:none;appearance:none}select{padding-right:38px;background:var(--papel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23561019' stroke-width='1.700' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4.200l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center/13px;text-overflow:ellipsis}
 input[type=checkbox]{appearance:auto;-webkit-appearance:auto;width:26px;min-height:26px;height:26px;margin:0;accent-color:var(--tinta)}
 form button[type=submit],:where(#aba-roteiro,#conversor) details button{min-height:48px;border:0;border-radius:24px;background:var(--acao);color:var(--papel);font-weight:700;padding:0 20px}
 #novo-item,#lojas-setor>li:not(.vazio),#form-dia,#conversor,#aba-roteiro details,#compras>li:not(.vazio),#dias>li,#guia .cartao{background:var(--papel);border-radius:22px;box-shadow:0 4px 16px #4a2e2712}
@@ -240,6 +240,49 @@ dialog[open]{display:flex;flex-direction:column;gap:10px}dialog h2{font-family:v
 #grupos-mala .tirado{grid-template-columns:1fr auto;gap:12px;color:var(--cinza)}#aba-roteiro #grupos-mala .tirado button{min-height:52px;margin:0;padding:0;background:none;color:var(--link)}
 #grupos-mala form{display:flex;gap:8px;padding:12px 0 16px;border-top:1px solid var(--linha)}#grupos-mala form input{flex:1;min-width:0}#aba-roteiro #grupos-mala form button{margin:0}
 #mala.so-falta .feito{display:none}#mala>.explica{padding-top:8px}#mala>.acoes{padding:0 8px 8px}
+
+/* Carimbos: tinta falhada sobre papel branco */
+#carimbos-conta{margin:0;padding:4px 8px 0;font:600 22px/1.25 var(--titulo)}#carimbos>.explica{padding:4px 8px 12px}
+.pagina{margin-bottom:12px;padding:16px 12px 10px;border-radius:22px;background:var(--papel);box-shadow:0 4px 16px #4a2e2712}
+.pagina h3{display:flex;align-items:baseline;gap:8px;padding:0 6px 12px;font:600 21px/1.25 var(--titulo)}.pagina h3 [lang=ja]{font-size:15px;color:var(--cinza)}.pagina h3 b{margin-left:auto;font:500 14px/1 var(--mono);color:var(--cinza);white-space:nowrap}
+.pagina ul{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 6px}
+.pagina li button{display:grid;align-content:start;justify-items:center;gap:6px;width:100%;height:100%;padding:0 0 6px;border:0;background:none;font:600 14px/1.25 var(--texto);text-align:center;overflow-wrap:anywhere}
+.pagina .carimbo,.vaga i{width:100%;max-width:112px;aspect-ratio:1}.vaga{color:var(--cinza)}.vaga i{border:2px dashed var(--moca);border-radius:50%}
+.pagina>button{width:100%;min-height:44px;border:0;background:none;color:var(--link);font-weight:600}
+.carimbo{--falha:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 5.050'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23t)'/%3E%3C/svg%3E");display:block;transform:rotate(var(--giro));fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;-webkit-mask:var(--falha) var(--mancha) var(--mancha);mask:var(--falha) var(--mancha) var(--mancha)}
+.carimbo .cheio{fill:currentColor;stroke:none}.carimbo .furo{stroke:var(--papel);stroke-width:2.600}
+.carimbo text{fill:currentColor;stroke:none;font-family:var(--texto);font-weight:700}.carimbo .kanji{font-family:"Hiragino Mincho ProN","Noto Serif CJK JP",var(--titulo);font-weight:700;letter-spacing:1px}.carimbo .quando{font:600 8.500px var(--mono)}
+.batendo{animation:bater .45s cubic-bezier(.2,.9,.3,1.2) both}@keyframes bater{0%{opacity:0;transform:rotate(var(--giro)) scale(1.700)}60%{opacity:1;transform:rotate(var(--giro)) scale(.94)}100%{transform:rotate(var(--giro))}}
+@media(prefers-reduced-motion:reduce){.batendo{animation:none}}
+#k-desenho{display:grid;place-items:center;padding:20px;border-radius:26px;background:var(--papel);border:1px solid var(--linha)}#k-desenho .carimbo{width:min(260px,64vw)}#k-desenho.falta .carimbo{opacity:.22}
+#k-quando{font-size:17px}#carimbo>button{min-height:50px;border:1px solid var(--borda);border-radius:25px;background:var(--papel);font-weight:700}#carimbo>#btn-carimbar{border:0;background:var(--acao);color:var(--papel)}#carimbo>#btn-tirar-carimbo{border:0;background:none;color:var(--destaque)}
+#chegou{position:fixed;z-index:6;left:12px;right:12px;bottom:calc(var(--nav) + 8px);max-width:460px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border-radius:24px;background:var(--papel);box-shadow:var(--sombra),0 0 0 2px var(--destaque)}
+#chegou p{flex:1 1 130px;margin:0;line-height:1.3}#chegou .carimbo+p strong{display:block}#chegou .carimbo{flex:none;width:72px}#chegou button{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--acao);color:var(--papel);font-weight:700}#chegou [data-agora-nao]{background:none;color:var(--link);padding:0 6px}
+
+/* Diário: cada dia é um cartão com a linha do tempo, as fotos e o caminho */
+#btn-novo-registro{width:100%;min-height:54px;margin-bottom:14px;border:0;border-radius:27px;background:var(--acao);color:var(--papel);font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;--i:var(--azul)}
+#dias-diario summary>span{display:grid;gap:4px;min-width:0}#dias-diario summary b{font:600 20px/1.25 var(--titulo)}#dias-diario summary b::first-letter{text-transform:uppercase}#dias-diario small{font:500 14px/1.35 var(--texto);color:var(--cinza)}
+#dias-diario ol{margin:0;padding:0;list-style:none}#dias-diario li{position:relative;padding:14px 0;border-top:1px solid var(--linha)}#dias-diario ol>li:first-child{border-top:0}#dias-diario .trajeto+ol{margin-top:4px}
+#dias-diario time{display:block;font:500 14px/1.4 var(--mono);color:var(--cinza)}#dias-diario p{margin:0;padding:0;color:var(--tinta)}#dias-diario .nota{margin-top:6px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.5}
+#dias-diario .com-selo{min-height:104px}.com-selo>.carimbo{float:right;width:76px;margin:0 0 4px 12px}.com-selo .fotos{clear:both}
+#aba-roteiro .visita button{display:flex;align-items:center;justify-content:flex-start;gap:14px;width:100%;margin:0;padding:0;border:0;border-radius:14px;background:none;color:var(--tinta);text-align:left;font-weight:400}.visita .carimbo{flex:none;width:76px}.visita span{min-width:0;overflow-wrap:anywhere}
+.fotos{display:grid;gap:6px;margin-top:10px}.fotos button{margin:0;padding:0;border:0;background:var(--linha);border-radius:14px;overflow:hidden;aspect-ratio:1}.fotos img{display:block;width:100%;height:100%;object-fit:cover}
+.fotos.n1 button{aspect-ratio:4/3}.fotos.n2,.fotos.n4{grid-template-columns:1fr 1fr}.fotos.n3,.fotos.n5{grid-template-columns:repeat(3,1fr)}
+#dias-diario .acoes{align-items:center;margin-top:2px;padding:0}#dias-diario .acoes button{min-height:44px;margin:0;padding:0 14px 0 0;border:0;background:none;color:var(--link);font-weight:600}
+#aba-roteiro .trajeto{display:grid;gap:0;width:100%;margin:4px 0 0;padding:8px 8px 0;color:var(--link);border:1px solid var(--linha);border-radius:20px;background:var(--fundo)}.trajeto svg:not(.ic){width:100%;height:auto}.trajeto>span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;color:var(--link);font-weight:600}
+.trajeto path{fill:none}.trajeto svg:not(.ic) path{stroke:var(--destaque);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.1 7}.trajeto circle{fill:var(--destaque);stroke:var(--papel);stroke-width:2}.trajeto text{fill:var(--papel);font:700 13px var(--mono);text-anchor:middle}
+#aba-roteiro #copia-diario{margin-top:14px}#copia-diario p{margin:0;color:var(--cinza)}#copia-diario .aviso{margin-top:12px;color:var(--tinta)}#copia-diario summary{gap:10px;justify-content:flex-start}#copia-diario summary::after{margin-left:auto}
+#registro{background:var(--fundo)}#form-registro{padding:0!important}#form-registro p:not(.aviso){padding:6px 14px 0;color:var(--cinza);font-size:15px}#form-registro .aviso{margin-top:12px}#form-registro button[type=submit]{margin-top:16px;min-height:54px;border-radius:27px}
+#g-fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px}#g-fotos:not(:empty){margin-top:10px}#g-fotos li{display:grid}#g-fotos img{width:100%;aspect-ratio:1;border-radius:14px;object-fit:cover}#g-fotos button{min-height:44px;border:0;background:none;color:var(--link);font-weight:600}
+#g-familia-caixa{margin-top:12px;padding:8px 16px 14px;border-radius:22px;background:var(--papel)}#g-familia-caixa p{padding:0!important}
+#btn-apagar-registro{width:100%;min-height:44px;margin-top:10px;border:1px solid var(--borda);border-radius:22px;background:none;color:var(--destaque);font-weight:700}
+#fotos[open]{display:flex;flex-direction:column;gap:12px;background:var(--fundo);overflow:hidden}#fotos-tira{flex:1!important;min-height:0;max-width:none!important;display:flex;margin:0;padding:0;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}#fotos-tira li{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;min-height:0}#fotos-tira img{max-width:100%;max-height:100%;border-radius:14px;object-fit:contain}
+#btn-foto-enviar{min-height:52px;border:0;border-radius:26px;background:var(--acao);color:var(--papel);font-weight:700;--i:var(--azul)}#btn-foto-enviar,#btn-carimbo-diario,#btn-carimbo-mapa,#btn-carimbar{display:flex;align-items:center;justify-content:center;gap:10px}#btn-carimbar{--i:var(--azul)}
+.caminho #lista-caixa>:not(#caminho),.caminho #btn-3d,.caminho #btn-tamanho,.caminho .pino:not(.passo){display:none!important}
+#caminho{padding:14px 16px}#caminho header{display:flex;align-items:start;justify-content:space-between;gap:12px}#caminho h2{margin:0;padding-top:8px;font:600 21px/1.25 var(--titulo)}#caminho h2::first-letter{text-transform:uppercase}#caminho header button{flex:none;min-height:44px;padding:0 18px;border:1px solid var(--borda);border-radius:22px;background:var(--papel);font-weight:700}
+#caminho ol{margin:6px 0 0;padding:0;list-style:none}#caminho li button{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 0;border:0;background:none;text-align:left}#caminho li span{flex:1;min-width:0;overflow-wrap:anywhere}#caminho li time{font:500 14px var(--mono);color:var(--cinza)}
+#caminho p{margin:8px 0 0;color:var(--cinza);font-size:15px}
+#caminho li b,.pino.passo{background:var(--destaque);color:var(--papel)}#caminho li b{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font:700 14px/1 var(--mono)}.pino.passo{z-index:2}
 
 /* Telas inteiras das reservas */
 dialog.inteira{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);overflow-y:auto}
