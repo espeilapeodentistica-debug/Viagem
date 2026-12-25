@@ -137,6 +137,19 @@
         <p id="msg-copia" class="aviso" role="status" hidden></p>
       </details>
     </div>
+    <div id="mala" class="parte" hidden>
+      <div id="mala-resumo">
+        <h2 id="mala-conta" tabindex="-1" aria-live="polite"></h2>
+        <progress id="mala-barra" aria-labelledby="mala-conta"></progress>
+        <button id="btn-falta" type="button" aria-pressed="false">Só o que falta</button>
+      </div>
+      <div id="grupos-mala"></div>
+      <p class="explica">A lista é só sua e fica guardada neste celular. Mude o que quiser: ela é uma sugestão para o inverno no Japão.</p>
+      <div class="acoes">
+        <button id="btn-desmarcar" type="button">Desmarcar tudo</button>
+        <button id="btn-repor" type="button">Trazer de volta os itens sugeridos</button>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -285,5 +298,6 @@
 <script src="codigo.js"></script>
 <script src="cofre.js"></script>
 <script src="reservas.js"></script>
+<script src="mala.js"></script>
 </body>
 </html>

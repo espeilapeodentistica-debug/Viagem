@@ -218,6 +218,26 @@ dialog[open]{display:flex;flex-direction:column;gap:10px}dialog h2{font-family:v
 .botao:has(input[type=file]){position:relative;display:grid;place-items:center;min-height:48px;margin:12px 0 0;border:1px solid var(--borda);border-radius:24px;background:var(--papel);font:700 16px/1.3 var(--texto);letter-spacing:0;cursor:pointer}
 .botao input[type=file]{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}.botao:focus-within{outline:3px solid var(--destaque);outline-offset:2px}
 
+/* Mala: um cartão por grupo, que abre e fecha */
+#mala-resumo{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;margin-bottom:14px;padding:4px 8px}#mala-resumo h2{margin:0;font:600 22px/1.25 var(--titulo)}
+#btn-falta{min-height:44px;padding:0 16px;border:1px solid var(--borda);border-radius:22px;background:var(--papel);font-weight:600}#btn-falta[aria-pressed=true]{border-color:var(--acao);background:var(--acao);color:var(--papel)}
+#mala-barra{order:1;grid-column:1/-1;appearance:none;-webkit-appearance:none;width:100%;height:10px;border:0;border-radius:5px;overflow:hidden;background:var(--linha)}
+#mala-barra::-webkit-progress-bar{background:var(--linha)}#mala-barra::-webkit-progress-value{background:var(--destaque);transition:width .25s}#mala-barra::-moz-progress-bar{background:var(--destaque)}
+#aba-roteiro #grupos-mala details{display:block;margin-bottom:10px;padding:0 16px}
+#aba-roteiro #grupos-mala summary{gap:14px;min-height:64px;list-style:none;cursor:pointer}#grupos-mala summary::-webkit-details-marker{display:none}
+#grupos-mala summary span{flex:1;font:600 19px/1.25 var(--titulo)}#grupos-mala summary b{font:500 15px/1 var(--mono);color:var(--cinza)}
+#grupos-mala .ic{flex:none;width:36px;height:36px;fill:none;stroke:var(--tinta);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#grupos-mala .ic path+path{stroke:var(--destaque)}
+#grupos-mala summary::after{content:"";width:9px;height:9px;margin:-5px 4px 0 0;border:solid var(--cinza);border-width:0 2px 2px 0;transform:rotate(45deg)}#grupos-mala [open]>summary::after{margin-top:5px;transform:rotate(-135deg)}
+#grupos-mala .pronto summary b{padding:7px 10px;border-radius:14px;background:var(--acao);color:var(--papel)}
+#grupos-mala li{display:grid;grid-template-columns:1fr 44px;align-items:center;border-top:1px solid var(--linha)}
+#aba-roteiro #grupos-mala .marca{display:flex;min-height:52px;margin:0;padding:10px 0}#grupos-mala .marca small{display:block;margin-top:2px;font:500 15px/1.4 var(--texto);color:var(--cinza)}#grupos-mala .marca span{overflow-wrap:anywhere;min-width:0}
+#grupos-mala input:checked+span{color:var(--cinza)}#grupos-mala input:checked+span{text-decoration:line-through}#grupos-mala input:checked+span small{display:none}
+#aba-roteiro #grupos-mala [data-tirar-item]{width:44px;height:44px;min-height:44px;margin:0;padding:12px;background:none;color:var(--borda)}#grupos-mala [data-tirar-item] svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#grupos-mala li a{display:flex;align-items:center;min-height:44px;margin:-8px 0 4px 38px;color:var(--link);font-weight:600}
+#grupos-mala .tirado{grid-template-columns:1fr auto;gap:12px;color:var(--cinza)}#aba-roteiro #grupos-mala .tirado button{min-height:52px;margin:0;padding:0;background:none;color:var(--link)}
+#grupos-mala form{display:flex;gap:8px;padding:12px 0 16px;border-top:1px solid var(--linha)}#grupos-mala form input{flex:1;min-width:0}#aba-roteiro #grupos-mala form button{margin:0}
+#mala.so-falta .feito{display:none}#mala>.explica{padding-top:8px}#mala>.acoes{padding:0 8px 8px}
+
 /* Telas inteiras das reservas */
 dialog.inteira{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);overflow-y:auto}
 .inteira>*{flex:none;width:100%;max-width:560px;margin-inline:auto}
