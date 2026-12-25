@@ -1,10 +1,10 @@
-/* Creme, vinho e azul: o mapa ocupa a tela e os painéis flutuam. Vinho para ações e lojas da lista. */
+/* Off white, vinho e azul: o mapa ocupa a tela e os painéis flutuam. Vinho para ações e lojas da lista. */
 @font-face{font-family:Quicksand;src:url(vendor/quicksand-ext.woff2) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Quicksand;src:url(vendor/quicksand.woff2) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Playfair Display";src:url(vendor/playfair.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Roboto Mono";src:url(vendor/roboto-mono.woff2) format("woff2");font-weight:100 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Manuscrita;src:url(vendor/manuscrita.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{color-scheme:light;--texto:Quicksand,-apple-system,"Hiragino Sans",system-ui,"Segoe UI",Roboto,sans-serif;--titulo:"Playfair Display","Hiragino Mincho ProN",Georgia,serif;--mono:"Roboto Mono",ui-monospace,Menlo,"Hiragino Sans",monospace;--mao:Manuscrita,"Playfair Display",cursive;--tinta:#231815;--cinza:#4a2e27;--linha:#beb09480;--borda:#967563;--fundo:#f5efc6;--papel:#fffdf4;--acao:#561019;--destaque:#711023;--lavanda:#c5cbdd;--azul:#a5bcd6;--moca:#beb094;--link:#711023;--topo:90px;--nav:calc(76px + max(env(safe-area-inset-bottom),8px));--sombra:0 10px 30px #4a2e2726,0 1px 3px #4a2e2726}
+:root{color-scheme:light;--texto:Quicksand,-apple-system,"Hiragino Sans",system-ui,"Segoe UI",Roboto,sans-serif;--titulo:"Playfair Display","Hiragino Mincho ProN",Georgia,serif;--mono:"Roboto Mono",ui-monospace,Menlo,"Hiragino Sans",monospace;--mao:Manuscrita,"Playfair Display",cursive;--tinta:#231815;--cinza:#4a2e27;--linha:#beb09480;--borda:#967563;--amarelo:#f5efc6;--fundo:#f7f4ed;--papel:#ffffff;--acao:#561019;--destaque:#711023;--lavanda:#c5cbdd;--azul:#a5bcd6;--moca:#beb094;--link:#711023;--topo:90px;--nav:calc(76px + max(env(safe-area-inset-bottom),8px));--sombra:0 10px 30px #4a2e2726,0 1px 3px #4a2e2726}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{position:relative;background:var(--fundo);color:var(--tinta);font:500 16px/1.45 var(--texto);overflow:hidden}
@@ -29,7 +29,7 @@ main,main>section{position:absolute;inset:0}
 main>section{top:calc(var(--topo) + 2px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px calc(var(--nav) + 20px)}
 #aba-mapa{top:0;padding:0;overflow:hidden}
 #mapa-caixa{position:absolute;inset:0}
-#mapa-caixa::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--topo) + 70px);background:linear-gradient(var(--fundo) 35%,#f5efc600);pointer-events:none}
+#mapa-caixa::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--topo) + 70px);background:linear-gradient(var(--fundo) 35%,#f7f4ed00);pointer-events:none}
 #mapa{position:absolute;inset:0;background:var(--fundo)}
 #mapa .maplibregl-ctrl-top-right{top:calc(var(--topo) + 2px);z-index:2}
 #lista-caixa{position:absolute;z-index:3;left:12px;right:12px;bottom:var(--nav);height:39dvh;overflow-y:auto;background:var(--papel);border-radius:26px;box-shadow:var(--sombra);padding-bottom:8px}
@@ -41,7 +41,7 @@ main>section{top:calc(var(--topo) + 2px);overflow-y:auto;-webkit-overflow-scroll
 .sem-mapa{position:absolute;inset:calc(var(--topo) + 10px) 16px auto;margin:0;background:var(--papel);padding:12px 16px;border-radius:18px}
 
 .fichas{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}
-.fichas button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--fundo);font-weight:600}
+.fichas button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--amarelo);font-weight:600}
 .fichas button[aria-pressed=true]{background:var(--acao);color:var(--papel)}
 #filtros{position:sticky;top:0;z-index:2;background:var(--papel)}
 
@@ -55,7 +55,7 @@ h3{margin:0;font-size:17px;line-height:1.25;font-weight:700}
 li p{margin:2px 0 0;color:var(--cinza)}
 #lugares>li>p,#lugares .acoes{margin-left:44px}
 li.visto h3{color:var(--cinza);text-decoration:line-through}
-li.ativo{background:var(--fundo)}
+li.ativo{background:var(--amarelo)}
 .acoes{display:flex;flex-wrap:wrap;gap:0 20px}
 .acoes a,.acoes button{display:inline-flex;align-items:center;min-height:44px;border:0;background:none;padding:0;color:var(--link);font-weight:600;text-decoration:none}
 .vazio{padding:20px 16px;color:var(--cinza)}
@@ -77,7 +77,7 @@ form button[type=submit],:where(#aba-roteiro,#conversor) details button{min-heig
 #form-compra button,#form-dia button{margin-top:12px}
 #compras>li:not(.vazio),#lojas-setor>li:not(.vazio),#dias>li{padding:14px 16px;margin-bottom:10px}
 #compras>li:not(.vazio){display:grid;grid-template-columns:26px 1fr;gap:12px}
-#compras>li.ok{box-shadow:none;background:#fffdf499}
+#compras>li.ok{box-shadow:none;background:#ffffff99}
 #compras>li.ok h3{text-decoration:line-through;color:var(--cinza)}
 #compras h3 label{font:inherit;letter-spacing:0;text-transform:none;margin:0}
 .tem{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:14px;background:var(--lavanda);color:var(--acao);font-weight:700}
@@ -101,7 +101,7 @@ form button[type=submit],:where(#aba-roteiro,#conversor) details button{min-heig
 #novo-item summary::after{content:"+";font-size:26px;font-weight:500}#novo-item[open] summary::after{content:"−"}#novo-item form{padding-top:0}
 #setor .vazio{padding:8px 8px 14px}
 #mudar p{margin:0;color:var(--cinza)}#mudar-lista{display:grid;gap:8px;overflow-y:auto}
-#mudar button{min-height:48px;padding:0 18px;border:0;border-radius:24px;background:var(--fundo);font-weight:700;text-align:left}#mudar button[aria-current]{box-shadow:inset 0 0 0 2px var(--destaque)}
+#mudar button{min-height:48px;padding:0 18px;border:0;border-radius:24px;background:var(--amarelo);font-weight:700;text-align:left}#mudar button[aria-current]{box-shadow:inset 0 0 0 2px var(--destaque)}
 #btn-mudar-fechar{flex:none;background:var(--acao)!important;color:var(--papel);text-align:center!important}
 #dias>li.hoje{box-shadow:inset 0 0 0 2px var(--destaque)}
 :where(#aba-roteiro,#conversor) details{padding:14px 16px;display:grid}:where(#aba-roteiro,#conversor) summary{min-height:44px;font-weight:700;display:flex;align-items:center}
@@ -139,7 +139,7 @@ dialog[open]{display:flex;flex-direction:column;gap:10px}dialog h2{font-family:v
 
 /* Pinos: o número é o mesmo da lista */
 .pino{display:grid;place-items:center;width:30px;height:30px;padding:0;border:2px solid var(--papel);border-radius:50%;background:var(--moca);color:var(--tinta);font:700 13px/1 var(--mono);box-shadow:0 4px 10px #4a2e2755;cursor:pointer}
-.pino span{display:none;position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 10px;border-radius:12px;background:#fffdf4f0;color:var(--tinta);font:600 13px/1.3 var(--texto);box-shadow:0 2px 8px #4a2e2730}
+.pino span{display:none;position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 10px;border-radius:12px;background:#fffffff0;color:var(--tinta);font:600 13px/1.3 var(--texto);box-shadow:0 2px 8px #4a2e2730}
 .perto .pino span,.pino.ativo span{display:block}
 .pino.loja{background:var(--destaque);color:var(--papel);z-index:2}.pino.loja span{background:#711023f0;color:var(--papel)}
 .pino.live{width:26px;height:26px;background:var(--borda)}

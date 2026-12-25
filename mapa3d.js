@@ -2,7 +2,7 @@
 import * as T from './vendor/three.js';
 
 const ZOOM_MINIMO = 14.2, LIMITE = 3000;
-const PAREDE = new T.Color('#fbf5e4'), TETO = new T.Color('#efe5cb'), BRILHO = new T.Color('#c98d92'), CAIXA = new T.Color('#fffaf0');
+const PAREDE = new T.Color('#faf7f0'), TETO = new T.Color('#eee9de'), BRILHO = new T.Color('#c98d92'), CAIXA = new T.Color('#fffdf9');
 const FOLHAS = ['#b9b58a', '#a7a578', '#c9c39c', '#beb094', '#b9b58a', '#a7a578', '#d8cfa6'].map(c => new T.Color(c)), TRONCO = new T.Color('#967563'), LIMITE_ARVORES = 900;
 const acaso = (x, y) => { const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); };
 
@@ -78,7 +78,7 @@ export function criar3d(mapa, { fonte, antesDe, aoMontar }) {
   const sol = new T.DirectionalLight('#fffaf4', 1.9), chao = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShadowMaterial({ color: '#4a2e27', opacity: .2, depthWrite: false }));
   sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .4; sol.shadow.radius = 3;
   chao.receiveShadow = true; chao.position.z = .05;
-  cena.add(new T.HemisphereLight('#ffffff', '#f1e6cf', 2.5), sol, sol.target, chao, grupo);
+  cena.add(new T.HemisphereLight('#ffffff', '#f0eae0', 2.5), sol, sol.target, chao, grupo);
   // A luz de cima do three.js usa o eixo Y; aqui a altura é o eixo Z.
   cena.children[0].position.set(0, 0, 1);
   const comum = new T.MeshLambertMaterial({ vertexColors: true }), destaque = materialDestaque(), folha = new T.MeshLambertMaterial({ color: '#ffffff' });
@@ -120,7 +120,7 @@ export function criar3d(mapa, { fonte, antesDe, aoMontar }) {
       topos.set(`${pt.lat},${pt.lon}`, { alto: melhor.alto, centro: new MercatorCoordinate(o.x + melhor.x * esc, o.y - melhor.y * esc).toLngLat() });
     }
     limpar();
-    const cinza = new Malha(), vinho = new Malha(), branco = new T.Color('#ffffff'), tetoClaro = new T.Color('#f6ecd4');
+    const cinza = new Malha(), vinho = new Malha(), branco = new T.Color('#ffffff'), tetoClaro = new T.Color('#f5f0e6');
     for (const b of predios) {
       if (acesos.has(b)) {
         const h = b.alto;
