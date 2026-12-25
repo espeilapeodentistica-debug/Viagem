@@ -7,10 +7,14 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Prom
 ARQUIVOS.push('mala.js');
 ARQUIVOS.push('mapas.js');
 // Usa a internet; sem ela, ou se demorar mais de 3 segundos (sinal fraco), abre o que está guardado.
+// Depois da primeira demora, os outros arquivos não esperam de novo: senão a barra de abas aparece e não responde ao toque.
+let fraco = 0;
 async function redePrimeiro(req, nome) {
-  const c = await caches.open(nome), g = await c.match(req, { ignoreSearch: true });
-  const rede = fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; });
-  return g ? Promise.race([rede.catch(() => g), new Promise(ok => setTimeout(ok, 3000, g))]) : rede;
+  const c = await caches.open(nome), g = await c.match(req, { ignoreSearch: true }); let veio = false;
+  const rede = fetch(req).then(r => { veio = true; if (r.ok) c.put(req, r.clone()); return r; });
+  if (!g) return rede;
+  const espera = Date.now() < fraco ? 0 : 3000;
+  return Promise.race([rede.catch(() => g), new Promise(ok => setTimeout(() => { if (espera && !veio) fraco = Date.now() + 10000; ok(g); }, espera))]);
 }
 async function cachePrimeiro(req) {
   const c = await caches.open(MAPA), g = await c.match(req); if (g) return g;
