@@ -9,7 +9,6 @@ ARQUIVOS.push('mapas.js');
 ARQUIVOS.push('juntos.js');
 ARQUIVOS.push('carimbos.js', 'diario.js');
 ARQUIVOS.push('nomes.js');
-ARQUIVOS.push('tradutor.js');
 ARQUIVOS.push('saque.js', 'banheiros.js');
 ARQUIVOS.push('avisos.js', 'onde.js');
 // Usa a internet; sem ela, ou se demorar mais de 3 segundos (sinal fraco), abre o que está guardado.

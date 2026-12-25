@@ -104,7 +104,6 @@ const ICONES = {
   'Na mala despachada': ['@8,24,4@24,24,4', 'M10.500 20.500L22 4M21.500 20.500L10 4'],
   'Remédio': ['M5 4h22v24H5z', '@12,11,2.5@20,11,2.5@12,20.5,2.5@20,20.5,2.5'],
   // leitor de código
-  traduzir: ['M4 10V4h6M22 4h6v6M28 22v6h-6M10 28H4v-6', 'M9 12h14M16 8.500V12M20 12c-1 5-5 9-10 11M12 12c1 5 5 9 10 11'],
   foto: ['M4 5h24v22H4z', 'M4 23l8-9 6 7 3-3 7 6@21.5,11,2'],
   '@cosme': ['M16 3.500l4 8 8.500 1.200-6.200 6 1.500 8.800-7.800-4.200-7.800 4.200 1.500-8.800-6.200-6L12 11.500z', 'M12.500 17c1 3 6 3 7 0'],
   Rakuten: ['M3 7h16v16H3zM19 12h5l5 5v6H19', '@9,24.5,2.5@23.500,24.500,2.5M7 12h8M7 16h5'],
@@ -170,7 +169,7 @@ function icone(nome) {
 }
 const iconeCidade = id => icone(ICONES[id] ? id : 'cidade');
 if (typeof document !== 'undefined') for (const [onde, nome] of [
-  ['[data-ir=mapa]', 'mapa'], ['[data-ir=compras]', 'compras'], ['#btn-traduzir', 'traduzir'], ['[data-ir=loja]', 'loja'], ['[data-ir=roteiro]', 'roteiro'], ['#btn-local', 'local'], ['#btn-tamanho', 'ampliar'],
+  ['[data-ir=mapa]', 'mapa'], ['[data-ir=compras]', 'compras'], ['[data-ir=loja]', 'loja'], ['[data-ir=roteiro]', 'roteiro'], ['#btn-local', 'local'], ['#btn-tamanho', 'ampliar'],
   ['#setor > .subtitulo', 'lista-setor'], ['#novo-item summary', 'novo-item'], ['[for=v-iene]', 'iene'], ['[for=v-real]', 'real'], ['#btn-codigo', 'codigo'], ['[for=q-guia]', 'busca'],
   ['#codigo .botao', 'foto'], ['#btn-na-lista', 'na-lista'], ['#btn-outro', 'outro-codigo'], ['#form-dia [type=submit]', 'dia'], ['#btn-copiar', 'copiar'], ['#btn-colar', 'colar'],
   ['#btn-nova-reserva', 'nova-reserva'], ['#copia-reservas summary', 'copia-reservas'], ['#btn-guardar-copia', 'guardar-copia'], ['#copia-reservas .botao', 'recuperar-copia'], ['#form-reserva .botao', 'anexar'], ['#btn-enviar', 'enviar'], ['#btn-tenho-codigo', 'entrar'], ['#btn-falta', 'falta'], ['#btn-encontro', 'encontro'], ['#btn-gente', 'gente'], ['#btn-life360', 'life360'],
