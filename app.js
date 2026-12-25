@@ -151,7 +151,8 @@ function lugaresLojas() {
 }
 function lugaresVisiveis() {
   const l = filtro === 'perto' ? lugaresPerto() : filtro === 'coberto' ? lugaresCobertos() : filtro.startsWith('vivo:') ? aoRedor : filtro === 'loja' ? lugaresLojas() : filtro === 'todos' ? [...lugaresFixos(), ...lugaresLojas()] : lugaresFixos().filter(x => x.tipo === filtro);
-  return l.map(x => ({ m: metros(origem(), x), ...comOriginal(x) })).sort((a, b) => a.m - b.m);
+  const amor = amorPor();   // corações da família: juntos.js
+  return l.map(x => ({ m: metros(origem(), x), amor: amor(x), ...comOriginal(x) })).sort((a, b) => b.amor - a.amor || a.m - b.m);
 }
 async function buscarAoRedor(tipo) {
   filtro = `vivo:${tipo}`; escolhido = null; aoRedor = []; msgAoRedor = 'Buscando no mapa…'; desenhar();
@@ -177,7 +178,7 @@ function desenharPlaca() {
   const quando = !dia ? '' : `${dia.data === hoje() ? 'Hoje, ' : ''}${dataBonita(dia.data)}${dia.nota ? `. ${dia.nota}` : ''}`;
   $('#placa').innerHTML = `<button class="nome" type="button" data-trocar>${iconeCidade(atual.id)}<span class="cid">${esc(atual.nome)}</span><span class="jp">${esc(atual.jp)}</span>${quando ? `<span class="quando">${esc(quando)}</span>` : ''}<span class="mudar">Trocar<span class="so-voz"> de cidade</span></span></button>
     <div class="faixa"${ant || prox ? '' : ' hidden'}>${ant ? `<button class="ant" type="button" data-dia="${esc(ant.id)}" aria-label="Dia anterior: ${esc(cidade(ant.cidade).nome)}">‹ ${esc(cidade(ant.cidade).nome)}</button>` : ''}${prox ? `<button class="prox" type="button" data-dia="${esc(prox.id)}" aria-label="Próximo dia: ${esc(cidade(prox.cidade).nome)}">${esc(cidade(prox.cidade).nome)} ›</button>` : ''}</div>`;
-  $('#placa .nome').insertAdjacentHTML('afterend', climaPlaca());
+  $('#placa .nome').insertAdjacentHTML('afterend', `${climaPlaca()}<div class="encontros" aria-live="off"></div>`); desenharEncontros();
 }
 const TIPOS = { ver: 'Passeio', comer: 'Comer', comprar: 'Compras', loja: 'Da sua lista', live: '' };
 function desenharLugares() {
@@ -186,12 +187,12 @@ function desenharLugares() {
   $('#filtros').innerHTML = fixos.map(([k, n]) => `<button type="button" data-filtro="${k}" aria-pressed="${filtro === k}">${icone(k === 'loja' ? 'minha-lista' : k.replace('vivo:', ''))}${n}</button>`).join('');
   $('#filtros').scrollLeft = rol;
   $('#cabeca-lista').innerHTML = filtro === 'perto' ? painelPerto() : filtro === 'coberto' ? painelCobertos() : '';
-  const ls = lugaresVisiveis();
+  const ls = lugaresVisiveis(), quer = coracoes();
   const vazio = filtro === 'perto' ? vazioPerto() : filtro === 'coberto' ? vazioCobertos() : filtro.startsWith('vivo:') ? msgAoRedor : filtro === 'loja' ? (lojasPedidas().length ? 'Nenhuma loja da sua lista apareceu no mapa desta cidade até agora.' : 'Coloque itens com loja na aba Compras e as lojas aparecem aqui.') : 'Nada por aqui ainda. Use os filtros ao lado, como Mais atrações, ou adicione um lugar abaixo.';
   $('#lugares').innerHTML = ls.map((l, i) => `<li data-chave="${esc(l.chave)}" class="${S.vistos[l.chave] ? 'visto ' : ''}${escolhido === l.chave ? 'ativo' : ''}">
-    <button class="topo" type="button" data-lugar><span class="ponto ${l.tipo}">${i + 1}</span><h3>${esc(l.nome)}</h3>${l.jp ? `<span class="original">${emOriginal(l.jp)}${l.traducao ? ` <span>${esc(l.traducao)}</span>` : ''}</span>` : ''}<span class="dist">${l.rotulo || TIPOS[l.tipo] ? `${l.rotulo || TIPOS[l.tipo]} · ` : ''}${textoDist(l.m)}</span></button>
-    ${l.dica ? `<p>${esc(l.dica)}</p>` : ''}
-    <div class="acoes"><a href="${esc(comoChegar(l))}" target="_blank" rel="noopener">Como chegar</a>${['loja', 'live'].includes(l.tipo) ? '' : `<button type="button" data-visto>${S.vistos[l.chave] ? 'Desmarcar visita' : S.familia ? 'Já visitamos' : 'Já visitei'}</button>`}${l.jp ? '<button type="button" data-nome>Japonês</button>' : ''}${l.meu ? '<button type="button" data-tirar>Remover</button>' : ''}</div></li>`).join('') || `<li class="vazio">${esc(vazio)}</li>`;
+    <button class="topo" type="button" data-lugar><span class="ponto ${l.tipo}">${i + 1}</span><h3>${esc(l.nome)}</h3>${l.jp ? `<span class="original">${emOriginal(l.jp)}${l.traducao ? ` <span>${esc(l.traducao)}</span>` : ''}</span>` : ''}<span class="dist">${l.rotulo || TIPOS[l.tipo] ? `${l.rotulo || TIPOS[l.tipo]} · ` : ''}${textoDist(l.m)}</span></button>${botaoCoracao(l, quer.get(l.chave))}
+    ${l.dica ? `<p>${esc(l.dica)}</p>` : ''}${linhaCoracao(l, quer.get(l.chave))}
+    <div class="acoes"><a href="${esc(comoChegar(l))}" target="_blank" rel="noopener">Como chegar</a>${['loja', 'live'].includes(l.tipo) ? '' : `<button type="button" data-visto>${S.vistos[l.chave] ? 'Desmarcar visita' : S.familia ? 'Já visitamos' : 'Já visitei'}</button>`}${l.jp ? '<button type="button" data-nome>Japonês</button>' : ''}${S.familia && escolhido === l.chave ? '<button type="button" data-encontro-aqui>Encontro aqui</button>' : ''}${l.meu ? '<button type="button" data-tirar>Remover</button>' : ''}</div></li>`).join('') || `<li class="vazio">${esc(vazio)}</li>`;
   desenharPinos(ls); destacarLojas();
 }
 const plural = n => `${n} ${n === 1 ? 'item' : 'itens'}`;

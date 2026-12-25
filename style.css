@@ -319,6 +319,28 @@ dialog.inteira{width:100vw;max-width:none;height:100dvh;max-height:none;border-r
 /* Com chuva, a previsão usa a linha toda e o crédito desce para o lado do botão */
 @media(min-width:370px){.clima:has([data-coberto])>span{flex:1 0 calc(100% - 38px)}.clima:has([data-coberto]) a{order:2;margin-left:auto}}
 
+/* Encontros e corações da família (juntos.js) */
+.encontros:empty{display:none}.encontros{padding:0 12px 10px}
+.encontros button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 14px 6px 10px;border:0;border-radius:22px;background:var(--amarelo);text-align:left;line-height:1.25}
+.encontros span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.encontros em{flex:none;font:600 13px/1.2 var(--mono)}
+#btn-encontro{position:absolute;left:0;bottom:calc(100% + 8px)}#btn-encontro[hidden]{display:none}
+.pino.encontro{width:42px;height:42px;background:var(--acao);color:var(--papel);--i:var(--azul);z-index:4}.pino.encontro span{display:block;background:#561019f0;color:var(--papel)}
+#lugares>li{position:relative}#lugares>li:has(.amar) .topo{padding-right:56px}
+.amar{position:absolute;top:8px;right:4px;display:flex;align-items:center;justify-content:center;gap:4px;min-width:52px;min-height:48px;padding:0 8px;border:0;border-radius:24px;background:none;color:var(--destaque)}
+.amar .ic{width:26px;height:26px}.amar path+path{fill:none}.amar b{font:600 15px/1 var(--mono)}.amar b:empty{display:none}.amar[aria-pressed=true] .ic{fill:var(--destaque);--i:var(--papel)}
+#lugares .querem{color:var(--destaque);font-weight:600;overflow-wrap:anywhere}
+#encontros{overflow-y:auto}#encontros header{display:flex;align-items:center;justify-content:space-between;gap:12px}#encontros p,#encontro p{margin:0}
+#lista-encontros{display:grid;gap:14px}#lista-encontros li+li{padding-top:14px;border-top:1px solid var(--linha)}#lista-encontros li{padding:0;overflow-wrap:anywhere}#lista-encontros .quando{color:var(--tinta)}#lista-encontros .grupo{min-height:46px;margin:10px 0 2px;padding:0 20px;border:0;border-radius:23px;background:var(--acao);color:var(--papel);font-weight:700}
+#encontro{overflow-y:auto}#encontro form{padding:0}#n-nome-caixa label{display:block;margin-bottom:4px}#n-fuso{margin-top:4px!important}#encontro .aviso{margin-top:10px}#encontro [type=submit]{margin-top:14px}
+#btn-encontro-fechar,#btn-encontros-fechar,#mira-caixa button{min-height:48px;padding:0 20px;border:1px solid var(--borda);border-radius:24px;background:var(--papel);font-weight:700}
+#mira,#mira-caixa{display:none}.mirando #mira,.mirando #mira-caixa{display:block}.mirando #botoes-mapa{display:none}body:has(.mirando) #chegou,.caminho #btn-encontro{display:none}.mirando .pino{pointer-events:none}.mirando .pino.encontro{visibility:hidden}
+#mira{position:absolute;z-index:2;left:0;top:0;pointer-events:none}
+#mira::before{content:"";position:absolute;left:-17px;top:-41px;width:34px;height:34px;border:3px solid var(--papel);border-radius:50% 50% 50% 0;background:var(--acao);transform:rotate(-45deg);box-shadow:-3px 3px 8px #4a2e2755}
+#mira::after{content:"";position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--tinta);box-shadow:0 0 0 2px var(--papel)}
+#mira-caixa{position:absolute;z-index:3;left:12px;right:12px;bottom:calc(var(--nav) + 10px);padding:14px 16px;border-radius:26px;background:var(--papel);box-shadow:var(--sombra)}
+#mira-caixa p{margin:0 0 10px}#mira-caixa #btn-mira{margin-right:8px;border:0;background:var(--acao);color:var(--papel)}
+@media(min-width:800px){#mira-caixa{left:404px;right:auto;bottom:16px;width:380px}}
+
 /* Ícones de duas cores (icones.js). --i troca o traço de cor em fundos escuros ou coloridos. */
 .ic{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.300;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 .ic path+path{stroke:var(--i,var(--ic,var(--destaque)))}.ic-a{--ic:var(--azul)}.ic-b{--ic:var(--borda)}
@@ -342,7 +364,7 @@ nav .ic{width:27px;height:27px}nav button[aria-current],.fichas button[aria-pres
 /* nome original em japonês, junto do nome conhecido */
 .jp{font-weight:600;color:var(--cinza)}
 .original{grid-column:2;font-size:15px;line-height:1.4;color:var(--cinza);overflow-wrap:anywhere}.original .jp{color:var(--tinta)}.original .jp+span::before{content:"· "}
-.dist{grid-column:2}#lugares .acoes{column-gap:16px}
+.topo .dist{grid-column:2}#lugares .acoes{column-gap:16px}
 #dias h3 .jp{font-size:15px}#lojas-setor .jp,#achados-lugar .jp{display:block;font-size:15px}
 .pino>span>.jp{display:block;position:static;transform:none;max-width:none;padding:0;border-radius:0;background:none!important;box-shadow:none;color:inherit;font-weight:500}
 #mostrar-ir{font-size:18px;color:var(--cinza)}#mostrar-ir b{display:block;font-size:24px;color:var(--tinta)}

@@ -23,7 +23,14 @@
   <section id="aba-mapa" aria-label="Mapa">
     <div id="mapa-caixa">
       <div id="mapa"></div>
+      <div id="mira" aria-hidden="true"></div>
+      <div id="mira-caixa">
+        <p>Arraste o mapa até o lugar do encontro ficar na ponta do marcador.</p>
+        <button id="btn-mira" type="button">Usar este ponto</button>
+        <button id="btn-mira-fechar" type="button">Cancelar</button>
+      </div>
       <div id="botoes-mapa">
+        <button id="btn-encontro" class="flutua" type="button" hidden>Marcar encontro</button>
         <button id="btn-local" class="flutua" type="button"><span>Onde estou</span></button>
         <button id="btn-3d" class="flutua" type="button">Ver em 2D</button>
         <button id="btn-tamanho" class="flutua" type="button" aria-pressed="false">Ampliar</button>
@@ -235,6 +242,31 @@
   <div id="tradutor-corpo"></div>
 </dialog>
 
+<dialog id="encontros" aria-labelledby="encontros-titulo">
+  <header><h2 id="encontros-titulo" tabindex="-1" autofocus>Ponto de encontro</h2><button id="btn-encontros-fechar" type="button">Fechar</button></header>
+  <p id="msg-encontros" class="aviso" role="status" hidden></p>
+  <ul id="lista-encontros"></ul>
+</dialog>
+
+<dialog id="encontro" aria-labelledby="encontro-titulo">
+  <h2 id="encontro-titulo" tabindex="-1" autofocus></h2>
+  <form id="form-encontro">
+    <label for="n-lugar">Lugar</label>
+    <select id="n-lugar"></select>
+    <div id="n-nome-caixa"><label for="n-nome">Nome, para a família reconhecer</label><input id="n-nome" maxlength="80" autocomplete="off" placeholder="Saída norte da estação"></div>
+    <div class="dupla">
+      <div><label for="n-data">Dia</label><input id="n-data" type="date" required></div>
+      <div><label for="n-hora">Horário</label><input id="n-hora" type="time" required></div>
+    </div>
+    <p id="n-fuso" class="dist">Use o horário do Japão.</p>
+    <label for="n-nota">Detalhe (opcional)</label>
+    <input id="n-nota" maxlength="200" autocomplete="off" placeholder="Em frente ao relógio">
+    <p id="msg-encontro" class="aviso" role="status" hidden></p>
+    <button type="submit"></button>
+  </form>
+  <button id="btn-encontro-fechar" type="button">Cancelar</button>
+</dialog>
+
 <dialog id="mostrar" aria-label="Mostrar em letras grandes">
   <p id="mostrar-jp" lang="ja"></p>
   <p id="mostrar-som"></p>
@@ -372,6 +404,7 @@
 <script src="mapas.js"></script>
 <script src="perto.js"></script>
 <script src="clima.js"></script>
+<script src="juntos.js"></script>
 <script src="app.js"></script>
 <script src="familia.js"></script>
 <script src="guia.js"></script>
