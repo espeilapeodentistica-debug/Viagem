@@ -37,7 +37,7 @@ const osmTem = (t, r) => ['name', 'name:en', 'brand', 'brand:en', 'operator', 'o
 
 // Cada leitor diz se um ponto do OpenStreetMap é aquele serviço. "reserva": só serve se não houver outro.
 const LEITORES = {
-  banheiro: t => t.amenity === 'toilets' && { nome: nomeOsm(t) || 'Banheiro público', reserva: t.access === 'customers', dicas: [t.access === 'customers' && 'Só para clientes.', t.fee === 'yes' && 'Pago.', t.wheelchair === 'yes' && 'Acessível.', t.changing_table === 'yes' && 'Tem trocador.', horarioOsm(t.opening_hours)] },
+  banheiro: t => t.amenity === 'toilets' && { nome: nomeOsm(t) || (t.access === 'customers' ? 'Banheiro para clientes' : 'Banheiro público'), reserva: t.access === 'customers', dicas: [t.access === 'customers' && 'Só para clientes.', t.fee === 'yes' && 'Pago.', t.wheelchair === 'yes' && 'Acessível.', t.changing_table === 'yes' && 'Tem trocador.', horarioOsm(t.opening_hours)] },
   konbini: t => t.shop === 'convenience' && { nome: nomeOsm(t) || 'Konbini', dicas: [horarioOsm(t.opening_hours)] },
   caixa: t => {
     if (t.shop === 'convenience') return osmTem(t, /セブン-?イレブン|7-?eleven|seven-?eleven/i) && { nome: nomeOsm(t), rede: 'seven', dicas: ['Caixa Seven Bank dentro da loja.', horarioOsm(t.opening_hours)] };
@@ -97,6 +97,7 @@ const pertoEspera = () => ['buscando', 'localizando'].includes(perto.estado);
 function painelPerto() {
   const longe = l => l ? textoDist(l.m) : pertoEspera() ? '…' : perto.estado === 'erro' ? '–' : 'Longe';
   const notas = [!eu && !pertoEspera() && `Sem a sua localização, mostro o que há em volta do centro de ${esc(atual.nome)}.`, perto.tipo && PERTO[perto.tipo].nota,
+    perto.tipo && servicoPerto(perto.tipo)[0]?.chave !== maisPerto(perto.tipo)?.chave && 'O botão conta só os que atendem a todos.',
     perto.estado === 'erro' && 'Não consegui buscar agora. Confira a internet. <button type="button" data-perto-de-novo>Tentar de novo</button>'].filter(Boolean);
   return `<div id="servicos" role="group" aria-label="Serviços perto de mim">${Object.entries(PERTO).map(([k, s]) => `<button type="button" data-servico="${k}" aria-pressed="${perto.tipo === k}">${traco(s.desenho)}<b>${s.nome}</b><span>${longe(maisPerto(k))}</span></button>`).join('')}</div>${notas.map(n => `<p class="nota">${n}</p>`).join('')}`;
 }
