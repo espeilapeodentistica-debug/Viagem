@@ -105,7 +105,7 @@ const semRepetir = ls => ls.filter((l, i) => ls.findIndex(x => mesmaLoja(x, l)) 
 let setorAberto = null, lojaVista = null;   // lojaVista: loja do setor aberta no mapa sem estar na lista
 const setorDe = c => SETORES.some(s => s.id === c.setor) ? c.setor : sugerirSetor(c.item, c.loja);
 const lojasDoSetor = s => semRepetir([...pendentes().filter(c => c.loja && setorDe(c) === s.id).map(c => c.loja.trim()), ...s.lojas]);
-const lojasAVerificar = () => { const s = SETORES.find(x => x.id === setorAberto); return semRepetir([...(s ? lojasDoSetor(s) : []), ...lojasPedidas()]); };
+const lojasAVerificar = () => { const s = SETORES.find(x => x.id === setorAberto); return semRepetir([...(s ? lojasDoSetor(s) : []), ...lojasPedidas(), ...lojasDaFamilia()]); };
 const lojaEmDia = v => v?.itens && Date.now() - v.em < 12096e5;   // duas semanas
 async function buscarLoja(loja, c) {
   const r = await overpass(`nwr[shop][~"^(name|name:en|brand|brand:en)$"~"${padraoLoja(loja)}",i](around:${c.raio},${c.lat},${c.lon});out center tags 300;`);
@@ -144,9 +144,9 @@ function lugaresFixos() {
     .map(l => ({ ...l, chave: `${l.meu ? atual.id : atual.base || atual.id}|${l.nome}` }));   // a visita vale na cidade e no bairro
 }
 function lugaresLojas() {
-  return semRepetir([...lojasPedidas(), ...(lojaVista ? [lojaVista] : [])]).flatMap(loja => {
-    const r = lojaPerto(loja), itens = pendentes().filter(c => mesmaLoja(c.loja, loja)).map(c => c.item);
-    return (r.itens || []).slice(0, 3).map(i => ({ nome: i.nome, jp: i.jp || lojaOriginal(loja), tipo: 'loja', lat: i.lat, lon: i.lon, dica: itens.length ? `Na sua lista: ${itens.join(', ')}` : '', rotulo: itens.length ? '' : 'Loja', chave: `loja|${i.lat},${i.lon}` }));
+  return semRepetir([...lojasPedidas(), ...lojasDaFamilia(), ...(lojaVista ? [lojaVista] : [])]).flatMap(loja => {
+    const r = lojaPerto(loja), quer = quemQuer(loja);   // avisos.js
+    return (r.itens || []).slice(0, 3).map(i => ({ nome: i.nome, jp: i.jp || lojaOriginal(loja), tipo: 'loja', lat: i.lat, lon: i.lon, dica: quer.texto, rotulo: quer.meus.length ? '' : quer.outros.length ? 'Da lista da família' : 'Loja', chave: `loja|${i.lat},${i.lon}` }));
   });
 }
 function lugaresVisiveis() {
@@ -182,13 +182,13 @@ function desenharPlaca() {
 }
 const TIPOS = { ver: 'Passeio', comer: 'Comer', comprar: 'Compras', loja: 'Da sua lista', live: '' };
 function desenharLugares() {
-  const fixos = [['todos', 'Todos'], ['perto', 'Perto de mim'], ['saque', 'Sacar dinheiro'], ['ver', 'Passeios'], ['comer', 'Comer'], ['comprar', 'Compras'], ['loja', 'Minha lista'], ['coberto', 'Lugares cobertos'], ...Object.entries(VIVOS).map(([k, v]) => [`vivo:${k}`, v[0]])];
+  const fixos = [['todos', 'Todos'], ['perto', 'Perto de mim'], ['saque', 'Sacar dinheiro'], ['ver', 'Passeios'], ['comer', 'Comer'], ['comprar', 'Compras'], ['loja', lojasDaFamilia().length ? 'Nossas listas' : 'Minha lista'], ['coberto', 'Lugares cobertos'], ...Object.entries(VIVOS).map(([k, v]) => [`vivo:${k}`, v[0]])];
   const rol = $('#filtros').scrollLeft;
   $('#filtros').innerHTML = fixos.map(([k, n]) => `<button type="button" data-filtro="${k}" aria-pressed="${filtro === k}">${icone(k === 'loja' ? 'minha-lista' : k.replace('vivo:', ''))}${n}</button>`).join('');
   $('#filtros').scrollLeft = rol;
   $('#cabeca-lista').innerHTML = noPerto() ? painelPerto() : filtro === 'coberto' ? painelCobertos() : '';
   const ls = lugaresVisiveis(), quer = coracoes();
-  const vazio = noPerto() ? vazioPerto() : filtro === 'coberto' ? vazioCobertos() : filtro.startsWith('vivo:') ? msgAoRedor : filtro === 'loja' ? (lojasPedidas().length ? 'Nenhuma loja da sua lista apareceu no mapa desta cidade até agora.' : 'Coloque itens com loja na aba Compras e as lojas aparecem aqui.') : 'Nada por aqui ainda. Use os filtros ao lado, como Mais atrações, ou adicione um lugar abaixo.';
+  const vazio = noPerto() ? vazioPerto() : filtro === 'coberto' ? vazioCobertos() : filtro.startsWith('vivo:') ? msgAoRedor : filtro === 'loja' ? (lojasPedidas().length || lojasDaFamilia().length ? 'Nenhuma loja da sua lista apareceu no mapa desta cidade até agora.' : 'Coloque itens com loja na aba Compras e as lojas aparecem aqui.') : 'Nada por aqui ainda. Use os filtros ao lado, como Mais atrações, ou adicione um lugar abaixo.';
   $('#lugares').innerHTML = ls.map((l, i) => `<li data-chave="${esc(l.chave)}" class="${S.vistos[l.chave] ? 'visto ' : ''}${escolhido === l.chave ? 'ativo' : ''}">
     <button class="topo" type="button" data-lugar><span class="ponto ${l.tipo} ${l.nivel || ''}">${i + 1}</span><h3>${esc(l.nome)}</h3>${l.jp ? `<span class="original">${emOriginal(l.jp)}${l.traducao ? ` <span>${esc(l.traducao)}</span>` : ''}</span>` : ''}<span class="dist">${l.rotulo || TIPOS[l.tipo] ? `${l.rotulo || TIPOS[l.tipo]} · ` : ''}${textoDist(l.m)}</span></button>${botaoCoracao(l, quer.get(l.chave))}
     ${l.dica ? `<p>${esc(l.dica)}</p>` : ''}${linhaCoracao(l, quer.get(l.chave))}
@@ -222,7 +222,7 @@ function desenharSetor(s) {
       else if (r.estado === 'erro') { st = '<span class="nao">Não consegui verificar agora.</span>'; acoes = `<button type="button" data-repetir>Tentar de novo</button>${google}`; }
       else st = `<span class="nao">Procurando em ${esc(atual.nome)}…</span>`;
     } else if (!c.ok) st = '<span class="nao">Sem loja definida.</span>';
-    return `<li data-id="${esc(c.id)}" class="${c.ok ? 'ok' : ''}"><input type="checkbox" id="ok-${esc(c.id)}" ${c.ok ? 'checked' : ''}><div><h3><label for="ok-${esc(c.id)}">${esc(c.item)}</label></h3><p>${[c.loja && `${esc(c.loja)}${lojaOriginal(c.loja) ? ` ${emOriginal(lojaOriginal(c.loja))}` : ''}`, esc(c.nota)].filter(Boolean).join('. ')}</p>${st}<div class="acoes">${acoes}<button type="button" data-mudar>Mudar setor</button><button type="button" data-apagar>Apagar</button></div></div></li>`;
+    return `<li data-id="${esc(c.id)}" class="${c.ok ? 'ok' : ''}"><input type="checkbox" id="ok-${esc(c.id)}" ${c.ok ? 'checked' : ''}><div><h3><label for="ok-${esc(c.id)}">${esc(c.item)}</label></h3><p>${[c.loja && `${esc(c.loja)}${lojaOriginal(c.loja) ? ` ${emOriginal(lojaOriginal(c.loja))}` : ''}`, esc(c.nota)].filter(Boolean).join('. ')}</p>${st}<div class="acoes">${acoes}${S.familia?.quer && !c.ok && c.loja ? `<button type="button" data-oculto>${c.oculto ? 'Mostrar para a família' : 'Esconder da família'}</button>` : ''}<button type="button" data-mudar>Mudar setor</button><button type="button" data-apagar>Apagar</button></div></div></li>`;
   }).join('') || '<li class="vazio">Nenhum item neste setor ainda.</li>';
   // lojas do setor na cidade: primeiro as dos itens dela, depois as mais próximas
   const ls = lojasDoSetor(s).map(loja => ({ loja, r: lojaPerto(loja), itens: itens.filter(c => !c.ok && mesmaLoja(c.loja, loja)).map(c => c.item) }));
@@ -342,7 +342,7 @@ function localizar() {
     navigator.geolocation.clearWatch(vigia); vigia = null; $('#btn-local span').textContent = 'Onde estou';
     if (e.code === 1) gravar('viagem-local', 0);
     avisar('#aviso-local', e.code === 1 ? 'A localização está bloqueada. No iPhone, abra Ajustes, Privacidade e Segurança, Serviços de Localização, Sites do Safari, e escolha "Durante o uso".' : 'Não consegui achar sua localização. Tente de novo em um lugar mais aberto.');
-    pertoSemLocal();
+    pertoSemLocal(); document.dispatchEvent(new CustomEvent('sem-posicao', { detail: e.code }));
   }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
 }
 function avisarDistancia() {
@@ -471,7 +471,7 @@ function abrirSetor(id) {
   desenharCompras(); $('#aba-compras').scrollTop = 0; if (s) verificarLojas();
 }
 function verLoja(loja) {
-  const l = lojaPerto(loja).itens[0], naLista = lojasPedidas().some(x => mesmaLoja(x, loja));
+  const l = lojaPerto(loja).itens[0], naLista = [...lojasPedidas(), ...lojasDaFamilia()].some(x => mesmaLoja(x, loja));
   lojaVista = naLista ? null : loja; irPara('mapa'); filtro = naLista ? 'loja' : 'todos'; escolher(`loja|${l.lat},${l.lon}`, true);
 }
 function repetirLojas(lojas) { for (const l of lojas) delete cacheLojas[chaveLoja(l)]; desenhar(); verificarLojas(); }
@@ -491,13 +491,14 @@ $('#btn-mudar-fechar').onclick = () => $('#mudar').close();
 $('#form-compra').onsubmit = e => {
   e.preventDefault(); const item = $('#c-item').value.trim(); if (!item) return;
   const setor = $('#c-setor').value;
-  S.compras.push({ id: novoId(), item, loja: $('#c-loja').value.trim(), nota: $('#c-nota').value.trim(), setor, ok: false });
+  S.compras.push({ id: novoId(), item, loja: $('#c-loja').value.trim(), nota: $('#c-nota').value.trim(), setor, ok: false, ...($('#c-oculto').checked && S.familia?.quer ? { oculto: true } : {}) });
   salvar(); e.target.reset(); desenhar(); abrirSetor(setor);
 };
 $('#compras').onclick = e => {
   const li = e.target.closest('[data-id]'); if (!li) return; const c = S.compras.find(x => x.id === li.dataset.id);
   if (e.target.matches('input')) { c.ok = e.target.checked; salvar(); desenhar(); verificarLojas(); }
   else if (e.target.closest('[data-apagar]')) { S.compras = S.compras.filter(x => x !== c); salvar(); desenhar(); }
+  else if (e.target.closest('[data-oculto]')) { c.oculto = !c.oculto; salvar(); desenharCompras(); }
   else if (e.target.closest('[data-repetir]')) repetirLojas([c.loja]);
   else if (e.target.closest('[data-ver-loja]')) verLoja(c.loja);
   else if (e.target.closest('[data-mudar]')) {
@@ -549,7 +550,7 @@ function somarCopia(novo) {
 $('#btn-colar').onclick = () => {
   try {
     const n = JSON.parse($('#colar').value);
-    const compras = listaDe(n.compras).filter(c => c?.item).map(c => ({ id: novoId(), item: String(c.item).trim(), loja: String(c.loja || '').trim(), nota: String(c.nota || ''), ...setorColado(c.setor), ok: !!c.ok }));
+    const compras = listaDe(n.compras).filter(c => c?.item).map(c => ({ id: novoId(), item: String(c.item).trim(), loja: String(c.loja || '').trim(), nota: String(c.nota || ''), ...setorColado(c.setor), ok: !!c.ok, ...(c.oculto ? { oculto: true } : {}) }));
     // Texto só com compras: soma à lista e não mexe no resto.
     if (compras.length && Object.keys(n).join() === 'compras') {
       const novas = somarCompras(compras); salvar(); $('#colar').value = ''; desenhar(); verificarLojas();
