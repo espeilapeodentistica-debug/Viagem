@@ -1,5 +1,5 @@
 // Guarda a viagem da família no Cloudflare: um Durable Object por código. Só recebe o que é da família
-// (roteiro, lugares, visitas, nomes); as listas de compras nunca saem do celular.
+// (roteiro, lugares, visitas, nomes e as reservas que a pessoa marcar); as listas de compras nunca saem do celular.
 import { DurableObject } from 'cloudflare:workers';
 
 const CODIGO = /^[2-9A-HJ-NP-Z]{10}$/, CHAVE = /^[a-z]{1,20}:[^]{1,600}$/;   // chave: tipo:id

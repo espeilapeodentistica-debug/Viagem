@@ -98,6 +98,7 @@
   </section>
 
   <section id="aba-roteiro" aria-label="Roteiro" hidden>
+    <div id="partes-roteiro" class="fichas" role="group" aria-label="Partes do roteiro"></div>
     <p class="explica">Opcional. Para usar o mapa, basta tocar no nome da cidade, no alto da tela. Aqui você pode anotar os dias, se quiser planejar.</p>
     <div id="familia-caixa"></div>
     <form id="form-dia">
@@ -124,6 +125,17 @@
       <button id="btn-colar" type="button">Usar este texto</button>
       <p id="msg-dados" class="aviso" hidden></p>
     </details>
+    <div id="reservas" class="parte" hidden>
+      <button id="btn-nova-reserva" type="button">Nova reserva</button>
+      <div id="lista-reservas"></div>
+      <details id="copia-reservas">
+        <summary>Cópia das reservas</summary>
+        <p>As reservas ficam guardadas só neste celular. Se o ícone do app for removido, elas somem. A cópia é um arquivo com códigos e prints: guarde em um lugar só seu.</p>
+        <button id="btn-guardar-copia" type="button">Fazer uma cópia</button>
+        <label class="botao">Recuperar de uma cópia<input id="copia-arquivo" type="file" accept=".zip,application/zip"></label>
+        <p id="msg-copia" class="aviso" role="status" hidden></p>
+      </details>
+    </div>
   </section>
 </main>
 
@@ -209,6 +221,57 @@
   <button id="btn-codigo-fechar" type="button">Fechar</button>
 </dialog>
 
+<dialog id="ingresso" class="inteira" aria-labelledby="i-titulo">
+  <header><h2 id="i-titulo" tabindex="-1" autofocus></h2><button id="btn-ingresso-fechar" type="button">Fechar</button></header>
+  <p id="i-quando" class="dist"></p>
+  <div id="i-caixa"><span class="subtitulo">Código</span><b id="i-codigo"></b><button id="btn-copiar-codigo" type="button">Copiar código</button></div>
+  <div id="i-prints"></div>
+  <p id="i-local"></p>
+  <p id="i-nota"></p>
+</dialog>
+
+<dialog id="reserva" class="inteira" aria-labelledby="reserva-titulo">
+  <header><h2 id="reserva-titulo" tabindex="-1" autofocus></h2><button id="btn-reserva-fechar" type="button">Cancelar</button></header>
+  <form id="form-reserva">
+    <label for="r-que">Tipo</label>
+    <select id="r-que"></select>
+    <label for="r-titulo">Nome</label>
+    <input id="r-titulo" autocomplete="off" placeholder="Hotel, museu, trem" required>
+    <div class="dupla">
+      <div><label id="r-data-nome" for="r-data">Dia</label><input id="r-data" type="date"></div>
+      <div><label for="r-hora">Horário</label><input id="r-hora" type="time"></div>
+    </div>
+    <div id="r-ate-caixa"><label for="r-ate"></label><input id="r-ate" type="date"></div>
+    <label for="r-codigo">Código da reserva</label>
+    <input id="r-codigo" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+    <label for="r-local">Endereço ou nome do lugar</label>
+    <input id="r-local" autocomplete="off">
+    <label for="r-nota">Observação (assento, quarto, telefone)</label>
+    <textarea id="r-nota" rows="2"></textarea>
+    <label class="botao">Anexar print ou PDF<input id="r-arquivos" type="file" accept="image/*,application/pdf" multiple></label>
+    <p>Bilhete na Carteira do iPhone? Tire um print dele e anexe.</p>
+    <ul id="r-anexos"></ul>
+    <div id="r-familia-caixa">
+      <label class="marca"><input id="r-familia" type="checkbox">Mostrar para a família</label>
+      <label id="r-com-codigo-caixa" class="marca"><input id="r-com-codigo" type="checkbox">Mostrar também o código</label>
+      <p>Os prints nunca vão para a família por aqui. Para mandar um print, use Enviar.</p>
+    </div>
+    <p id="msg-reserva" class="aviso" role="status" hidden></p>
+    <button type="submit">Guardar</button>
+    <button id="btn-apagar-reserva" type="button">Apagar reserva</button>
+  </form>
+</dialog>
+
+<dialog id="enviar" aria-labelledby="e-titulo">
+  <h2 id="e-titulo" tabindex="-1" autofocus></h2>
+  <label id="e-codigo-caixa" class="marca"><input id="e-codigo" type="checkbox">Mandar o código</label>
+  <label id="e-prints-caixa" class="marca"><input id="e-prints" type="checkbox">Mandar os prints</label>
+  <p>Quem tem o código pode conseguir mudar ou cancelar a reserva. Envie só para quem vai usar.</p>
+  <p id="msg-enviar" class="aviso" role="status" hidden></p>
+  <button id="btn-enviar" type="button">Escolher para quem enviar</button>
+  <button id="btn-enviar-fechar" type="button">Cancelar</button>
+</dialog>
+
 <script src="vendor/maplibre-gl.js"></script>
 <script src="data.js"></script>
 <script src="estilo.js"></script>
@@ -217,5 +280,7 @@
 <script src="guia.js"></script>
 <script src="loja.js"></script>
 <script src="codigo.js"></script>
+<script src="cofre.js"></script>
+<script src="reservas.js"></script>
 </body>
 </html>

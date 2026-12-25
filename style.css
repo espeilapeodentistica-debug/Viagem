@@ -193,3 +193,47 @@ dialog[open]{display:flex;flex-direction:column;gap:10px}dialog h2{font-family:v
 #p-foto{align-self:center;height:150px;max-width:100%;object-fit:contain}
 #p-nome{font-size:22px;overflow-wrap:anywhere}#p-codigo,#p-traduzir{color:var(--cinza);font-size:15px}#p-marca:empty{display:none}
 #p-sites .cartao{text-decoration:none;color:inherit;border:1px solid var(--linha);border-radius:20px;margin-bottom:8px}#p-sites b{color:var(--link)}
+
+/* Partes do roteiro: Dias e Reservas */
+#partes-roteiro{margin:-10px -12px 0}#partes-roteiro button{background:var(--papel)}#partes-roteiro button[aria-pressed=true]{background:var(--acao)}
+#aba-roteiro:not([data-parte=dias])>:not(#partes-roteiro,.parte){display:none}
+
+/* Reservas: cada uma é um bilhete, com o canhoto na cor do tipo */
+#btn-nova-reserva,#btn-enviar{width:100%;min-height:54px;border:0;border-radius:27px;background:var(--acao);color:var(--papel);font-weight:700}
+#lista-reservas li{margin-bottom:10px;filter:drop-shadow(0 4px 8px #4a2e271a)}
+#reservas .bilhete{display:grid;grid-template-columns:78px 1fr;width:100%;min-height:104px;margin:0;padding:0;border:0;border-radius:22px;background:var(--papel);color:inherit;font-weight:500;text-align:left;-webkit-mask:radial-gradient(circle 9px at 78px 0,#0000 96%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 9px at 78px 100%,#0000 96%,#000) 0 100%/100% 51% no-repeat;mask:radial-gradient(circle 9px at 78px 0,#0000 96%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 9px at 78px 100%,#0000 96%,#000) 0 100%/100% 51% no-repeat}
+.bilhete:focus-visible{outline-offset:-6px}
+.canhoto{display:grid;align-content:center;justify-items:center;gap:8px;padding:12px 6px;background:var(--lavanda)}
+.canhoto b{font:600 16px/1 var(--mono)}
+.canhoto .ic{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.canhoto .ic path+path{stroke:var(--i,var(--destaque))}
+.canhoto.azul{background:var(--azul)}.canhoto.moca{background:var(--moca)}.canhoto.amarelo{background:var(--amarelo)}
+.canhoto.destaque{background:var(--destaque);color:var(--papel);--i:var(--amarelo)}.canhoto.cinza{background:var(--cinza);color:var(--papel);--i:var(--azul)}
+.corpo{display:grid;align-content:center;justify-items:start;gap:2px;padding:14px 16px;border-left:2px dashed var(--linha);overflow-wrap:anywhere}
+.corpo .subtitulo{padding:0;color:var(--cinza)}.corpo strong{font:600 19px/1.25 var(--titulo)}
+.corpo .cod{margin-top:4px;font:600 17px/1.3 var(--mono);color:var(--destaque)}
+.minis{display:flex;align-items:center;gap:6px;margin-top:8px}.minis img{width:36px;height:46px;border-radius:8px;border:1px solid var(--linha);object-fit:cover;object-position:top}.minis i{font:500 13px/1 var(--mono)}
+#reservas .acoes{padding:0 12px}#reservas .acoes button{margin:0;background:none;color:var(--link);font-weight:600;padding:0}
+#aba-roteiro #passadas{padding:0;background:none;box-shadow:none}#passadas summary{padding:0 8px}#passadas .bilhete{opacity:.75}
+#aba-roteiro #copia-reservas{margin-top:14px}#copia-reservas p{margin:0;color:var(--cinza)}#copia-reservas .aviso{margin-top:12px;color:var(--tinta)}
+.botao:has(input[type=file]){position:relative;display:grid;place-items:center;min-height:48px;margin:12px 0 0;border:1px solid var(--borda);border-radius:24px;background:var(--papel);font:700 16px/1.3 var(--texto);letter-spacing:0;cursor:pointer}
+.botao input[type=file]{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}.botao:focus-within{outline:3px solid var(--destaque);outline-offset:2px}
+
+/* Telas inteiras das reservas */
+dialog.inteira{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);overflow-y:auto}
+.inteira>*{flex:none;width:100%;max-width:560px;margin-inline:auto}
+.inteira>header{display:flex;align-items:start;justify-content:space-between;gap:12px}.inteira h2{padding-top:8px;font-size:26px;overflow-wrap:anywhere}
+.inteira>header button,#btn-copiar-codigo,#btn-enviar-fechar,#btn-apagar-reserva{flex:none;min-height:44px;padding:0 18px;border:1px solid var(--borda);border-radius:22px;background:var(--papel);font-weight:700}
+.inteira p,#enviar p{margin:0}
+#ingresso p:empty{display:none}#i-quando{font-size:16px;color:var(--tinta)}#i-local,#i-nota{white-space:pre-line;overflow-wrap:anywhere}
+#i-caixa{display:grid;justify-items:center;gap:6px;padding:16px;border-radius:22px;background:var(--fundo);text-align:center}#i-caixa .subtitulo{padding:0;color:var(--cinza)}
+#i-codigo{font:600 clamp(26px,9vw,40px)/1.2 var(--mono);overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+#i-prints{display:grid;gap:12px}#i-prints:empty{display:none}
+.print{overflow-x:auto;border:1px solid var(--linha);border-radius:16px}.print button{display:block;width:100%;padding:0;border:0;background:none}.print img{display:block;width:100%;height:auto}.print.grande button{width:240%}
+#reserva{background:var(--fundo)}#form-reserva{padding:0!important}#form-reserva>p:not(.aviso){padding:6px 14px 0;font-size:15px}
+.dupla{display:grid;grid-template-columns:3fr 2fr;gap:10px}.dupla label,#r-ate-caixa label{display:block;margin-bottom:4px}
+#r-anexos{display:flex;flex-wrap:wrap;gap:10px}#r-anexos:not(:empty){margin-top:10px}#r-anexos li{display:grid;width:84px}#r-anexos img{width:84px;height:104px;border:1px solid var(--linha);border-radius:12px;object-fit:cover;object-position:top}
+#r-anexos button{min-height:44px;border:0;background:none;color:var(--link);font-weight:600}
+.marca{display:flex;align-items:center;gap:12px;min-height:48px;margin:0;font:600 16px/1.35 var(--texto);letter-spacing:0;cursor:pointer}.marca input{flex:none}
+#r-familia-caixa{margin-top:12px;padding:8px 16px 14px;border-radius:22px;background:var(--papel)}#form-reserva p:not(.aviso),#enviar p:not(.aviso){color:var(--cinza)}
+#form-reserva .aviso{margin-top:12px}#form-reserva button[type=submit]{margin-top:16px;min-height:54px;border-radius:27px}#btn-apagar-reserva{margin-top:10px;background:none;color:var(--destaque)}
+#btn-enviar:disabled{opacity:.6}
