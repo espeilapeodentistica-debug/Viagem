@@ -34,7 +34,7 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
 
   // tocar em um lugar mostra só o cartão dele, com o pino na parte livre do mapa
   await p.locator('#lugares>li', { hasText: /^\s*\d+Ginza/ }).locator('[data-lugar]').click(); await p.waitForTimeout(1500); assert.equal(await p.estado(), 'lugar'); assert.deepEqual(await p.nomes(), ['Ginza']); await encostam(); await p.foto('3-lugar');
-  { const a = await p.caixa('.pino.ativo'), t = await p.caixa('#placa'), f = await p.caixa('#btn-local'); assert(a.y > t.y + t.height && a.y + a.height < f.y, 'o pino ficou atrás de um painel'); assert(Math.abs(a.x + a.width / 2 - 196) < 6, 'o mapa parou antes de chegar ao lugar'); }
+  { const a = await p.caixa('.pino.ativo'), t = await p.caixa('#placa'), f = await p.caixa('#btn-local'); assert(a.y > t.y + t.height && a.y + a.height < f.y, 'o pino ficou atrás de um painel'); assert(await p.evaluate(() => { const l = lugaresVisiveis().find(l => l.nome === 'Ginza'); return metros(l, { lat: mapa.getCenter().lat, lon: mapa.getCenter().lng }) < 3; }), 'o mapa parou antes de chegar ao lugar'); }
   assert(await p.locator('#lugares .ativo a').isVisible()); await p.click('#btn-fechar-lugar'); assert.equal(await p.estado(), 'fechado');
   // "Ver lista" volta à lista, no mesmo lugar
   await p.evaluate(() => escolher(lugaresVisiveis().at(-1).chave, true)); const ultimo = (await p.nomes())[0]; await p.click('#btn-tamanho'); assert((await p.nomes()).length > 5);

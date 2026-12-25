@@ -243,7 +243,7 @@ async function desenharCodigo(p, n, tipo) {
   // em outra cidade do Japão, "Perto de mim" conta a partir dela, e os outros filtros a partir do centro
   await cw.grantPermissions(['geolocation']); await cw.setGeolocation({ latitude: 34.6851, longitude: 135.8420 }); await irPara('toquio'); await w.click('[data-filtro=perto]'); await w.waitForFunction(() => /90 m/.test(document.querySelector('[data-servico=banheiro]').textContent)); assert(await w.locator('#aviso-local').isHidden());
   await w.click('[data-filtro=todos]'); await w.getByText('Você está a').waitFor(); await cw.close();
-  // mapa 3D: só os prédios das lojas da lista ficam em destaque
+  // mapa 3D: o prédio de cada lugar com pino e de cada loja da lista fica pintado de vinho
   const dados = { aqui: { cidade: 'shibuya' }, dias: [], compras: [{ id: 'a', item: 'Kit Kat', loja: 'Don Quijote', nota: '', ok: false }], cidades: [], extras: {}, vistos: {} };
   const abrir = async rota => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), g = await c.newPage(); g.on('pageerror', e => erros.push(e.message));
@@ -251,8 +251,8 @@ async function desenharCodigo(p, n, tipo) {
     await g.addInitScript(d => { localStorage.viagem ||= d; }, JSON.stringify(dados)); await g.goto(url); return g;
   };
   const banheiros3d = [[.0008, .0006], [-.0011, -.0009], [.0016, -.0013], [-.0006, .0017], [.0004, -.0021]].map(([a, o]) => ({ lat: 35.6595 + a, lon: 139.6980 + o, tags: { amenity: 'toilets' } }));
-  const acesos = (g, n) => g.waitForFunction(n => predios?.estado?.acesos === n && predios.estado.predios > 100, n);
-  const g = await abrir(); await acesos(g, 1); await g.waitForTimeout(1500); if (fotos) await g.screenshot({ path: path.join(fotos, '3d.png') });
+  const loja = '35.6595,139.698', pintado = (g, k, v = true) => g.waitForFunction(([k, v]) => predios?.estado?.predios > 100 && predios.topos.has(k) === v, [k, v]);
+  const g = await abrir(); await pintado(g, loja); assert(await g.evaluate(() => ['Shibuya 109', 'Cruzamento de Shibuya', 'Shibuya Sky', 'Shibuya Parco'].every(n => { const l = lugaresFixos().find(l => l.nome === n); return predios.topos.has(`${l.lat},${l.lon}`); })), 'um lugar do mapa ficou sem prédio pintado'); await g.waitForTimeout(1500); if (fotos) await g.screenshot({ path: path.join(fotos, '3d.png') });
   const semIcones = v => g.evaluate(async v => { mapa.setLayoutProperty('banheiros', 'visibility', v ? 'none' : 'visible'); await new Promise(ok => setTimeout(ok, 300)); }, v);   // o mini ícone do banheiro também tem vinho
   const vinho = async () => { await semIcones(true); const s = (await g.locator('#mapa canvas').screenshot({ style: 'body *{visibility:hidden!important}#mapa canvas{visibility:visible!important}' })).toString('base64'); await semIcones(false); return g.evaluate(async s => { const i = new Image(); i.src = `data:image/png;base64,${s}`; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k] > 70 && d[k + 1] < d[k] * .5 && d[k + 2] < d[k] * .6) n++; return n; }, s); };
   assert(await vinho() > 250, 'o prédio da loja não apareceu');
@@ -261,8 +261,22 @@ async function desenharCodigo(p, n, tipo) {
   // o celular descarta e devolve o desenho
   await g.evaluate(async () => { const x = mapa.getCanvas().getContext('webgl2').getExtension('WEBGL_lose_context'); x.loseContext(); await new Promise(r => setTimeout(r, 300)); x.restoreContext(); }); await g.waitForTimeout(2500); assert(await vinho() > 250, 'o 3D não voltou');
   // comprado: apaga o destaque; 2D e 3D
-  await g.click('[data-ir=compras]'); await g.click('[data-setor=diferentes]'); await g.click('#compras input'); await g.click('[data-ir=mapa]'); await acesos(g, 0); await g.waitForTimeout(500); assert(await vinho() < 50); assert(await g.evaluate(() => predios.estado.carros > 0 && predios.estado.gente > 0));
-  await g.click('#btn-3d'); assert.equal(await g.evaluate(() => mapa.getPitch()), 0); await g.evaluate(() => mapa.jumpTo({ center: [139.698, 35.6595], zoom: 16 })); await g.waitForFunction(() => mapa.queryRenderedFeatures({ layers: ['banheiros-predios'] }).length >= 3); await g.waitForTimeout(400); if (fotos) await g.screenshot({ path: path.join(fotos, '2d-banheiros.png') }); await g.reload(); assert.match(await g.locator('#btn-3d').textContent(), /3D/); await g.click('#btn-3d'); await g.waitForFunction(() => mapa.getPitch() > 40 && predios?.estado);
+  await g.click('[data-ir=compras]'); await g.click('[data-setor=diferentes]'); await g.click('#compras input'); await g.click('[data-ir=mapa]'); await pintado(g, loja, false); assert(await g.evaluate(() => predios.estado.acesos > 3), 'os lugares continuam pintados'); assert(await g.evaluate(() => predios.estado.carros > 0 && predios.estado.gente > 0));
+  await g.click('#btn-3d'); assert.equal(await g.evaluate(() => mapa.getPitch()), 0); await g.evaluate(() => mapa.jumpTo({ center: [139.698, 35.6595], zoom: 16 })); await g.waitForFunction(() => mapa.queryRenderedFeatures({ layers: ['banheiros-predios'] }).length >= 3 && mapa.queryRenderedFeatures({ layers: ['destaques'] }).length >= 3); await g.waitForTimeout(400); if (fotos) await g.screenshot({ path: path.join(fotos, '2d-banheiros.png') }); await g.reload(); assert.match(await g.locator('#btn-3d').textContent(), /3D/); await g.click('#btn-3d'); await g.waitForFunction(() => mapa.getPitch() > 40 && predios?.estado);
+  // prédio que o mapa corta em pedaços ou desenha em partes: pinta tudo, e só ele; templo baixo fica com a altura real
+  {
+    const N = 2 ** 14, tx = Math.floor((139.698 + 180) / 360 * N), my = Math.asinh(Math.tan(35.6595 * Math.PI / 180)), ty = Math.floor((1 - my / Math.PI) / 2 * N);
+    const ll = (x, y) => ({ lon: (tx + x / 4096) / N * 360 - 180, lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * (ty + y / 4096) / N))) * 180 / Math.PI });
+    let q = null; for (let i = 5; i < 11 && !q; i++) for (let j = 5; j < 11; j++) if ((i * 5 + j * 3) % 13 === 0) { q = [i * 256 + 26, j * 256 + 26]; break; }   // um parque vazio
+    const cx = (x, y, l, a) => [[q[0] + x, q[1] + y], [q[0] + x + l, q[1] + y], [q[0] + x + l, q[1] + y + a], [q[0] + x, q[1] + y + a]], pr = h => ({ render_height: h, render_min_height: 0 });
+    const outro = require('./bloco.js')([{ pts: cx(10, 10, 40, 30), props: pr(9) }, { pts: cx(45, 10, 40, 30), props: pr(9) }, { pts: cx(86, 10, 30, 30), props: pr(9) }, { pts: cx(120, 120, 60, 60), props: { ...pr(60), hide_3d: 1 } }, { pts: cx(120, 120, 28, 60), props: pr(20) }, { pts: cx(150, 120, 28, 60), props: pr(60) }]);
+    const t = ll(q[0] + 30, q[1] + 25), u = ll(q[0] + 130, q[1] + 150), c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), h = await c.newPage(); h.on('pageerror', e => erros.push(e.message));
+    await c.route(/^https/, semMapa); await c.route(/openfreemap/, r => /teste\/14/.test(r.request().url()) ? r.fulfill({ body: outro, contentType: 'application/x-protobuf' }) : mapaFalso(r));
+    await h.addInitScript(d => { localStorage.viagem ||= d; }, JSON.stringify({ ...dados, compras: [], extras: { shibuya: [{ nome: 'Templo', tipo: 'ver', ...t }, { nome: 'Torre', tipo: 'ver', ...u }] } })); await h.goto(url);
+    await h.waitForFunction(() => predios?.estado); const antes = await h.evaluate(([t, u]) => { mapa.jumpTo({ center: [t.lon, t.lat], zoom: 17 }); destacar([]); return [t, u]; }, [t, u]); await h.waitForFunction(() => predios.estado.acesos === 0);
+    const pinta = async l => { await h.evaluate(l => destacar([{ tipo: 'ver', meu: true, ...l }]), l); await h.waitForFunction(l => predios.topos.has(`${l.lat},${l.lon}`), l); return h.evaluate(l => [predios.estado.acesos, predios.estado.ricos, predios.topos.get(`${l.lat},${l.lon}`).alto], l); };
+    assert.deepEqual(await pinta(antes[0]), [2, 0, 9]); assert.deepEqual(await pinta(antes[1]), [2, 0, 60]); await c.close();
+  }
   // sem o three.js ou sem o mapa principal, volta ao mapa plano
   for (const r of [/vendor\/three/, /planet$/]) { const h = await abrir(r); await h.locator('#btn-3d').waitFor({ state: 'hidden' }); assert.equal(await h.evaluate(() => mapa.getPitch()), 0); await h.waitForFunction(() => wcs.length === 5 && !!mapa.getLayer('banheiros'), null, { timeout: 15000 }); }
   // ícones: nenhum desenho repetido, e cada cidade, setor, filtro e grupo do guia tem o seu

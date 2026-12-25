@@ -193,7 +193,7 @@ function desenharLugares() {
     <button class="topo" type="button" data-lugar><span class="ponto ${l.tipo} ${l.nivel || ''}">${i + 1}</span><h3>${esc(l.nome)}</h3>${l.jp ? `<span class="original">${emOriginal(l.jp)}${l.traducao ? ` <span>${esc(l.traducao)}</span>` : ''}</span>` : ''}<span class="dist">${l.rotulo || TIPOS[l.tipo] ? `${l.rotulo || TIPOS[l.tipo]} · ` : ''}${textoDist(l.m)}</span></button>${botaoCoracao(l, quer.get(l.chave))}
     ${l.dica ? `<p>${esc(l.dica)}</p>` : ''}${linhaCoracao(l, quer.get(l.chave))}
     <div class="acoes"><a href="${esc(comoChegar(l))}" target="_blank" rel="noopener">Como chegar</a>${['loja', 'live'].includes(l.tipo) ? '' : `<button type="button" data-visto>${S.vistos[l.chave] ? 'Desmarcar visita' : S.familia ? 'Já visitamos' : 'Já visitei'}</button>`}${l.jp ? '<button type="button" data-nome>Japonês</button>' : ''}${S.familia && escolhido === l.chave ? '<button type="button" data-encontro-aqui>Encontro aqui</button>' : ''}${l.meu ? '<button type="button" data-tirar>Remover</button>' : ''}</div></li>`).join('') || `<li class="vazio">${esc(vazio)}</li>`;
-  desenharPinos(ls); destacarLojas();
+  desenharPinos(ls); destacar(ls);
   if (quadro === 'lugar' && !$('#lugares .ativo')) abrirQuadro('fechado');   // o lugar do cartão saiu da lista
 }
 const plural = n => `${n} ${n === 1 ? 'item' : 'itens'}`;
@@ -248,7 +248,16 @@ const RASTER = { version: 8, sources: { osm: { type: 'raster', tiles: ['https://
 let mapa = null, pinos = [], pinoEu = null;
 let predios = null, em3d = ler('viagem-vista', '3d') === '3d', mexeu = false;   // mexeu: ela já moveu o mapa, então ele não anda sozinho
 const INCLINADO = { pitch: 52, bearing: -32 }, PLANO = { pitch: 0, bearing: 0 };
-const destacarLojas = () => predios?.destacar(lugaresLojas().map(l => ({ lat: l.lat, lon: l.lon })));
+// Cada lugar com pino, e cada loja da lista, tem o prédio pintado de vinho: em 3D quem pinta é mapa3d.js; no mapa plano, a planta.
+let destacados = [];
+function destacar(ls) {
+  destacados = [...new Map([...ls, ...lugaresLojas()].map(({ tipo, lat, lon, meu }) => [`${lat},${lon}`, { tipo, lat, lon, meu }])).values()];
+  predios?.destacar(destacados); pintarPlantas();
+}
+function pintarPlantas() {
+  if (!predios || !mapa.getSource('destaques')) return;
+  mapa.getSource('destaques').setData({ type: 'FeatureCollection', features: (em3d ? [] : predios.plantas(destacados)).map(coordinates => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates } })) });
+}
 try {
   mapa = new maplibregl.Map({ container: 'mapa', style: ESTILO, transformRequest: pedirMapa, center: [atual.lon, atual.lat], zoom: atual.zoom || 11.500, attributionControl: false, maxPitch: 60, pixelRatio: Math.min(devicePixelRatio, 2), canvasContextAttributes: { antialias: true } });
   mapa.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-right');
@@ -260,7 +269,9 @@ try {
   mapa.on('error', e => { if (e.sourceId === FONTE) reserva(); }); setTimeout(reserva, 12000);
   mapa.on('load', async () => {
     if (trocou) return;
-    try { const { criar3d } = await import('./mapa3d.js'); predios = criar3d(mapa, { fonte: FONTE, antesDe: 'nome-estacao', aoMontar: () => { subirPinos(); subirBanheiros(); } }); predios.ligar(em3d); destacarLojas(); mostrarBanheiros(); }
+    try { const { criar3d } = await import('./mapa3d.js'); predios = criar3d(mapa, { fonte: FONTE, antesDe: 'nome-estacao', aoMontar: () => { subirPinos(); subirBanheiros(); } }); predios.ligar(em3d);
+      mapa.addSource('destaques', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }); mapa.addLayer({ id: 'destaques', type: 'fill', source: 'destaques', minzoom: 13, paint: { 'fill-color': '#8a1a30' } }, mapa.getLayer('nome-rua') ? 'nome-rua' : undefined);
+      mapa.on('moveend', () => mapa.once('idle', pintarPlantas)); destacar(lugaresVisiveis()); mapa.once('idle', pintarPlantas); mostrarBanheiros(); }
     catch { em3d = false; $('#btn-3d').hidden = true; centralizar(); }
   });
   mapa.on('move', subirPinos); mapa.on('zoom', mostrarNomes); mostrarNomes(); mapa.on('dragstart', () => { mexeu = true; }); mapa.on('zoomstart', e => { if (e.originalEvent) mexeu = true; });
@@ -279,11 +290,10 @@ function desenharPinos(ls) {
   });
   subirPinos();
 }
-// Em 3D, o pino da loja fica acima do prédio destacado, para não cobrir a fachada.
+// Em 3D, o pino fica acima do prédio pintado, para não cobrir a fachada.
 function subirPinos() {
   const alto3d = em3d && mapa.getZoom() >= 14.2;
   for (const p of pinos) {
-    if (p.lugar.tipo !== 'loja') continue;
     const l = p.lugar, t = alto3d && predios?.topos.get(`${l.lat},${l.lon}`), porMetro = 512 * 2 ** mapa.getZoom() / (40075017 * Math.cos(l.lat * Math.PI / 180));
     p.setLngLat(t ? t.centro : [l.lon, l.lat]).setOffset(t ? [0, -t.alto * porMetro * Math.sin(mapa.getPitch() * Math.PI / 180) - 24] : [0, 0]);
   }
@@ -324,7 +334,7 @@ function foco() {
   return perto(lugaresLojas()) || perto(lugaresFixos()) || atual;
 }
 function alternar3d() {
-  em3d = !em3d; gravar('viagem-vista', em3d ? '3d' : '2d'); mostrarBotao3d(); predios?.ligar(em3d);
+  em3d = !em3d; gravar('viagem-vista', em3d ? '3d' : '2d'); mostrarBotao3d(); predios?.ligar(em3d); pintarPlantas();
   const l = lugaresVisiveis().find(x => x.chave === escolhido);
   centralizar(); if (l) mapa.jumpTo({ center: [l.lon, l.lat], zoom: em3d ? 16.5 : 14.500 });
 }

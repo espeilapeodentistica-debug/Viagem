@@ -11,7 +11,8 @@ function camada(nome, itens) {
   return campo(3, Buffer.concat([num(15, 2), campo(1, Buffer.from(nome)), ...feats, ...chaves.map(k => campo(3, Buffer.from(k))), ...valores.map(x => campo(4, typeof x === 'string' ? campo(1, Buffer.from(x)) : num(5, x))), num(5, 4096)]));
 }
 const caixa = (x, y, l, a) => [[x, y], [x + l, y], [x + l, y + a], [x, y + a]];
-module.exports = () => {
+// extras: prédios a mais, como { pts, props }.
+module.exports = (extras = []) => {
   let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647, predios = [], ruas = [], parques = [], Q = 256, passos = Array.from({ length: 17 }, (_, k) => k * Q);
   for (let i = 0; i < 16; i++) {
     const grande = i % 4 === 0, props = { class: grande ? 'primary' : 'minor' };
@@ -23,5 +24,6 @@ module.exports = () => {
       for (let c = 0; c < cols; c++) for (let k = 0; k < lins; k++) predios.push({ tipo: 3, pts: caixa(Math.round(x + c * l), Math.round(y + k * a), Math.round(l - 8 - r() * 14), Math.round(a - 8 - r() * 14)), props: { render_height: r() < .5 ? 5 : Math.round(8 + r() * 26), render_min_height: 0 } });
     }
   }
+  predios.push(...extras.map(e => ({ tipo: 3, ...e })));
   return Buffer.concat([camada('landcover', parques), camada('transportation', ruas), camada('building', predios)]);
 };
