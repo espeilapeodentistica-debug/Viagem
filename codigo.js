@@ -89,7 +89,7 @@ $('#foto-codigo').onchange = async e => {
   c ? abrirProduto(c) : avisar('#msg-codigo', 'Não achei o código na foto. Chegue mais perto, com as barras inteiras e sem brilho.');
 };
 $('#btn-na-lista').onclick = () => {
-  $('#codigo').close(); irPara('compras'); $('#c-item').value = produto.nome; $('#c-nota').value = `Código ${produto.codigo}`; $('#c-item').focus();
+  $('#codigo').close(); irPara('compras'); abrirSetor(sugerirSetor(`${produto.nome} ${$('#p-marca').textContent}`)); $('#novo-item').open = true; $('#c-item').value = produto.nome; $('#c-nota').value = `Código ${produto.codigo}`; $('#c-item').focus();
 };
 // Ao sair do app, a câmera desliga; na volta, liga de novo.
 document.addEventListener('visibilitychange', () => {

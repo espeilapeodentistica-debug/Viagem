@@ -41,18 +41,33 @@
   </section>
 
   <section id="aba-compras" aria-label="Compras" hidden>
-    <p id="resumo-compras" class="resumo"></p>
-    <form id="form-compra">
-      <label for="c-item">O que comprar</label>
-      <input id="c-item" autocomplete="off" required>
-      <label for="c-loja">Loja (escolha ou escreva)</label>
-      <input id="c-loja" list="lojas" autocomplete="off">
-      <datalist id="lojas"></datalist>
-      <label for="c-nota">Observação (cor, tamanho, preço)</label>
-      <input id="c-nota" autocomplete="off">
-      <button type="submit">Adicionar à lista</button>
-    </form>
-    <ul id="compras"></ul>
+    <div id="setores">
+      <p id="resumo-compras" class="resumo"></p>
+      <ul id="lista-setores"></ul>
+    </div>
+    <div id="setor" hidden>
+      <button id="btn-setores" type="button">‹ Todos os setores</button>
+      <h2 id="setor-nome" tabindex="-1"></h2>
+      <h3 class="subtitulo">Lista de compras</h3>
+      <ul id="compras"></ul>
+      <details id="novo-item">
+        <summary>Adicionar item</summary>
+        <form id="form-compra">
+          <label for="c-item">O que comprar</label>
+          <input id="c-item" autocomplete="off" required>
+          <label for="c-loja">Loja (escolha ou escreva)</label>
+          <input id="c-loja" list="lojas" autocomplete="off">
+          <datalist id="lojas"></datalist>
+          <label for="c-nota">Observação (cor, tamanho, preço)</label>
+          <input id="c-nota" autocomplete="off">
+          <label for="c-setor">Setor</label>
+          <select id="c-setor"></select>
+          <button type="submit">Adicionar à lista</button>
+        </form>
+      </details>
+      <h3 id="lojas-titulo" class="subtitulo"></h3>
+      <ul id="lojas-setor"></ul>
+    </div>
   </section>
 
   <section id="aba-loja" aria-label="Na loja" hidden>
@@ -127,6 +142,13 @@
   <p id="msg-cidade" class="aviso" role="status" hidden></p>
   <div id="japao"></div>
   <div id="escolha-lista"></div>
+</dialog>
+
+<dialog id="mudar" aria-labelledby="mudar-titulo">
+  <h2 id="mudar-titulo" tabindex="-1" autofocus>Mudar de setor</h2>
+  <p id="mudar-item"></p>
+  <div id="mudar-lista"></div>
+  <button id="btn-mudar-fechar" type="button">Cancelar</button>
 </dialog>
 
 <dialog id="mostrar" aria-label="Mostrar ao vendedor">

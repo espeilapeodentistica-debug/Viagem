@@ -27,7 +27,7 @@ let eu = null;                    // { lat, lon }
 let filtro = 'todos', escolhido = null, aoRedor = [], msgAoRedor = '';
 
 function trocar(novaCidade, novoDia) {
-  atual = novaCidade; dia = novoDia; escolhido = null; aoRedor = []; msgAoRedor = '';
+  atual = novaCidade; dia = novoDia; escolhido = null; lojaVista = null; aoRedor = []; msgAoRedor = '';
   S.aqui = { cidade: atual.id, dia: dia?.id }; salvar();
   $('#achados-lugar').innerHTML = '';
   if (eu) avisarDistancia();
@@ -91,10 +91,17 @@ function padraoLoja(loja) {
 }
 const pendentes = () => S.compras.filter(c => !c.ok);
 const lojasPedidas = () => [...new Map(pendentes().filter(c => c.loja).map(c => [c.loja.trim().toLowerCase(), c.loja.trim()])).values()];
+const mesmaLoja = (a, b) => (a || '').trim().toLowerCase() === (b || '').trim().toLowerCase();
+const semRepetir = ls => ls.filter((l, i) => ls.findIndex(x => mesmaLoja(x, l)) === i);
+// Setor: o que ela escolheu ou, se não escolheu, o sugerido pelo nome do item e pela loja.
+let setorAberto = null, lojaVista = null;   // lojaVista: loja do setor aberta no mapa sem estar na lista
+const setorDe = c => SETORES.some(s => s.id === c.setor) ? c.setor : sugerirSetor(c.item, c.loja);
+const lojasDoSetor = s => semRepetir([...pendentes().filter(c => c.loja && setorDe(c) === s.id).map(c => c.loja.trim()), ...s.lojas]);
+const lojasAVerificar = () => { const s = SETORES.find(x => x.id === setorAberto); return semRepetir([...(s ? lojasDoSetor(s) : []), ...lojasPedidas()]); };
 let rodada = 0;
 async function verificarLojas(forcar) {
   const minha = ++rodada, c = atual, DUAS_SEMANAS = 12096e5;
-  for (const loja of lojasPedidas()) {
+  for (const loja of lojasAVerificar()) {
     if (minha !== rodada) return;
     const k = chaveLoja(loja, c), v = cacheLojas[k];
     if (v?.itens && !forcar && Date.now() - v.em < DUAS_SEMANAS) continue;
@@ -128,9 +135,9 @@ function lugaresFixos() {
     .map(l => ({ ...l, chave: `${l.meu ? atual.id : atual.base || atual.id}|${l.nome}` }));   // a visita vale na cidade e no bairro
 }
 function lugaresLojas() {
-  return lojasPedidas().flatMap(loja => {
-    const r = lojaPerto(loja), itens = pendentes().filter(c => c.loja?.trim().toLowerCase() === loja.toLowerCase()).map(c => c.item);
-    return (r.itens || []).slice(0, 3).map(i => ({ nome: i.nome, tipo: 'loja', lat: i.lat, lon: i.lon, dica: `Na sua lista: ${itens.join(', ')}`, chave: `loja|${i.lat},${i.lon}` }));
+  return semRepetir([...lojasPedidas(), ...(lojaVista ? [lojaVista] : [])]).flatMap(loja => {
+    const r = lojaPerto(loja), itens = pendentes().filter(c => mesmaLoja(c.loja, loja)).map(c => c.item);
+    return (r.itens || []).slice(0, 3).map(i => ({ nome: i.nome, tipo: 'loja', lat: i.lat, lon: i.lon, dica: itens.length ? `Na sua lista: ${itens.join(', ')}` : '', rotulo: itens.length ? '' : 'Loja', chave: `loja|${i.lat},${i.lon}` }));
   });
 }
 function lugaresVisiveis() {
@@ -171,27 +178,49 @@ function desenharLugares() {
   const ls = lugaresVisiveis();
   const vazio = filtro.startsWith('vivo:') ? msgAoRedor : filtro === 'loja' ? (lojasPedidas().length ? 'Nenhuma loja da sua lista apareceu no mapa desta cidade até agora.' : 'Coloque itens com loja na aba Compras e as lojas aparecem aqui.') : 'Nada por aqui ainda. Use os filtros ao lado, como Mais atrações, ou adicione um lugar abaixo.';
   $('#lugares').innerHTML = ls.map((l, i) => `<li data-chave="${esc(l.chave)}" class="${S.vistos[l.chave] ? 'visto ' : ''}${escolhido === l.chave ? 'ativo' : ''}">
-    <button class="topo" type="button" data-lugar><span class="ponto ${l.tipo}">${i + 1}</span><h3>${esc(l.nome)}</h3><span class="dist">${TIPOS[l.tipo] ? `${TIPOS[l.tipo]} · ` : ''}${textoDist(l.m)}</span></button>
+    <button class="topo" type="button" data-lugar><span class="ponto ${l.tipo}">${i + 1}</span><h3>${esc(l.nome)}</h3><span class="dist">${l.rotulo || TIPOS[l.tipo] ? `${l.rotulo || TIPOS[l.tipo]} · ` : ''}${textoDist(l.m)}</span></button>
     ${l.dica ? `<p>${esc(l.dica)}</p>` : ''}
     <div class="acoes"><a href="${esc(comoChegar(l))}" target="_blank" rel="noopener">Como chegar</a>${['loja', 'live'].includes(l.tipo) ? '' : `<button type="button" data-visto>${S.vistos[l.chave] ? 'Desmarcar visita' : 'Já visitei'}</button>`}${l.meu ? '<button type="button" data-tirar>Remover</button>' : ''}</div></li>`).join('') || `<li class="vazio">${esc(vazio)}</li>`;
   desenharPinos(ls); destacarLojas();
 }
+const plural = n => `${n} ${n === 1 ? 'item' : 'itens'}`;
+const temAqui = c => !c.ok && c.loja && lojaPerto(c.loja).estado === 'tem';
+const doCentro = () => naCidade() ? '' : ' do centro';
+const noGoogle = loja => `<a href="https://www.google.com/maps/search/?${esc(new URLSearchParams({ api: 1, query: `${loja} ${atual.nome}` }))}" target="_blank" rel="noopener">Procurar no Google Maps</a>`;
+const desenhoSetor = s => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${s.icone}"/></svg>`;
 function desenharCompras() {
-  const pend = pendentes(), aqui = pend.filter(c => c.loja && lojaPerto(c.loja).estado === 'tem').length;
-  $('#resumo-compras').textContent = !S.compras.length ? 'Sua lista está vazia. Adicione o primeiro item.' : !pend.length ? 'Tudo comprado!' : aqui ? `Em ${atual.nome} você encontra a loja de ${aqui} de ${pend.length} ${pend.length === 1 ? 'item' : 'itens'}.` : `${pend.length} ${pend.length === 1 ? 'item' : 'itens'} para comprar.`;
+  const pend = pendentes(), aqui = pend.filter(temAqui).length, s = SETORES.find(x => x.id === setorAberto);
   $('#selo').hidden = !aqui; $('#selo').textContent = aqui;
-  const peso = c => c.ok ? 2 : c.loja && lojaPerto(c.loja).estado === 'tem' ? 0 : 1;
-  $('#compras').innerHTML = [...S.compras].sort((a, b) => peso(a) - peso(b)).map(c => {
+  $('#setores').hidden = !!s; $('#setor').hidden = !s;
+  if (s) return desenharSetor(s);
+  $('#resumo-compras').textContent = !S.compras.length ? 'Escolha um setor para montar sua lista.' : !pend.length ? 'Tudo comprado!' : aqui ? `Em ${atual.nome} você encontra a loja de ${aqui} de ${plural(pend.length)}.` : `${plural(pend.length)} para comprar.`;
+  $('#lista-setores').innerHTML = SETORES.map(x => {
+    const todos = S.compras.filter(c => setorDe(c) === x.id), falta = todos.filter(c => !c.ok), n = falta.filter(temAqui).length;
+    return `<li><button type="button" data-setor="${x.id}">${desenhoSetor(x)}<b>${x.nome}</b><span>${falta.length ? plural(falta.length) : todos.length ? 'Tudo comprado' : 'Nenhum item'}</span>${n ? `<em>${n} em ${esc(atual.nome)}</em>` : ''}</button></li>`;
+  }).join('');
+}
+function desenharSetor(s) {
+  const itens = S.compras.filter(c => setorDe(c) === s.id), peso = c => c.ok ? 2 : temAqui(c) ? 0 : 1;
+  $('#setor-nome').textContent = s.nome;
+  $('#compras').innerHTML = [...itens].sort((a, b) => peso(a) - peso(b)).map(c => {
     let st = '', acoes = '';
     if (!c.ok && c.loja) {
-      const r = lojaPerto(c.loja), google = `<a href="https://www.google.com/maps/search/?${esc(new URLSearchParams({ api: 1, query: `${c.loja} ${atual.nome}` }))}" target="_blank" rel="noopener">Procurar no Google Maps</a>`;
-      if (r.estado === 'tem') { st = `<span class="tem">Tem em ${esc(atual.nome)}, a ${textoDist(r.itens[0].m)}${naCidade() ? '' : ' do centro'}</span>`; acoes = '<button type="button" data-ver-loja>Ver no mapa</button>'; }
+      const r = lojaPerto(c.loja), google = noGoogle(c.loja);
+      if (r.estado === 'tem') { st = `<span class="tem">Tem em ${esc(atual.nome)}, a ${textoDist(r.itens[0].m)}${doCentro()}</span>`; acoes = '<button type="button" data-ver-loja>Ver no mapa</button>'; }
       else if (r.estado === 'nao') { st = `<span class="nao">Não achei esta loja no mapa de ${esc(atual.nome)}.</span>`; acoes = google; }
       else if (r.estado === 'erro') { st = '<span class="nao">Não consegui verificar agora.</span>'; acoes = `<button type="button" data-repetir>Tentar de novo</button>${google}`; }
       else st = `<span class="nao">Procurando em ${esc(atual.nome)}…</span>`;
     } else if (!c.ok) st = '<span class="nao">Sem loja definida.</span>';
-    return `<li data-id="${esc(c.id)}" class="${c.ok ? 'ok' : ''}"><input type="checkbox" id="ok-${esc(c.id)}" ${c.ok ? 'checked' : ''}><div><h3><label for="ok-${esc(c.id)}">${esc(c.item)}</label></h3><p>${esc([c.loja, c.nota].filter(Boolean).join('. '))}</p>${st}<div class="acoes">${acoes}<button type="button" data-apagar>Apagar</button></div></div></li>`;
-  }).join('');
+    return `<li data-id="${esc(c.id)}" class="${c.ok ? 'ok' : ''}"><input type="checkbox" id="ok-${esc(c.id)}" ${c.ok ? 'checked' : ''}><div><h3><label for="ok-${esc(c.id)}">${esc(c.item)}</label></h3><p>${esc([c.loja, c.nota].filter(Boolean).join('. '))}</p>${st}<div class="acoes">${acoes}<button type="button" data-mudar>Mudar setor</button><button type="button" data-apagar>Apagar</button></div></div></li>`;
+  }).join('') || '<li class="vazio">Nenhum item neste setor ainda.</li>';
+  // lojas do setor na cidade: primeiro as dos itens dela, depois as mais próximas
+  const ls = lojasDoSetor(s).map(loja => ({ loja, r: lojaPerto(loja), itens: itens.filter(c => !c.ok && mesmaLoja(c.loja, loja)).map(c => c.item) }));
+  const nomes = e => ls.filter(l => l.r.estado === e).map(l => l.loja).join(', '), erro = nomes('erro'), nao = nomes('nao');
+  $('#lojas-titulo').textContent = `Lojas em ${atual.nome}`;
+  $('#lojas-setor').innerHTML = ls.filter(l => l.r.estado === 'tem').sort((a, b) => !a.itens.length - !b.itens.length || a.r.itens[0].m - b.r.itens[0].m).map(l => `<li data-loja="${esc(l.loja)}"><h3>${esc(l.loja)}</h3><p>A ${textoDist(l.r.itens[0].m)}${doCentro()}${l.r.itens.length > 1 ? `. ${l.r.itens.length} lojas na cidade` : ''}</p>${l.itens.length ? `<span class="tem">Na sua lista: ${esc(l.itens.join(', '))}</span>` : ''}<div class="acoes"><button type="button" data-mapa-loja>Ver no mapa</button><a href="${esc(comoChegar({ tipo: 'loja', ...l.r.itens[0] }))}" target="_blank" rel="noopener">Como chegar</a></div></li>`).join('')
+    + (nomes('buscando') ? `<li class="vazio">Procurando lojas em ${esc(atual.nome)}…</li>` : '')
+    + (erro ? `<li class="vazio">Não consegui verificar agora: ${esc(erro)}.<div class="acoes"><button type="button" data-repetir-lojas>Tentar de novo</button></div></li>` : '')
+    + (nao ? `<li class="vazio">Não achei no mapa de ${esc(atual.nome)}: ${esc(nao)}.</li>` : '');
 }
 function desenharRoteiro() {
   const sel = $('#d-cidade'), antes = sel.value;
@@ -323,7 +352,7 @@ function irPara(aba) {
   document.querySelectorAll('nav button').forEach(b => b.dataset.ir === aba ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (aba === 'mapa') medir();
 }
-$('nav').onclick = e => { const b = e.target.closest('[data-ir]'); if (b) irPara(b.dataset.ir); };
+$('nav').onclick = e => { const b = e.target.closest('[data-ir]'); if (!b) return; if (b.dataset.ir === 'compras' && !$('#aba-compras').hidden) abrirSetor(null); irPara(b.dataset.ir); };
 $('#placa').onclick = e => {
   const d = e.target.closest('[data-dia]');
   if (d) { const x = S.dias.find(y => y.id === d.dataset.dia); return trocar(cidade(x.cidade), x); }
@@ -377,7 +406,7 @@ $('#btn-fechar').onclick = () => $('#escolha').close();
 $('#btn-local').onclick = localizar;
 $('#btn-tamanho').onclick = alternarTamanho;
 $('#btn-3d').onclick = alternar3d;
-$('#filtros').onclick = e => { const b = e.target.closest('[data-filtro]'); if (!b) return; const f = b.dataset.filtro; if (f.startsWith('vivo:')) return buscarAoRedor(f.slice(5)); filtro = f; escolhido = null; desenharLugares(); };
+$('#filtros').onclick = e => { const b = e.target.closest('[data-filtro]'); if (!b) return; const f = b.dataset.filtro; if (f.startsWith('vivo:')) return buscarAoRedor(f.slice(5)); filtro = f; escolhido = null; lojaVista = null; desenharLugares(); };
 $('#lugares').onclick = e => {
   const li = e.target.closest('[data-chave]'); if (!li) return; const k = li.dataset.chave;
   if (e.target.closest('[data-lugar]')) return escolher(k);
@@ -399,18 +428,50 @@ $('#achados-lugar').onclick = e => {
   if (!lugaresFixos().some(x => x.nome === nome)) lista.push({ nome, tipo: 'ver', lat: +a.lat, lon: +a.lon, dica: 'Adicionado por você.' });
   salvar(); $('#achados-lugar').innerHTML = ''; $('#form-lugar').reset(); filtro = 'todos'; escolher(lugaresFixos().find(x => x.nome === nome).chave, true);
 };
-$('#lojas').innerHTML = Object.keys(LOJAS).map(l => `<option value="${esc(l)}">`).join('');
+// ---------- setores da lista de compras ----------
+function abrirSetor(id) {
+  setorAberto = id; const s = SETORES.find(x => x.id === id);
+  if (s) {
+    $('#lojas').innerHTML = semRepetir([...s.lojas, ...Object.keys(LOJAS)]).map(l => `<option value="${esc(l)}">`).join('');
+    $('#c-setor').value = id; $('#novo-item').open = false;
+  }
+  desenharCompras(); $('#aba-compras').scrollTop = 0; if (s) verificarLojas();
+}
+function verLoja(loja) {
+  const l = lojaPerto(loja).itens[0], naLista = lojasPedidas().some(x => mesmaLoja(x, loja));
+  lojaVista = naLista ? null : loja; irPara('mapa'); filtro = naLista ? 'loja' : 'todos'; escolher(`loja|${l.lat},${l.lon}`, true);
+}
+function repetirLojas(lojas) { for (const l of lojas) delete cacheLojas[chaveLoja(l)]; desenhar(); verificarLojas(); }
+$('#c-setor').innerHTML = SETORES.map(s => `<option value="${s.id}">${s.nome}</option>`).join('');
+$('#lista-setores').onclick = e => { const b = e.target.closest('[data-setor]'); if (b) { abrirSetor(b.dataset.setor); $('#setor-nome').focus(); } };
+$('#btn-setores').onclick = () => { const id = setorAberto; abrirSetor(null); $(`[data-setor=${id}]`).focus(); };
+$('#lojas-setor').onclick = e => {
+  if (e.target.closest('[data-mapa-loja]')) verLoja(e.target.closest('[data-loja]').dataset.loja);
+  if (e.target.closest('[data-repetir-lojas]')) repetirLojas(lojasDoSetor(SETORES.find(s => s.id === setorAberto)).filter(l => lojaPerto(l).estado === 'erro'));
+};
+let mudando = null;
+$('#mudar-lista').onclick = e => {
+  const b = e.target.closest('[data-para]'); if (!b) return;
+  mudando.setor = b.dataset.para; salvar(); $('#mudar').close(); desenhar(); verificarLojas();
+};
+$('#btn-mudar-fechar').onclick = () => $('#mudar').close();
 $('#form-compra').onsubmit = e => {
   e.preventDefault(); const item = $('#c-item').value.trim(); if (!item) return;
-  S.compras.push({ id: novoId(), item, loja: $('#c-loja').value.trim(), nota: $('#c-nota').value.trim(), ok: false });
-  salvar(); e.target.reset(); desenhar(); verificarLojas();
+  const setor = $('#c-setor').value;
+  S.compras.push({ id: novoId(), item, loja: $('#c-loja').value.trim(), nota: $('#c-nota').value.trim(), setor, ok: false });
+  salvar(); e.target.reset(); desenhar(); abrirSetor(setor);
 };
 $('#compras').onclick = e => {
   const li = e.target.closest('[data-id]'); if (!li) return; const c = S.compras.find(x => x.id === li.dataset.id);
   if (e.target.matches('input')) { c.ok = e.target.checked; salvar(); desenhar(); verificarLojas(); }
   else if (e.target.closest('[data-apagar]')) { S.compras = S.compras.filter(x => x !== c); salvar(); desenhar(); }
-  else if (e.target.closest('[data-repetir]')) { delete cacheLojas[chaveLoja(c.loja)]; desenhar(); verificarLojas(); }
-  else if (e.target.closest('[data-ver-loja]')) { const l = lojaPerto(c.loja).itens[0]; irPara('mapa'); filtro = 'loja'; escolher(`loja|${l.lat},${l.lon}`, true); }
+  else if (e.target.closest('[data-repetir]')) repetirLojas([c.loja]);
+  else if (e.target.closest('[data-ver-loja]')) verLoja(c.loja);
+  else if (e.target.closest('[data-mudar]')) {
+    mudando = c; $('#mudar-item').textContent = c.item;
+    $('#mudar-lista').innerHTML = SETORES.map(s => `<button type="button" data-para="${s.id}"${s.id === setorDe(c) ? ' aria-current="true"' : ''}>${s.nome}</button>`).join('');
+    $('#mudar').showModal();
+  }
 };
 $('#d-cidade').onchange = () => { $('#outra-cidade').hidden = $('#d-cidade').value !== 'outra'; };
 $('#form-dia').onsubmit = async e => {
@@ -436,11 +497,13 @@ $('#btn-copiar').onclick = async () => {
   try { await navigator.clipboard.writeText(t); avisar('#msg-dados', 'Copiado. Cole em uma nota para guardar.'); }
   catch { $('#colar').value = t; $('#colar').select(); avisar('#msg-dados', 'Selecione e copie o texto acima.'); }
 };
+// O texto colado pode trazer o setor pelo nome ("Skincare") ou pelo id; sem ele, o app sugere.
+const setorColado = t => { const s = SETORES.find(x => [x.id, simples(x.nome)].includes(simples(String(t || '')))); return s ? { setor: s.id } : {}; };
 $('#btn-colar').onclick = () => {
   try {
     const n = JSON.parse($('#colar').value), num = Number.isFinite;
     const lista = v => Array.isArray(v) ? v : [];
-    const compras = lista(n.compras).filter(c => c?.item).map(c => ({ id: novoId(), item: String(c.item).trim(), loja: String(c.loja || '').trim(), nota: String(c.nota || ''), ok: !!c.ok }));
+    const compras = lista(n.compras).filter(c => c?.item).map(c => ({ id: novoId(), item: String(c.item).trim(), loja: String(c.loja || '').trim(), nota: String(c.nota || ''), ...setorColado(c.setor), ok: !!c.ok }));
     // Texto só com compras: soma à lista, sem repetir item da mesma loja e sem mexer no resto.
     if (compras.length && Object.keys(n).join() === 'compras') {
       const chave = c => JSON.stringify([c.item.trim().toLowerCase(), c.loja.trim().toLowerCase()]), ja = new Set(S.compras.map(chave));

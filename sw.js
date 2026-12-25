@@ -1,5 +1,5 @@
 // Abre o app sem internet e guarda as partes do mapa já vistas.
-const APP = 'app-v6', MAPA = 'mapa-v1', LIMITE = 900;
+const APP = 'app-v7', MAPA = 'mapa-v1', LIMITE = 900;
 const ARQUIVOS = ['./', 'style.css', 'vendor/urbanist.woff2', 'vendor/urbanist-ext.woff2', 'vendor/dm-mono.woff2', 'app.js', 'guia.js', 'loja.js', 'codigo.js', 'vendor/zxing.js', 'vendor/zxing_reader.wasm', 'data.js', 'estilo.js', 'mapa3d.js', 'vendor/three.js', 'japao.webp', 'manifest.webmanifest', 'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'icons/icon-180.png', 'icons/icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(APP).then(c => c.addAll(ARQUIVOS))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== APP && k !== MAPA).map(k => caches.delete(k)))).then(() => clients.claim())));

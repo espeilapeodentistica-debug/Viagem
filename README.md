@@ -3,13 +3,13 @@
 App para usar no celular durante a viagem: mapa da cidade escolhida com a sua localização, lugares próximos e lista de compras que mostra se a loja existe na cidade.
 
 - **Mapa**: toque no nome da cidade para escolher outra, no Japão em relevo, na lista ou de qualquer lugar do Japão. Alguns bairros, como Arashiyama e Shibuya, têm mapa próprio. O app abre na última escolhida, com os lugares em ordem de distância. A vista 3D destaca em laranja os prédios das lojas da lista de compras; o botão "Ver em 2D" mostra o mapa plano. O número de cada pino é o mesmo da lista.
-- **Compras**: para cada item com loja, procura a loja na cidade escolhida e mostra a mais próxima.
+- **Compras**: dividida em setores (Skincare, Maquiagem, Cabelo, Farmácia, Papelaria, Eletrônicos, Roupa e Itens diferentes). Cada setor tem a sua lista e as lojas dele na cidade escolhida, com a mais próxima primeiro. O app sugere o setor de cada item, e dá para mudar. Os setores, as lojas de cada um e as palavras da sugestão estão em `data.js`.
 - **Na loja**: conversor de ienes para reais, frases em japonês para mostrar ao vendedor, rótulos, produtos conhecidos e regras do tax free. Isso funciona sem internet, com a última cotação guardada. "Ler código de barras" usa a câmera e, com internet, mostra a ficha do produto quando existe e abre as avaliações no @cosme ou no Rakuten.
 - **Roteiro**: opcional, para anotar dias e cidades.
 
 São arquivos estáticos, sem compilação. Para testar no computador: `python3 -m http.server` e abra `http://localhost:8000`. No celular, a localização só funciona em um endereço `https`.
 
-O roteiro e as compras ficam guardados só no aparelho. Em Roteiro, "Cópia dos meus dados" recupera uma cópia completa (substitui tudo) ou soma uma lista de compras à atual, se o texto tiver só `{"compras":[{"item":"...","loja":"...","nota":"..."}]}`. As cidades e lojas conhecidas estão em `data.js`; os pinos são aproximados.
+O roteiro e as compras ficam guardados só no aparelho. Em Roteiro, "Cópia dos meus dados" recupera uma cópia completa (substitui tudo) ou soma uma lista de compras à atual, se o texto tiver só `{"compras":[{"item":"...","loja":"...","nota":"...","setor":"Skincare"}]}` (o setor é opcional). As cidades e lojas conhecidas estão em `data.js`; os pinos são aproximados.
 
 Teste: `node testes/teste.js` (precisa do Playwright; as respostas da internet são simuladas).
 
