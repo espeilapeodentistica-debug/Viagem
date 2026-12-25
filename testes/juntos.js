@@ -61,6 +61,9 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
   const tirar = a.locator('#lista-encontros li', { hasText: 'Saída norte' }).locator('[data-fazer=tirar]'); await tirar.click(); assert.equal(await a.evaluate(() => encontros().length), 2); await tirar.click(); await a.getByText('Encontro cancelado').waitFor(); await sinc(a, c); assert.equal(await c.evaluate(() => encontros().length), 1); assert.equal(await c.locator('.pino.encontro').count(), 1);
   await a.click('#btn-encontros-fechar');
 
+  // ir para outra aba desiste de marcar no mapa
+  await a.click('#btn-encontro'); await a.selectOption('#n-lugar', 'mapa'); await a.locator('#mira-caixa').waitFor(); await a.click('[data-ir=compras]'); await a.click('[data-ir=mapa]'); assert.equal(await a.locator('#mira-caixa').isVisible(), false); assert.equal(await a.evaluate(() => document.querySelector('#aba-mapa').className), '');
+
   // onde estou agora
   await a.click('#btn-encontro'); await a.click('#form-encontro [type=submit]'); await a.getByText('Escolha o lugar do encontro').waitFor(); await a.selectOption('#n-lugar', 'eu'); await a.waitForFunction(() => alvo && !document.querySelector('#n-nome-caixa').hidden); assert.deepEqual(await a.evaluate(() => [alvo.lat, alvo.lon]), [35.71, 139.795]); await a.click('#btn-encontro-fechar');
 

@@ -169,6 +169,7 @@ addEventListener('DOMContentLoaded', () => {   // depois do app.js
   };
   $('#btn-mira').onclick = () => { const c = mapa.getCenter(); alvo = { lat: c.lat, lon: c.lng }; $('#n-nome').value = ''; terminarMira(); mostrarAlvo(); $('#encontro').showModal(); };
   $('#btn-mira-fechar').onclick = () => { terminarMira(); mostrarAlvo(); $('#encontro').showModal(); };
+  document.addEventListener('aba', terminarMira);   // ir para outra aba desiste de marcar no mapa
   mapa?.on('move', posicionarMira); mapa?.on('resize', posicionarMira);
   setInterval(() => { if (!document.hidden && S.familia) desenharEncontros(); }, 30000);
 });
