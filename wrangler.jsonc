@@ -1,5 +1,5 @@
 {
-  // Publicação no Cloudflare: arquivos estáticos, sem compilação, e o servidor da viagem em família (/api/viagem).
+  // Publicação no Cloudflare: arquivos estáticos, sem compilação, e o servidor da viagem em família (/api/viagem e /api/avisos).
   "name": "viagem",
   "main": "servidor/viagem.js",
   "compatibility_date": "2026-12-17",

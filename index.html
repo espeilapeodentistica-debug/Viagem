@@ -30,7 +30,11 @@
         <button id="btn-mira-fechar" type="button">Cancelar</button>
       </div>
       <div id="botoes-mapa">
-        <button id="btn-encontro" class="flutua" type="button" hidden>Marcar encontro</button>
+        <div id="botoes-familia">
+          <button id="btn-encontro" class="flutua" type="button" hidden>Marcar encontro</button>
+          <button id="btn-gente" class="flutua" type="button" hidden>Família</button>
+          <a id="btn-life360" class="flutua" target="_blank" rel="noopener" aria-label="Abrir Life360" hidden>Life360</a>
+        </div>
         <button id="btn-local" class="flutua" type="button"><span>Onde estou</span></button>
         <button id="btn-3d" class="flutua" type="button">Ver em 2D</button>
         <button id="btn-tamanho" class="flutua" type="button" aria-pressed="false">Ampliar</button>
@@ -60,6 +64,11 @@
     <div id="setores">
       <p id="resumo-compras" class="resumo"></p>
       <p id="so-minha" class="explica" hidden>Só você vê esta lista.</p>
+      <div id="quer-caixa" hidden>
+        <label class="marca"><input id="quer" type="checkbox">Me avisar quando alguém da família passar perto das lojas da minha lista</label>
+        <p>Para isso, a família recebe o produto e a loja, nunca a observação. Você também avisa quando estiver com o app aberto perto de uma loja da lista deles.</p>
+        <button id="quer-avisos" type="button" data-avisos="ir" hidden>Falta ligar os avisos deste celular</button>
+      </div>
       <ul id="lista-setores"></ul>
     </div>
     <div id="setor" hidden>
@@ -79,6 +88,7 @@
           <input id="c-nota" autocomplete="off">
           <label for="c-setor">Setor</label>
           <select id="c-setor"></select>
+          <label id="c-oculto-caixa" class="marca" hidden><input id="c-oculto" type="checkbox">Esconder da família (presente, por exemplo)</label>
           <button type="submit">Adicionar à lista</button>
         </form>
       </details>
@@ -239,9 +249,20 @@
 <dialog id="encontros" aria-labelledby="encontros-titulo">
   <header><h2 id="encontros-titulo" tabindex="-1" autofocus>Ponto de encontro</h2><button id="btn-encontros-fechar" type="button">Fechar</button></header>
   <p id="msg-encontros" class="aviso" role="status" hidden></p>
+  <button id="avisos-convite" type="button" data-avisos="ir" hidden>Receber avisos neste celular</button>
   <ul id="lista-encontros"></ul>
 </dialog>
 
+<dialog id="pessoas" aria-labelledby="pessoas-titulo">
+  <header><h2 id="pessoas-titulo" tabindex="-1" autofocus>Onde está a família</h2><button id="btn-pessoas-fechar" type="button">Fechar</button></header>
+  <ul id="lista-pessoas"></ul>
+  <div id="eu-no-mapa">
+    <label class="marca"><input id="onde-ligado" type="checkbox">Aparecer no mapa da família</label>
+    <p>Com o app aberto, sua posição se atualiza sozinha. Com ele fechado, a família vê o último lugar e a hora. Só vê quem tem o código da viagem. Ao desligar, sua posição é apagada.</p>
+    <p id="msg-pessoas" class="aviso" role="status" hidden></p>
+    <div class="minha-foto"></div>
+  </div>
+</dialog>
 <dialog id="encontro" aria-labelledby="encontro-titulo">
   <h2 id="encontro-titulo" tabindex="-1" autofocus></h2>
   <form id="form-encontro">
@@ -389,6 +410,7 @@
   <button id="btn-foto-enviar" type="button">Enviar ou salvar</button>
 </dialog>
 <div id="chegou" role="status" hidden></div>
+<div id="por-perto" role="status" hidden></div>
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="data.js"></script>
@@ -400,6 +422,8 @@
 <script src="perto.js"></script>
 <script src="clima.js"></script>
 <script src="juntos.js"></script>
+<script src="avisos.js"></script>
+<script src="onde.js"></script>
 <script src="app.js"></script>
 <script src="banheiros.js"></script>
 <script src="familia.js"></script>

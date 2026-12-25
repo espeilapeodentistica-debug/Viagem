@@ -1,4 +1,5 @@
-// Viagem em família: um código, o mesmo mapa e roteiro em todos os celulares. A lista de compras nunca sai do aparelho.
+// Viagem em família: um código, o mesmo mapa e roteiro em todos os celulares. A lista de compras continua no aparelho:
+// só o produto e a loja saem dele, e só se a pessoa ligar (avisos.js).
 // Cada coisa dividida é um registro "tipo:id". S.familia.base guarda o último valor combinado com o servidor;
 // o que está diferente dela ainda precisa ser enviado, e por isso as mudanças feitas sem internet não se perdem.
 'use strict';
@@ -59,7 +60,7 @@ function porEnviar(tem, base) {
 }
 // Junta a resposta do servidor. antes: como estava ao enviar; o que mudou no celular nesse meio-tempo vale e vai na próxima vez.
 function receber(r, antes, enviado) {
-  const f = S.familia, agora = registros(), foi = new Set(enviado.map(([k]) => k)); let mudou = false;
+  const f = S.familia, agora = registros(), foi = new Set(enviado.map(([k]) => k)); let mudou = false, andou = false;
   for (const [k, v] of enviado) if (v === null) delete f.base[k]; else f.base[k] = v;
   for (const [k, v] of r.registros) {
     const i = k.indexOf(':'), tipo = k.slice(0, i), id = k.slice(i + 1), meu = Object.hasOwn(DIVIDIDO, tipo) && DIVIDIDO[tipo]; let limpo = null;
@@ -69,14 +70,19 @@ function receber(r, antes, enviado) {
     if (novo === undefined) delete f.base[k]; else f.base[k] = novo;
     if (agora[k] !== antes[k] || agora[k] === novo) continue;
     if (meu) meu.aplicar(id, limpo); else if (novo === undefined) delete f.itens[k]; else f.itens[k] = novo;
-    mudou = true;
+    if (tipo === 'onde' || tipo === 'foto') andou = true; else mudou = true;   // a posição muda toda hora: só o mapa se redesenha
   }
   f.n = r.versao;
   if (enviado.length || r.registros.length) gravar('viagem', S);
-  if (mudou) { desenhar(); mudouFamilia(); }
+  if (mudou) { desenhar(); mudouFamilia(); } else if (andou) desenharPessoas();
 }
 
 // ---------- conversa com o servidor ----------
+// O nome da cidade vai junto com o dia, porque o servidor não conhece as cidades prontas e precisa dele para o aviso.
+function rotulosDosDias(enviado, base) {
+  const ids = enviado.filter(([k]) => k.startsWith('dia:')).flatMap(([k, v]) => [v, base[k]]).filter(Boolean).map(v => JSON.parse(v).cidade);
+  return Object.fromEntries(ids.map(cidade).filter(Boolean).map(c => [c.id, c.nome.slice(0, 60)]));
+}
 const pedir = (corpo, opcoes) => buscarJson('api/viagem', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo), ...opcoes }, 20000);
 let conversa = null, repetir = false, relogio = 0, atualizado = 0, falhou = '';
 function sincronizar(opcoes) {
@@ -88,14 +94,14 @@ async function conversar(opcoes) {
   try {
     for (let vez = 0; vez < 30; vez++) {
       const s = S, f = S.familia, antes = registros(), enviado = porEnviar(antes, f.base);
-      const r = await pedir({ codigo: f.codigo, desde: f.n, mudancas: enviado }, opcoes);
+      const r = await pedir({ codigo: f.codigo, desde: f.n, mudancas: enviado, quem: f.eu, rotulos: rotulosDosDias(enviado, f.base) }, opcoes);
       if (S !== s || S.familia !== f) { repetir = true; return; }   // os dados foram trocados no meio: começa de novo com os atuais
       receber(r, antes, enviado); atualizado = Date.now(); falhou = '';
       if (!porEnviar(registros(), f.base).length) return;
     }
   } catch (e) { falhou = e.message === '404' ? 'sumiu' : e.message === '413' ? 'cheia' : 'rede'; }
 }
-globalThis.aoSalvar = () => { if (S.familia) { clearTimeout(relogio); relogio = setTimeout(sincronizar, 800); } };
+globalThis.aoSalvar = () => { if (!S.familia) return; if (acertarDesejos()) gravar('viagem', S); clearTimeout(relogio); relogio = setTimeout(sincronizar, 800); };
 setInterval(() => { if (!document.hidden) sincronizar(); }, 30000);
 addEventListener('online', () => sincronizar());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); else if (S.familia && porEnviar(registros(), S.familia.base).length) sincronizar({ keepalive: true }); });
@@ -131,15 +137,16 @@ function situacao() {
 let telaFamilia = '';
 function desenharFamilia() {
   const f = S.familia, nomes = f && Object.entries(f.pessoas).map(([id, n]) => id === f.eu ? `${n} (você)` : n).sort((a, b) => a.localeCompare(b, 'pt'));
-  const tela = f ? `<h2>${icone('familia')}Viagem em família</h2><p id="familia-pessoas">${esc(nomes.join(', '))}</p>
+  const tela = f ? `<h2>${icone('familia')}Viagem em família</h2><p id="familia-pessoas">${esc(nomes.join(', '))}</p><div class="minha-foto"></div>
     <p class="codigo"><span>Código</span><b>${mostrarCodigo(f.codigo)}</b></p><button type="button" class="principal" data-familia="convidar">${icone('convidar')}Convidar</button>
-    <p id="msg-convite" class="aviso" role="status" hidden></p><p>No mapa, marque o ponto de encontro e dê um coração nos passeios que você quer fazer. Os mais queridos aparecem primeiro.</p><p id="familia-situacao"></p><button type="button" data-familia="sair">${icone('sair')}Sair da viagem</button>`
+    <p id="msg-convite" class="aviso" role="status" hidden></p><p>No mapa, marque o ponto de encontro e dê um coração nos passeios que você quer fazer. Os mais queridos aparecem primeiro.</p><div id="avisos-caixa"></div><p id="familia-situacao"></p><button type="button" data-familia="sair">${icone('sair')}Sair da viagem</button>`
     : `<h2>${icone('familia')}Viagem em família</h2><p>O mapa e o roteiro ficam iguais no celular de todos. A lista de compras continua só sua.</p>
     <button type="button" class="principal" data-familia="criar">${icone('criar')}Criar a viagem da família</button><button type="button" data-familia="entrar">${icone('entrar')}Tenho um código</button>`;
   if (tela !== telaFamilia) $('#familia-caixa').innerHTML = telaFamilia = tela;   // só redesenha o que mudou, para não tirar o foco
   if (f) $('#familia-situacao').textContent = situacao();
+  desenharAvisos(); if (f) desenharMinhaFoto();
   $('#so-minha').hidden = !f; $('#btn-tenho-codigo').hidden = !!f;
-  $('#sobre-dados').textContent = f ? 'Suas compras ficam só neste celular. O roteiro, os lugares e as visitas da família ficam também no servidor do app, para chegar a todos. Copie o texto e guarde em uma nota, ou cole aqui um texto salvo: ele é somado, sem apagar nada.'
+  $('#sobre-dados').textContent = f ? 'Sua lista de compras fica neste celular; o produto e a loja só vão para a família se você ligar isso na aba Compras. O roteiro, os lugares e as visitas da família ficam também no servidor do app, para chegar a todos. Copie o texto e guarde em uma nota, ou cole aqui um texto salvo: ele é somado, sem apagar nada.'
     : 'O roteiro e as compras ficam guardados só neste celular. Copie o texto e guarde em uma nota, ou cole aqui um texto salvo para recuperar. Uma lista só de compras é somada à sua, sem apagar nada.';
 }
 let criando = false;
@@ -172,7 +179,7 @@ $('#form-familia').onsubmit = async e => {
 };
 async function convidar() {
   const c = S.familia.codigo, link = `${location.origin}${location.pathname}#entrar=${c}`;
-  const text = `OHANA, o app da nossa viagem ao Japão, com o mapa e o roteiro da família: ${link}\nCódigo: ${mostrarCodigo(c)}\nNo iPhone: abra o link no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Depois abra pelo ícone e digite o código.`;
+  const text = `OHANA, o app da nossa viagem ao Japão, com o mapa e o roteiro da família: ${link}\nCódigo: ${mostrarCodigo(c)}\nNo iPhone: abra o link no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Depois abra pelo ícone, digite o código e ligue os avisos em Roteiro.`;
   try { if (navigator.share) return await navigator.share({ text }); } catch (e) { if (e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text); avisar('#msg-convite', 'Convite copiado. Cole na conversa da família.'); }
   catch { avisar('#msg-convite', 'Mande o código acima para a família.'); }
@@ -187,7 +194,7 @@ $('#btn-tenho-codigo').onclick = () => abrirEntrada(false);
 $('#btn-familia-fechar').onclick = () => $('#entrar').close();
 $('#btn-ficar').onclick = () => $('#sair').close();
 $('#btn-sair').onclick = () => {
-  const f = S.familia; pedir({ codigo: f.codigo, desde: f.n, mudancas: [[`pessoa:${f.eu}`, null]] }).catch(() => {});
+  const f = S.familia; pedir({ codigo: f.codigo, desde: f.n, mudancas: [[`pessoa:${f.eu}`, null], ...Object.keys(f.itens).filter(k => k.startsWith(`quer:${f.eu}|`) || [`onde:${f.eu}`, `foto:${f.eu}`].includes(k)).slice(0, 250).map(k => [k, null])] }, { keepalive: true }).catch(() => {});
   S.familia = null; salvar(); $('#sair').close(); desenhar(); desenharFamilia(); mudouFamilia();
 };
 
