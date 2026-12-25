@@ -1,9 +1,10 @@
-// Detalhes da maquete 3D: o prédio das lojas da lista (andares, janelas, sacadas, telhado) e a vida na rua.
+// Detalhes da maquete 3D: os prédios de interesse, pintados por inteiro (andares, janelas, sacadas, telhado), e a vida na rua.
 import * as T from './vendor/three.js';
 
 export const acaso = (x, y) => { const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); };
 const cor = c => new T.Color(c), LISO = [0, 1, 0];
-const PAREDE = cor('#fbf6ec'), LAJE = cor('#ffffff'), TERRACO = cor('#b5654a'), VINHO = cor('#8a1a30'), TELHADO = cor('#ebe6dc'), METAL = cor('#c4c6c8'), VIDRO = cor('#7f95ab'), VERDE = [cor('#6f8f55'), cor('#87a566')], MADEIRA = cor('#967563');
+export const PINTADO = cor('#7a1227'), TETO_PINTADO = cor('#9a2c43');   // o vinho da paleta; o telhado é um pouco mais claro
+const LAJE = cor('#ffffff'), FRISO = cor('#a8435a'), VIDRO = cor('#7f95ab'), VERDE = [cor('#6f8f55'), cor('#87a566')], MADEIRA = cor('#967563');
 const ROUPAS = ['#a5bcd6', '#e0a23a', '#3d4a5c', '#d9824a', '#ffffff', '#5f7f8f', '#4a2e27'].map(cor), PELE = cor('#d9ae8c'), CARROS = ['#ffffff', '#e0a23a', '#a5bcd6', '#56606c', '#ffffff', '#c5cbdd'].map(cor), SOMBRINHAS = [cor('#e8a22c'), cor('#e07b39'), cor('#a5bcd6')];
 const ANDAR = 4.2, TERREO = 5.6;
 const ESFERA = new T.IcosahedronGeometry(1, 1), CILINDRO = new T.CylinderGeometry(1, 1, 1, 7).rotateX(Math.PI / 2), CONE = new T.CylinderGeometry(.06, 1, 1, 8).rotateX(Math.PI / 2);
@@ -66,13 +67,9 @@ export function materialDetalhe() {
             vec3 c = r > .45 ? mix(vec3(.95, .55, .2), vec3(1., .82, .5), f.y) : vec3(.05, .075, .11);
             diffuseColor.rgb = mix(diffuseColor.rgb, c, v); luz = r > .45 ? v * .22 : 0.;
           } else {
-            float cor = max(step(abs(q.x - floor(semente * vaos)), .1) * step(2.5, vaos), step(r, .06));
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.27, .012, .035), cor);
-            float v = faixa(f.x, mix(.1, .24, cor), mix(.9, .76, cor), w.x) * faixa(f.y, .2, .84, w.y);
-            vec3 c = mix(vec3(.045, .065, .095), vec3(.16, .22, .3), f.y * .55 + r * .4);
-            c = mix(c, vec3(.62, .55, .45), step(.8, r) * step(.45, f.y));
-            c = mix(c, vec3(.7), faixa(f.x, .485, .515, w.x) * .7);
-            diffuseColor.rgb = mix(diffuseColor.rgb, c, v);
+            // vidro no tom da própria parede, para a cor do prédio dominar
+            float v = faixa(f.x, .2, .8, w.x) * faixa(f.y, .26, .78, w.y);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * (.5 + .3 * r) + vec3(.02, .012, .016), v);
           }
         }`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * luz;');
@@ -86,22 +83,22 @@ function recuar(anel, d) {
   return anel.map((p, i) => { const a = nor[(i + n - 1) % n], b = nor[i], k = d / Math.max(.4, 1 + a[0] * b[0] + a[1] * b[1]); return new T.Vector2(p.x + (a[0] + b[0]) * k, p.y + (a[1] + b[1]) * k); });
 }
 
-// Prédio de interesse: terraço de tijolo, térreo de vidro, marquise, andares com janelas e sacadas, telhado com equipamentos e jardim.
+// Prédio de interesse, todo em vinho: térreo de vidro, marquise, andares com janelas e sacadas, telhado com equipamentos e jardim.
 export function detalhar(m, b, dentro) {
   const fora = b.aneis[0], h = b.alto, seguro = Math.sqrt(b.area) > 9;
-  m.predio([recuar(fora, 2.8)], 0, .5, TERRACO, TERRACO);
-  m.predio([seguro ? recuar(fora, -.7) : fora], .5, TERREO, LAJE, LAJE, 2);
-  m.predio([recuar(fora, 1.5)], TERREO - .7, TERREO, VINHO, LAJE);
-  m.predio([fora], TERREO, h, PAREDE, TELHADO, 1);
-  for (let z = TERREO + ANDAR; z < h - 1; z += ANDAR) m.predio([recuar(fora, .35)], z - .25, z + .2, LAJE, LAJE);
-  m.predio(seguro ? [recuar(fora, .5), recuar(fora, -.5).reverse()] : [recuar(fora, .5)], h - .4, h + (seguro ? 1.1 : .3), LAJE, LAJE);
+  m.predio([recuar(fora, 2.8)], 0, .5, FRISO, FRISO);
+  m.predio([seguro ? recuar(fora, -.7) : fora], .5, TERREO, PINTADO, PINTADO, 2);
+  m.predio([recuar(fora, 1.5)], TERREO - .7, TERREO, FRISO, FRISO);
+  m.predio([fora], TERREO, h, PINTADO, TETO_PINTADO, 1);
+  for (let z = TERREO + ANDAR; z < h - 1; z += ANDAR) m.predio([recuar(fora, .35)], z - .2, z + .1, TETO_PINTADO, TETO_PINTADO);
+  m.predio(seguro ? [recuar(fora, .5), recuar(fora, -.5).reverse()] : [recuar(fora, .5)], h - .4, h + (seguro ? 1.1 : .3), TETO_PINTADO, FRISO);
   for (let i = 0; i < fora.length; i++) {
     const p = fora[i], q = fora[(i + 1) % fora.length], l = p.distanceTo(q); if (l < 7) continue;
     const ux = (q.x - p.x) / l, uy = (q.y - p.y) / l, ang = Math.atan2(uy, ux), vaos = Math.floor(l / 3.6);
     for (let v = 0; v < vaos; v++) for (let z = TERREO + ANDAR, a = 1; z < h - 2; z += ANDAR, a++) {
       const s = acaso(v + i * 7.3, a * 3.1 + b.area); if (s < .72) continue;
       const u = (v + .5) * l / vaos, x = p.x + ux * u + uy * .8, y = p.y + uy * u - ux * .8;
-      m.caixa(x, y, ang, 3, 1.6, z - .3, z + .9, s > .93 ? VINHO : LAJE);
+      m.caixa(x, y, ang, 3, 1.6, z - .3, z + .9, TETO_PINTADO);
       if (s > .8) for (const k of [-.8, 0, .8]) m.solido(ESFERA, x + ux * k, y + uy * k, z + 1.1, [.65, .65, .6], VERDE[Math.floor(s * 50) % 2]);
     }
   }
@@ -112,9 +109,9 @@ export function detalhar(m, b, dentro) {
     if (!dentro([x, y], recuar(fora, -Math.max(l, w) * .55))) return;
     m.caixa(x, y, ang, l, w, h, h + alto, c, teto); return [x, y];
   };
-  peca(0, .02, t * .26, t * .2, 3.4, LAJE, TELHADO);
-  peca(-.27, .2, t * .2, t * .15, .7, LAJE, VIDRO); peca(-.27, -.02, t * .2, t * .15, .7, LAJE, VIDRO);
-  for (const [u, v] of [[.24, .24], [.24, .1], [.05, .27]]) peca(u, v, t * .1, t * .08, 1.5, METAL);
+  peca(0, .02, t * .26, t * .2, 3.4, PINTADO, FRISO);
+  peca(-.27, .2, t * .2, t * .15, .7, PINTADO, FRISO); peca(-.27, -.02, t * .2, t * .15, .7, PINTADO, FRISO);
+  for (const [u, v] of [[.24, .24], [.24, .1], [.05, .27]]) peca(u, v, t * .1, t * .08, 1.5, FRISO);
   for (const [u, v] of [[-.25, -.27], [-.1, -.27], [.08, -.27], [.26, -.2]]) {
     const o = peca(u, v, t * .11, t * .07, .8, MADEIRA); if (o) for (const k of [-1, 1]) m.solido(ESFERA, o[0] + cs * k * t * .025, o[1] + sn * k * t * .025, h + 1.4, [t * .035, t * .035, 1.1], VERDE[k > 0 ? 1 : 0]);
   }
