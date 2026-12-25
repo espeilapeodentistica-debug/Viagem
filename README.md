@@ -6,12 +6,15 @@ App para usar no celular durante a viagem: mapa da cidade escolhida com a sua lo
 - **Compras**: dividida em setores (Skincare, Maquiagem, Cabelo, Farmácia, Papelaria, Eletrônicos, Roupa e Itens diferentes). Cada setor tem a sua lista e as lojas dele na cidade escolhida, com a mais próxima primeiro. O app sugere o setor de cada item, e dá para mudar. Os setores, as lojas de cada um e as palavras da sugestão estão em `data.js`.
 - **Na loja**: conversor de ienes para reais, frases em japonês para mostrar ao vendedor, rótulos, produtos conhecidos e regras do tax free. Isso funciona sem internet, com a última cotação guardada. "Ler código de barras" usa a câmera e, com internet, mostra a ficha do produto quando existe e abre as avaliações no @cosme ou no Rakuten.
 - **Roteiro**: opcional, para anotar dias e cidades.
+- **Reservas** (dentro de Roteiro): hotéis, passagens e ingressos com horário, código, print ou PDF. O toque no bilhete abre a tela para mostrar na entrada, com o código grande e o print. Abre sem internet.
 
 São arquivos estáticos, sem compilação. Para testar no computador: `python3 -m http.server` e abra `http://localhost:8000`. No celular, a localização só funciona em um endereço `https`.
 
 O roteiro e as compras ficam guardados só no aparelho. Em Roteiro, "Cópia dos meus dados" recupera uma cópia completa (substitui tudo) ou soma uma lista de compras à atual, se o texto tiver só `{"compras":[{"item":"...","loja":"...","nota":"...","setor":"Skincare"}]}` (o setor é opcional). As cidades e lojas conhecidas estão em `data.js`; os pinos são aproximados.
 
-Teste: `node testes/teste.js` (precisa do Playwright; as respostas da internet são simuladas).
+As reservas ficam em um banco separado (`viagem-cofre`, no IndexedDB, em `cofre.js`), que não entra em "Cópia dos meus dados". A cópia delas é um arquivo .zip. Quando a viagem é compartilhada com a família, cada reserva só aparece para os outros se a pessoa marcar, o código só vai se ela marcar também, e os prints não vão. Páginas de PDF viram imagem no próprio celular, com o pdf.js 6.5.438 (`vendor/pdf`), baixado no primeiro uso.
+
+Teste: `node testes/teste.js` e `node testes/reservas.js` (precisa do Playwright; as respostas da internet são simuladas).
 
 Fontes: Playfair Display nos títulos, Quicksand nos textos, Roboto Mono nos subtítulos e números, Nothing You Could Do (letra de mão) no resumo das compras (licença OFL), em `vendor`. O japonês e os nomes dentro do mapa usam outras fontes, porque essas não têm letras japonesas.
 
