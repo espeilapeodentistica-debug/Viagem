@@ -1,6 +1,7 @@
 .*
 README.md
 wrangler.jsonc
+servidor
 testes
 node_modules
 package.json

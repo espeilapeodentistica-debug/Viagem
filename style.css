@@ -108,6 +108,17 @@ form button[type=submit],:where(#aba-roteiro,#conversor) details button{min-heig
 :where(#aba-roteiro,#conversor) details label{display:block;margin:14px 0 4px}:where(#aba-roteiro,#conversor) details button{margin-top:8px}
 .explica{margin:0;padding:4px 8px 14px;color:var(--cinza)}
 
+/* Viagem em família */
+#familia-caixa{display:grid;gap:10px;margin-bottom:14px;padding:16px;background:var(--papel);border-radius:22px;box-shadow:0 4px 16px #4a2e2712}
+#familia-caixa h2{margin:0;font:600 22px/1.2 var(--titulo)}#familia-caixa p{margin:0;color:var(--cinza)}#familia-pessoas{overflow-wrap:anywhere}
+#familia-caixa .codigo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-radius:16px;background:var(--lavanda);color:var(--tinta)}#familia-caixa .codigo b{font:700 20px/1.2 var(--mono);user-select:all;-webkit-user-select:all}
+#familia-caixa button,#entrar button,#sair button,#btn-tenho-codigo{min-height:48px;padding:0 20px;border:1px solid var(--borda);border-radius:24px;background:var(--papel);font-weight:700}
+#familia-caixa button.principal,#entrar button[type=submit],#btn-ficar{border:0!important;background:var(--acao)!important;color:var(--papel)}
+#familia-situacao{font-size:15px}#familia-caixa .aviso{color:var(--tinta)}
+#entrar form{padding:0}#entrar p,#sair p{margin:0}#f-explica{margin:10px 0 14px!important;color:var(--cinza);font-size:15px}#f-com-codigo{display:grid;gap:4px}
+#f-codigo{font:600 20px/1.2 var(--mono);text-transform:uppercase}#f-codigo::placeholder{color:#4a2e2780}
+#btn-tenho-codigo{width:100%}
+
 nav{position:absolute;z-index:5;left:12px;right:12px;bottom:max(env(safe-area-inset-bottom),8px);height:66px;padding:5px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--papel);border-radius:33px;box-shadow:var(--sombra)}
 nav button{position:relative;border:0;border-radius:28px;background:none;font-size:13px;font-weight:700;color:var(--cinza);display:grid;justify-items:center;align-content:center;gap:1px}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linejoin:round}
