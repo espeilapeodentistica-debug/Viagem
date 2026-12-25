@@ -350,6 +350,7 @@ function avisarDistancia() {
 }
 function posicao(p) {
   eu = p; gravar('viagem-local', 1); $('#btn-local span').textContent = 'Onde estou';
+  document.dispatchEvent(new Event('posicao'));
   if (mapa) {
     if (!pinoEu) { const d = document.createElement('div'); d.className = 'eu'; d.setAttribute('aria-label', 'Você está aqui'); pinoEu = new maplibregl.Marker({ element: d }).setLngLat([p.lon, p.lat]).addTo(mapa); }
     pinoEu.setLngLat([p.lon, p.lat]);
@@ -361,7 +362,13 @@ function posicao(p) {
 }
 
 // ---------- toques e formulários ----------
+// Marca ou desmarca uma visita e avisa os carimbos e o diário.
+function marcarVisita(chave, sim) {
+  if (sim) S.vistos[chave] = 1; else delete S.vistos[chave];
+  salvar(); desenharLugares(); document.dispatchEvent(new CustomEvent('visita', { detail: { chave, sim } }));
+}
 function irPara(aba) {
+  document.dispatchEvent(new CustomEvent('aba', { detail: aba }));
   for (const a of ['mapa', 'compras', 'loja', 'roteiro']) $(`#aba-${a}`).hidden = a !== aba;
   document.querySelectorAll('nav button').forEach(b => b.dataset.ir === aba ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (aba === 'mapa') medir();
@@ -435,7 +442,7 @@ $('#cabeca-lista').onclick = tocarPerto;
 $('#lugares').onclick = e => {
   const li = e.target.closest('[data-chave]'); if (!li) return; const k = li.dataset.chave;
   if (e.target.closest('[data-lugar]')) return escolher(k);
-  if (e.target.closest('[data-visto]')) { S.vistos[k] ? delete S.vistos[k] : S.vistos[k] = 1; salvar(); desenharLugares(); }
+  if (e.target.closest('[data-visto]')) marcarVisita(k, !S.vistos[k]);
   if (e.target.closest('[data-tirar]')) { S.extras[atual.id] = S.extras[atual.id].filter(x => `${atual.id}|${x.nome}` !== k); salvar(); desenharLugares(); }
 };
 let achados = [];
@@ -518,7 +525,7 @@ $('#dias').onclick = e => {
   if (e.target.closest('[data-apagar]')) { S.dias = S.dias.filter(x => x !== d); salvar(); if (dia === d) dia = undefined; desenhar(); }
 };
 $('#btn-copiar').onclick = async () => {
-  const t = JSON.stringify({ ...S, familia: undefined, mala: ler('viagem-mala', undefined) });   // o código da família não vai na cópia
+  const t = JSON.stringify({ ...S, familia: undefined, mala: ler('viagem-mala', undefined), carimbos: ler('viagem-carimbos', undefined) });   // o código da família não vai na cópia
   try { await navigator.clipboard.writeText(t); avisar('#msg-dados', 'Copiado. Cole em uma nota para guardar.'); }
   catch { $('#colar').value = t; $('#colar').select(); avisar('#msg-dados', 'Selecione e copie o texto acima.'); }
 };
@@ -556,6 +563,7 @@ $('#btn-colar').onclick = () => {
     for (const [k, v] of Object.entries(n.extras || {})) if (idValido(k)) novo.extras[k] = listaDe(v).filter(x => x?.nome && limparLugar(x)).map(x => ({ nome: String(x.nome), ...limparLugar(x) }));
     if (!novo.aqui && !novo.dias.length && !novo.compras.length && !Object.keys(novo.extras).length) throw 0;
     if (n.mala) receberMala(n.mala, S.familia);
+    if (n.carimbos) receberCarimbos(n.carimbos, S.familia);
     if (S.familia) { somarCopia(novo); salvar(); $('#colar').value = ''; desenhar(); verificarLojas(); return avisar('#msg-dados', 'Pronto. O texto foi somado à viagem da família, sem apagar nada.'); }
     S = novo; salvar(); $('#colar').value = '';
     const c = cidade(S.aqui?.cidade), p = c ? undefined : diaPadrao(); trocar(c || cidade(p?.cidade) || CIDADES[0], p); avisar('#msg-dados', 'Pronto, dados carregados.');

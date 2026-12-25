@@ -31,6 +31,11 @@
     </div>
     <div id="lista-caixa">
       <p id="sem-rede" class="aviso" role="status" hidden></p>
+      <div id="caminho" hidden>
+        <header><h2 id="caminho-titulo"></h2><button id="btn-caminho-fechar" type="button">Fechar</button></header>
+        <ol id="caminho-passos"></ol>
+        <p>A linha liga os lugares na ordem das horas. Ela não mostra as ruas por onde você passou.</p>
+      </div>
       <p id="aviso-local" class="aviso" hidden></p>
       <div id="filtros" class="fichas" role="group" aria-label="Filtrar lugares"></div>
       <div id="cabeca-lista"></div>
@@ -153,6 +158,23 @@
         <button id="btn-desmarcar" type="button">Desmarcar tudo</button>
         <button id="btn-repor" type="button">Trazer de volta os itens sugeridos</button>
       </div>
+    </div>
+    <div id="diario" class="parte" hidden>
+      <button id="btn-novo-registro" type="button">Nova anotação</button>
+      <p id="msg-diario" class="aviso" role="status" hidden></p>
+      <div id="dias-diario"></div>
+      <details id="copia-diario">
+        <summary>Cópia do diário</summary>
+        <p>As fotos e os textos ficam guardados só neste celular. Se o ícone do app for removido, eles somem. De vez em quando, faça uma cópia e guarde em um lugar só seu.</p>
+        <button id="btn-copia-diario" type="button">Fazer uma cópia</button>
+        <label class="botao">Recuperar de uma cópia<input id="copia-diario-arquivo" type="file" accept=".zip,application/zip"></label>
+        <p id="msg-copia-diario" class="aviso" role="status" hidden></p>
+      </details>
+    </div>
+    <div id="carimbos" class="parte" hidden>
+      <h2 id="carimbos-conta" tabindex="-1" aria-live="polite"></h2>
+      <p class="explica">Cada lugar visitado ganha um carimbo. Toque em um lugar aqui, ou em "Já visitei" no mapa. A página de cada cidade aparece quando você escolhe a cidade no mapa.</p>
+      <div id="caderno"></div>
     </div>
   </section>
 </main>
@@ -290,6 +312,51 @@
   <button id="btn-enviar-fechar" type="button">Cancelar</button>
 </dialog>
 
+<dialog id="carimbo" class="inteira" aria-labelledby="k-titulo">
+  <header><h2 id="k-titulo" tabindex="-1" autofocus></h2><button id="btn-carimbo-fechar" type="button">Fechar</button></header>
+  <p id="k-cidade" class="dist"></p>
+  <div id="k-desenho"></div>
+  <p id="k-quando" role="status"></p>
+  <button id="btn-carimbar" type="button">Carimbar</button>
+  <div id="k-datas" class="dupla">
+    <div><label for="k-data">Dia da visita</label><input id="k-data" type="date"></div>
+    <div><label for="k-hora">Horário</label><input id="k-hora" type="time"></div>
+  </div>
+  <button id="btn-carimbo-diario" type="button">Escrever no diário</button>
+  <button id="btn-carimbo-mapa" type="button">Ver no mapa</button>
+  <button id="btn-tirar-carimbo" type="button">Tirar o carimbo</button>
+</dialog>
+
+<dialog id="registro" class="inteira" aria-labelledby="registro-titulo">
+  <header><h2 id="registro-titulo" tabindex="-1" autofocus></h2><button id="btn-registro-fechar" type="button">Cancelar</button></header>
+  <form id="form-registro">
+    <label for="g-nota">O que aconteceu</label>
+    <textarea id="g-nota" rows="4" placeholder="Um detalhe do dia"></textarea>
+    <label class="botao">Escolher fotos<input id="g-arquivos" type="file" accept="image/*" multiple></label>
+    <p>Tire as fotos com a câmera do celular e escolha aqui. O app guarda uma versão menor; as originais continuam no celular.</p>
+    <ul id="g-fotos"></ul>
+    <label for="g-local">Lugar</label>
+    <select id="g-local"></select>
+    <div class="dupla">
+      <div><label for="g-data">Dia</label><input id="g-data" type="date" required></div>
+      <div><label for="g-hora">Horário</label><input id="g-hora" type="time"></div>
+    </div>
+    <div id="g-familia-caixa">
+      <label class="marca"><input id="g-familia" type="checkbox">Mostrar para a família</label>
+      <p>Vão só o texto, o dia e o nome do lugar. As fotos não saem deste celular.</p>
+    </div>
+    <p id="msg-registro" class="aviso" role="status" hidden></p>
+    <button type="submit">Guardar</button>
+    <button id="btn-apagar-registro" type="button">Apagar anotação</button>
+  </form>
+</dialog>
+<dialog id="fotos" class="inteira" aria-labelledby="fotos-conta">
+  <header><h2 id="fotos-conta" tabindex="-1" autofocus></h2><button id="btn-fotos-fechar" type="button">Fechar</button></header>
+  <ul id="fotos-tira"></ul>
+  <button id="btn-foto-enviar" type="button">Enviar ou salvar</button>
+</dialog>
+<div id="chegou" role="status" hidden></div>
+
 <script src="vendor/maplibre-gl.js"></script>
 <script src="data.js"></script>
 <script src="estilo.js"></script>
@@ -305,5 +372,7 @@
 <script src="cofre.js"></script>
 <script src="reservas.js"></script>
 <script src="mala.js"></script>
+<script src="carimbos.js"></script>
+<script src="diario.js"></script>
 </body>
 </html>

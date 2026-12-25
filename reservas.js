@@ -15,12 +15,16 @@ const iconeReserva = t => icone(`reserva: ${t}`);
 const temFamilia = () => typeof familia !== 'undefined' && familia.ativa();
 
 // ---------- partes da aba Roteiro ----------
-const PARTES_ROTEIRO = [['dias', 'Dias'], ['reservas', 'Reservas'], ['mala', 'Mala']];
+const PARTES_ROTEIRO = [['dias', 'Dias'], ['reservas', 'Reservas'], ['mala', 'Mala'], ['diario', 'Diário'], ['carimbos', 'Carimbos']];
 function abrirParte(id) {
   $('#aba-roteiro').dataset.parte = id; gravar('viagem-parte', id);
   $('#partes-roteiro').innerHTML = PARTES_ROTEIRO.map(([k, n]) => `<button type="button" data-parte="${k}" aria-pressed="${k === id}">${icone(k)}${n}</button>`).join('');
   document.querySelectorAll('#aba-roteiro>.parte').forEach(p => { p.hidden = p.id !== id; });
+  mostrarFicha();
 }
+// São mais partes do que cabem na tela: deixa a escolhida à vista, também quando a aba aparece pela primeira vez.
+function mostrarFicha() { const b = $('#partes-roteiro [aria-pressed=true]'); if (b) b.parentNode.scrollLeft = b.offsetLeft - (b.parentNode.clientWidth - b.offsetWidth) / 2; }
+new ResizeObserver(mostrarFicha).observe($('#partes-roteiro'));
 $('#partes-roteiro').onclick = e => { const b = e.target.closest('[data-parte]'); if (b) { abrirParte(b.dataset.parte); $('#aba-roteiro').scrollTop = 0; $(`#partes-roteiro [data-parte=${b.dataset.parte}]`).focus(); } };
 
 // ---------- lista ----------
@@ -197,29 +201,14 @@ $('#enviar').onclose = () => { envio = null; };
 $('#btn-enviar-fechar').onclick = () => $('#enviar').close();
 
 // ---------- cópia das reservas ----------
-$('#btn-guardar-copia').onclick = async () => {
-  const rs = Cofre.lista('reserva'); if (!rs.length) return avisar('#msg-copia', 'Ainda não há reservas para copiar.');
-  avisar('#msg-copia', 'Preparando a cópia…');
-  try {
-    const partes = [], arquivos = {};
-    for (const id of rs.flatMap(arquivosDe)) { const a = await Cofre.arquivo(id); if (a) { arquivos[id] = { nome: a.nome, mime: a.mime }; partes.push([`arquivos/${id}-${a.nome.replace(/[^\w.-]+/g, '_')}`, new Uint8Array(a.bytes)]); } }
-    const dados = JSON.stringify({ app: 'viagem', versao: 1, itens: rs, arquivos });
-    const ok = await entregar(new File([criarZip([['dados.json', new TextEncoder().encode(dados)], ...partes])], `reservas-${hoje()}.zip`, { type: 'application/zip' }));
-    avisar('#msg-copia', ok ? 'Cópia pronta. Ela tem os códigos e os prints: guarde em um lugar só seu.' : '');
-  } catch { avisar('#msg-copia', 'Não consegui fazer a cópia agora. Tente de novo.'); }
-};
-const ANEXO_OK = a => a && /^\w{1,60}$/.test(a.id), MINI = /^data:image\/(jpeg|png);base64,[\w+/=]+$/;
+$('#btn-guardar-copia').onclick = e => fazerCopia(e.currentTarget, '#msg-copia', Cofre.lista('reserva'), arquivosDe, `reservas-${hoje()}.zip`, ['Ainda não há reservas para copiar.', 'Cópia pronta. Ela tem os códigos e os prints: guarde em um lugar só seu.']);
 $('#copia-arquivo').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; avisar('#msg-copia', 'Lendo a cópia…');
   try {
-    const z = lerZip(await f.arrayBuffer()), dados = JSON.parse(new TextDecoder().decode(z.get('dados.json')));
-    if (dados.app !== 'viagem' || !Array.isArray(dados.itens)) throw 0;
-    const porId = new Map([...z].filter(([n]) => n.startsWith('arquivos/')).map(([n, b]) => [n.slice(9).split('-')[0], b])); let n = 0;
-    for (const i of dados.itens.filter(x => x?.tipo === 'reserva' && /^\w{1,60}$/.test(x.id))) {
-      const lista = v => (Array.isArray(v) ? v : []).filter(a => ANEXO_OK(a) && porId.has(a.id) && dados.arquivos?.[a.id]);
-      const anexos = lista(i.anexos).map(a => ({ id: a.id, nome: texto(a.nome, 200), mini: MINI.test(a.mini) ? a.mini : '', ...(ANEXO_OK({ id: a.doc }) ? { doc: a.doc } : {}) })), docs = lista(i.docs).map(a => ({ id: a.id, nome: texto(a.nome, 200) }));
-      const mime = id => { const m = dados.arquivos[id].mime; return /^(image\/(png|jpeg|webp)|application\/pdf)$/.test(m) ? m : 'image/jpeg'; };
-      await Cofre.gravar({ ...lerReserva(i), anexos, docs, familia: false, comCodigo: false }, [...anexos, ...docs].map(a => ({ id: a.id, nome: texto(dados.arquivos[a.id].nome, 200) || 'arquivo', mime: mime(a.id), bytes: porId.get(a.id).slice().buffer }))); n++;
+    const c = abrirCopia(await f.arrayBuffer(), 'reserva'); let n = 0;
+    for (const i of c.itens) {
+      const anexos = c.lista(i.anexos).map(a => ({ id: a.id, nome: texto(a.nome, 200), mini: MINI.test(a.mini) ? a.mini : '', ...(ANEXO_OK({ id: a.doc }) ? { doc: a.doc } : {}) })), docs = c.lista(i.docs).map(a => ({ id: a.id, nome: texto(a.nome, 200) }));
+      await Cofre.gravar({ ...lerReserva(i), anexos, docs, familia: false, comCodigo: false }, [...anexos, ...docs].map(a => c.arquivo(a.id))); n++;
     }
     if (!n) throw 0; desenharReservas(); avisar('#msg-copia', `Pronto, ${n === 1 ? '1 reserva recuperada' : `${n} reservas recuperadas`}.`);
   } catch (x) { avisar('#msg-copia', x?.name === 'QuotaExceededError' ? semEspaco(x) : 'Este arquivo não parece ser uma cópia das reservas. Nada foi apagado.'); }

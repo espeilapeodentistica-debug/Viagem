@@ -144,6 +144,15 @@ const ICONES = {
   'sem-internet': ['M16 14L9 29M16 14l7 16M11.500 24h9M9.500 5a9.500 9.500 0 0 0 0 12M22.500 5a9.500 9.500 0 0 1 0 12', '@16,11,2.5M4 3l24 25'],
   // mala
   mala: ['M8 11h16v16H8zM12 11V3h8v8', 'M13 15v8M19 15v8M11 27v2.500M21 27v2.500'],
+  // diário e carimbos
+  diario: ['M8 4h17v24H8a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM10 4v24', 'M21 4v8l-2.500-2-2.500 2V4'],
+  carimbos: ['M13 17c1-3-1.500-5-1.500-8a4.500 4.500 0 0 1 9 0c0 3-2.500 5-1.500 8h5a3 3 0 0 1 3 3v3H5v-3a3 3 0 0 1 3-3z', 'M5 28h22'],
+  escrever: ['M27 4C15 5 9 12 8 22c8 0 17-5 19-18z', 'M5 28l12-14M14 22h6'],
+  fotos: ['M8 9h20v19H8z', 'M4 23V4h20M8 24l6-6 5 5 3-3 6 5@21.500,14.500,1.800'],
+  caminho: ['@7,25,3@25,7,3', 'M10 25h9a4.500 4.500 0 0 0 0-9h-6a4.500 4.500 0 0 1 0-9h9'],
+  carimbar: ['M5 5h22v22H5z', 'M16 9v14M10 13h12M11 18h10'],
+  'no-mapa': ['M4 8l8-3 8 3 8-3v19l-8 3-8-3-8 3z', 'M11 12l5 5M16 12l-5 5M20 20.500h4'],
+  'copia-diario': ['M4 6h20v20H4zM10 6v20', 'M20 13.500h8v5h-8z'],
   falta: ['M7 4h18M7 28h18M9 4c0 7 5 8 5 12s-5 5-5 12M23 4c0 7-5 8-5 12s5 5 5 12', 'M12.500 9.500h7M12.500 25c1-2 2-3 3.500-3s2.500 1 3.500 3z'],
 };
 const circulos = d => d.replace(/@([\d.]+),([\d.]+),([\d.]+)/g, (_, x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`);
@@ -157,5 +166,7 @@ if (typeof document !== 'undefined') for (const [onde, nome] of [
   ['#setor > .subtitulo', 'lista-setor'], ['#novo-item summary', 'novo-item'], ['[for=v-iene]', 'iene'], ['[for=v-real]', 'real'], ['#btn-codigo', 'codigo'], ['[for=q-guia]', 'busca'],
   ['#codigo .botao', 'foto'], ['#btn-na-lista', 'na-lista'], ['#btn-outro', 'outro-codigo'], ['#form-dia [type=submit]', 'dia'], ['#btn-copiar', 'copiar'], ['#btn-colar', 'colar'],
   ['#btn-nova-reserva', 'nova-reserva'], ['#copia-reservas summary', 'copia-reservas'], ['#btn-guardar-copia', 'guardar-copia'], ['#copia-reservas .botao', 'recuperar-copia'], ['#form-reserva .botao', 'anexar'], ['#btn-enviar', 'enviar'], ['#btn-tenho-codigo', 'entrar'], ['#btn-falta', 'falta'],
+  ['#btn-novo-registro', 'escrever'], ['#btn-carimbo-diario', 'escrever'], ['#form-registro .botao', 'fotos'], ['#btn-carimbar', 'carimbar'], ['#btn-carimbo-mapa', 'no-mapa'],
+  ['#copia-diario summary', 'copia-diario'], ['#btn-copia-diario', 'guardar-copia'], ['#copia-diario .botao', 'recuperar-copia'], ['#btn-foto-enviar', 'enviar'],
 ]) document.querySelector(onde)?.insertAdjacentHTML('afterbegin', icone(nome));
 if (typeof module !== 'undefined') module.exports = { ICONES };
