@@ -13,4 +13,6 @@ O roteiro e as compras ficam guardados só no aparelho. Em Roteiro, "Cópia dos 
 
 Teste: `node testes/teste.js` (precisa do Playwright; as respostas da internet são simuladas).
 
+Fontes: Urbanist nos títulos e textos, DM Mono nos subtítulos (licença OFL), em `vendor`. O japonês e os nomes dentro do mapa usam outras fontes, porque essas não têm letras japonesas.
+
 Mapa: MapLibre, three.js, OpenFreeMap e OpenStreetMap. Os prédios em 3D ficam em `mapa3d.js`. Quando o mapa não informa a altura, ela é estimada, e os prédios em destaque aparecem mais altos que o real. `vendor/three.js` é um recorte do three.js 0.188.0, só com as partes importadas em `mapa3d.js`. Buscas: Overpass e Nominatim. Cotação: Exchange Rate API, com Frankfurter de reserva. O conteúdo do guia fica em `guia.js`. Código de barras: zxing-wasm 3.1.9, em `vendor`, e fichas do Open Food Facts e Open Beauty Facts, em `codigo.js`.

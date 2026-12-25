@@ -1,8 +1,11 @@
 /* Visual inspirado nas placas de estação do Japão: branco, preto e a cor da linha (--cor). */
-:root{color-scheme:light;--tinta:#16181d;--cinza:#5b6069;--linha:#dfe2e6;--fundo:#f3f4f6;--cor:#6aa82e;--loja:#c2185b;--eu:#0b63e5}
+@font-face{font-family:Urbanist;src:url(vendor/urbanist-ext.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Urbanist;src:url(vendor/urbanist.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"DM Mono";src:url(vendor/dm-mono.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{color-scheme:light;--texto:Urbanist,-apple-system,"Hiragino Sans",system-ui,"Segoe UI",Roboto,sans-serif;--mono:"DM Mono",ui-monospace,Menlo,"Hiragino Sans",monospace;--tinta:#16181d;--cinza:#5b6069;--linha:#dfe2e6;--fundo:#f3f4f6;--cor:#6aa82e;--loja:#c2185b;--eu:#0b63e5}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{display:flex;flex-direction:column;background:var(--fundo);color:var(--tinta);font:16px/1.45 -apple-system,"Hiragino Sans",system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;background:var(--fundo);color:var(--tinta);font:500 16px/1.45 var(--texto);overflow:hidden}
 [hidden]{display:none!important}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
@@ -12,7 +15,7 @@ button{cursor:pointer;touch-action:manipulation}
 #placa .nome{display:block;width:100%;border:0;background:none;padding:0 16px 8px;line-height:1.1}
 #placa .jp{font-size:15px;font-weight:600;color:var(--cinza)}
 #placa .cid{display:block;font-size:27px;font-weight:800;letter-spacing:-.01em}
-#placa .quando{display:block;font-size:14px;color:var(--cinza);margin-top:4px}
+#placa .quando{display:block;color:var(--cinza);margin-top:4px}
 #placa .faixa{display:grid;grid-template-columns:1fr 26px 1fr;background:var(--cor);align-items:center;min-height:44px}
 #placa .faixa::before{content:"";grid-column:2;grid-row:1;width:26px;height:26px;background:#fff;border:6px solid var(--tinta)}
 #placa .faixa button{grid-row:1;border:0;background:none;color:#fff;font-weight:700;font-size:15px;min-height:44px;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #0007}
@@ -51,14 +54,16 @@ li.ativo{box-shadow:inset 0 0 0 3px var(--cor)}
 
 form:not([method]){padding:14px 16px;display:grid;gap:4px}
 form.linha{grid-template-columns:1fr auto;gap:6px 8px}form.linha label{grid-column:1/-1}
-label{font-weight:600;font-size:15px;margin-top:6px}
+/* Subtítulos em DM Mono, com letras espaçadas */
+label,#guia h2,#escolha-lista h3,#placa .quando{font:500 13px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+label{margin-top:6px}
 input,select,textarea{width:100%;min-height:46px;padding:8px 12px;border:1px solid #9aa0a8;border-radius:8px;background:#fff;-webkit-appearance:none;appearance:none}
 input[type=checkbox]{appearance:auto;-webkit-appearance:auto;width:26px;min-height:26px;height:26px;margin:0;accent-color:var(--tinta)}
 form button[type=submit],details button{min-height:48px;border:0;border-radius:8px;background:var(--tinta);color:#fff;font-weight:700;padding:0 18px}
 #form-compra button,#form-dia button{margin-top:12px}
 #compras>li{display:grid;grid-template-columns:26px 1fr;gap:12px}
 #compras>li.ok h3{text-decoration:line-through;color:var(--cinza)}
-#compras h3 label{font:inherit;margin:0}
+#compras h3 label{font:inherit;letter-spacing:0;text-transform:none;margin:0}
 .tem{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:6px;background:var(--loja);color:#fff;font-weight:700}
 .nao{display:block;margin-top:6px;color:var(--cinza)}
 #dias>li.hoje{box-shadow:inset 6px 0 0 var(--cor)}
@@ -77,14 +82,14 @@ dialog{border:0;border-radius:14px;padding:18px;width:min(92vw,420px);max-height
 dialog[open]{display:flex;flex-direction:column;gap:10px}dialog h2{margin:0;font-size:20px}dialog h2:focus-visible{outline:0}
 dialog #form-cidade{padding:0}#btn-fechar{flex:none;min-height:48px;border:1px solid #9aa0a8;border-radius:8px;background:#fff;font-weight:700}
 #escolha-lista{flex:1;min-height:0;overflow-y:auto}
-#escolha-lista h3{padding:18px 6px 6px;font-size:15px;color:var(--cinza)}
+#escolha-lista h3{padding:18px 6px 6px;color:var(--cinza)}
 #escolha-lista button[aria-current]{box-shadow:inset 5px 0 0 var(--cor);padding-left:14px}
 #escolha-lista button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:48px;align-items:center;border:0;border-bottom:1px solid var(--linha);background:none;text-align:left;font-weight:600}
 #escolha-lista button span{color:var(--cinza);font-weight:400}
 
 .pino{width:30px;height:30px;border:2px solid #fff;background:var(--tinta);box-shadow:0 1px 4px #0006;padding:0;border-radius:6px;cursor:pointer}
 .pino.comer{border-radius:50%;background:#d35400}.pino.comprar{background:#6c3fb4}.pino.loja{background:var(--loja);border-radius:50%;width:34px;height:34px}.pino.live{background:#008577;border-radius:50%;width:24px;height:24px}
-.pino{display:grid;place-items:center;color:#fff;font:700 14px/1 system-ui}
+.pino{display:grid;place-items:center;color:#fff;font:700 14px/1 var(--texto)}
 .pino.ativo{outline:4px solid var(--cor);z-index:3}.pino.visto{opacity:.5}
 .eu{width:22px;height:22px;border-radius:50%;background:var(--eu);border:4px solid #fff;box-shadow:0 0 0 8px #0b63e533,0 1px 4px #0006}
 @media(min-width:800px){#aba-mapa{flex-direction:row-reverse}#mapa-caixa{flex:1}#lista-caixa{flex:0 0 380px}}
@@ -98,7 +103,7 @@ dialog #form-cidade{padding:0}#btn-fechar{flex:none;min-height:48px;border:1px s
 #btn-cotacao-auto{margin:0 0 12px}
 #partes{position:sticky;top:0;z-index:1;background:var(--fundo)}
 #guia{scroll-margin-top:68px}#guia .explica{padding:0 16px 4px}
-#guia h2{margin:0;padding:16px 16px 8px;font-size:17px}
+#guia h2{margin:0;padding:16px 16px 8px}
 .cartao{display:grid;gap:2px;width:100%;min-height:56px;align-content:center;padding:10px 16px;border:0;border-bottom:1px solid var(--linha);background:#fff;text-align:left;overflow-wrap:anywhere}
 .cartao b{font-size:17px}.cartao b[lang=ja]{font-size:20px}.cartao span{color:var(--cinza)}.cartao em{font-style:normal;font-weight:600;color:#8a4b00}
 #fontes{margin:0;padding:16px;font-size:14px}#fontes a{display:inline-flex;align-items:center;min-height:44px;margin-right:16px;color:var(--eu)}
@@ -118,7 +123,7 @@ dialog #form-cidade{padding:0}#btn-fechar{flex:none;min-height:48px;border:1px s
 #visor video{width:100%;height:100%;object-fit:cover}
 #visor i{position:absolute;inset:30% 8%;border:3px solid #fff;border-radius:10px;box-shadow:0 0 0 100vmax #0007}
 #codigo .botao,#btn-outro,#btn-codigo-fechar,#btn-na-lista{display:grid;place-items:center;flex:none;min-height:48px;border:1px solid #9aa0a8;border-radius:8px;background:#fff;font-weight:700;margin:0;font-size:16px;color:var(--tinta);cursor:pointer}
-#codigo .botao{position:relative}#codigo .botao:focus-within{outline:3px solid var(--eu)}#foto-codigo{position:absolute;inset:0;opacity:0;cursor:pointer}
+#codigo .botao{position:relative;font-family:var(--texto);letter-spacing:0;text-transform:none}#codigo .botao:focus-within{outline:3px solid var(--eu)}#foto-codigo{position:absolute;inset:0;opacity:0;cursor:pointer}
 #p-foto{align-self:center;height:150px;max-width:100%;object-fit:contain}
 #p-nome{font-size:22px;overflow-wrap:anywhere}#p-codigo,#p-traduzir{color:var(--cinza);font-size:15px}#p-marca:empty{display:none}
 #p-sites .cartao{text-decoration:none;color:inherit;border:1px solid var(--linha);border-radius:8px;margin-bottom:8px}#p-sites b{color:var(--eu)}
