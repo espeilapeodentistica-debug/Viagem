@@ -13,7 +13,9 @@ const km = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat 
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', geolocation: { latitude: 35.7100, longitude: 139.7950 }, permissions: ['geolocation'] });
   ctx.setDefaultTimeout(6000); const p = await ctx.newPage(), erros = []; let falhar = false, consultas = [];
   p.on('pageerror', e => erros.push(e.message));
-  await p.route(/openfreemap/, r => r.fulfill({ json: { version: 8, sources: {}, layers: [{ id: 'f', type: 'background', paint: { 'background-color': '#dfe8dc' } }] } }));
+  const bloco = require('./bloco.js')(), semMapa = r => r.abort();
+  const mapaFalso = r => { const u = r.request().url(); return /planet$/.test(u) ? r.fulfill({ json: { tilejson: '3.0.0', tiles: ['https://tiles.openfreemap.org/teste/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 14 } }) : /teste\/14\//.test(u) ? r.fulfill({ body: bloco, contentType: 'application/x-protobuf' }) : r.fulfill({ status: 204 }); };
+  await ctx.route(/openfreemap/, mapaFalso);
   await p.route(/overpass/, r => {
     const q = new URLSearchParams(r.request().postData()).get('data'); consultas.push(q);
     if (falhar) return r.fulfill({ status: 504 });
@@ -88,8 +90,27 @@ const km = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat 
   await p.setViewportSize({ width: 340, height: 600 }); await foto('pequeno');
   assert.deepEqual(erros, []);
   // sem internet, com o app já aberto uma vez
-  const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }), q = await c2.newPage();
+  const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }), q = await c2.newPage(); await c2.route(/openfreemap/, mapaFalso);
   await q.goto(url); await q.evaluate(() => navigator.serviceWorker.ready); await q.waitForTimeout(500); await c2.setOffline(true); await q.reload();
   assert.equal(await q.locator('.cid').textContent(), 'Tóquio');
+  // mapa 3D: só os prédios das lojas da lista ficam em destaque
+  const dados = { aqui: { cidade: 'shibuya' }, dias: [], compras: [{ id: 'a', item: 'Kit Kat', loja: 'Don Quijote', nota: '', ok: false }], cidades: [], extras: {}, vistos: {} };
+  const abrir = async rota => {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), g = await c.newPage(); g.on('pageerror', e => erros.push(e.message));
+    await c.route(/openfreemap/, mapaFalso); await c.route(/tile\.openstreetmap/, semMapa); await c.route(/overpass/, r => r.fulfill({ json: { elements: [{ lat: 35.6595, lon: 139.6980, tags: { name: 'Don Quijote' } }] } })); if (rota) await c.route(rota, semMapa);
+    await g.addInitScript(d => { localStorage.viagem ||= d; }, JSON.stringify(dados)); await g.goto(url); return g;
+  };
+  const acesos = (g, n) => g.waitForFunction(n => predios?.estado?.acesos === n && predios.estado.predios > 100, n);
+  const g = await abrir(); await acesos(g, 1); await g.click('#btn-tamanho'); await g.waitForTimeout(1500); if (fotos) await g.screenshot({ path: path.join(fotos, '3d.png') });
+  const laranja = async () => { const s = (await g.locator('#mapa canvas').screenshot()).toString('base64'); return g.evaluate(async s => { const i = new Image(); i.src = `data:image/png;base64,${s}`; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k] > 220 && d[k + 1] > 60 && d[k + 1] < 190 && d[k + 2] < 70) n++; return n; }, s); };
+  assert(await laranja() > 800, 'fachada laranja não apareceu');
+  // o celular descarta e devolve o desenho
+  await g.evaluate(async () => { const x = mapa.getCanvas().getContext('webgl2').getExtension('WEBGL_lose_context'); x.loseContext(); await new Promise(r => setTimeout(r, 300)); x.restoreContext(); }); await g.waitForTimeout(2500); assert(await laranja() > 800, 'o 3D não voltou');
+  // comprado: apaga o destaque; 2D e 3D
+  await g.click('[data-ir=compras]'); await g.click('#compras input'); await g.click('[data-ir=mapa]'); await acesos(g, 0); await g.waitForTimeout(500); assert(await laranja() < 50);
+  await g.click('#btn-3d'); assert.equal(await g.evaluate(() => mapa.getPitch()), 0); await g.reload(); assert.match(await g.locator('#btn-3d').textContent(), /3D/); await g.click('#btn-3d'); await g.waitForFunction(() => mapa.getPitch() > 40 && predios?.estado);
+  // sem o three.js ou sem o mapa principal, volta ao mapa plano
+  for (const r of [/vendor\/three/, /planet$/]) { const h = await abrir(r); await h.locator('#btn-3d').waitFor({ state: 'hidden' }); assert.equal(await h.evaluate(() => mapa.getPitch()), 0); }
+  assert.deepEqual(erros, []);
   await b.close(); srv.close(); console.log('Tudo certo');
 })().catch(e => { console.error(e); process.exit(1); });

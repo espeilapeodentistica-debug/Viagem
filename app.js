@@ -105,6 +105,7 @@ async function verificarLojas(forcar) {
       gravar('viagem-lojas', Object.fromEntries(Object.entries(cacheLojas).filter(([, x]) => x.itens)));
     } catch { if (!v?.itens) cacheLojas[k] = { estado: 'erro' }; }
     desenhar();
+    if (em3d && !mexeu && !escolhido && !naCidade()) centralizar();
   }
 }
 function lojaPerto(loja) {
@@ -173,7 +174,7 @@ function desenharLugares() {
     <button class="topo" type="button" data-lugar><span class="ponto ${l.tipo}"></span><h3>${esc(l.nome)}</h3><span class="dist">${textoDist(l.m)}</span></button>
     ${l.dica ? `<p>${esc(l.dica)}</p>` : ''}
     <div class="acoes"><a href="${esc(comoChegar(l))}" target="_blank" rel="noopener">Como chegar</a>${['loja', 'live'].includes(l.tipo) ? '' : `<button type="button" data-visto>${S.vistos[l.chave] ? 'Desmarcar visita' : 'Já visitei'}</button>`}${l.meu ? '<button type="button" data-tirar>Remover</button>' : ''}</div></li>`).join('') || `<li class="vazio">${esc(vazio)}</li>`;
-  desenharPinos(ls);
+  desenharPinos(ls); destacarLojas();
 }
 function desenharCompras() {
   const pend = pendentes(), aqui = pend.filter(c => c.loja && lojaPerto(c.loja).estado === 'tem').length;
@@ -204,13 +205,23 @@ function avisar(sel, texto) { $(sel).textContent = texto; $(sel).hidden = !texto
 // ---------- mapa ----------
 const RASTER = { version: 8, sources: { osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap' } }, layers: [{ id: 'osm', type: 'raster', source: 'osm' }] };
 let mapa = null, pinos = [], pinoEu = null;
+let predios = null, em3d = ler('viagem-vista', '3d') === '3d', mexeu = false;   // mexeu: ela já moveu o mapa, então ele não anda sozinho
+const INCLINADO = { pitch: 52, bearing: -32 }, PLANO = { pitch: 0, bearing: 0 };
+const destacarLojas = () => predios?.destacar(lugaresLojas().map(l => ({ lat: l.lat, lon: l.lon })));
 try {
-  mapa = new maplibregl.Map({ container: 'mapa', style: 'https://tiles.openfreemap.org/styles/liberty', center: [atual.lon, atual.lat], zoom: atual.zoom || 11.500, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
-  mapa.touchZoomRotate.disableRotation();
+  mapa = new maplibregl.Map({ container: 'mapa', style: ESTILO, center: [atual.lon, atual.lat], zoom: atual.zoom || 11.500, attributionControl: { compact: true }, maxPitch: 60, pixelRatio: Math.min(devicePixelRatio, 2), canvasContextAttributes: { antialias: true } });
+  mapa.setVerticalFieldOfView(18);   // quase sem perspectiva, como uma maquete
   // Se o estilo principal não abrir, usa o mapa padrão do OpenStreetMap.
-  let trocou = false;
-  const reserva = () => { if (!trocou && !mapa.style?.stylesheet) { trocou = true; mapa.setStyle(RASTER, { diff: false }); } };
-  mapa.on('error', reserva); setTimeout(reserva, 12000);
+  let chegou = false, trocou = false;
+  const reserva = () => { if (!trocou && !chegou) { trocou = true; em3d = false; $('#btn-3d').hidden = true; mapa.setStyle(RASTER, { diff: false }); centralizar(); } };
+  mapa.on('sourcedata', e => { if (e.sourceId === FONTE && e.sourceDataType === 'metadata') chegou = true; });
+  mapa.on('error', e => { if (e.sourceId === FONTE) reserva(); }); setTimeout(reserva, 12000);
+  mapa.on('load', async () => {
+    if (trocou) return;
+    try { const { criar3d } = await import('./mapa3d.js'); predios = criar3d(mapa, { fonte: FONTE, antesDe: 'nome-estacao', aoMontar: subirPinos }); predios.ligar(em3d); destacarLojas(); }
+    catch { em3d = false; $('#btn-3d').hidden = true; centralizar(); }
+  });
+  mapa.on('move', subirPinos); mapa.on('dragstart', () => { mexeu = true; }); mapa.on('zoomstart', e => { if (e.originalEvent) mexeu = true; });
 } catch { $('#mapa').innerHTML = '<p class="sem-mapa">O mapa não abriu neste aparelho, mas a lista e as distâncias funcionam.</p>'; }
 const LETRA = { ver: '', comer: '', comprar: '', loja: '¥', live: '' };
 function desenharPinos(ls) {
@@ -221,20 +232,43 @@ function desenharPinos(ls) {
     b.type = 'button'; b.className = `pino ${l.tipo}${S.vistos[l.chave] ? ' visto' : ''}${escolhido === l.chave ? ' ativo' : ''}`;
     b.textContent = LETRA[l.tipo]; b.setAttribute('aria-label', l.nome);
     b.onclick = e => { e.stopPropagation(); escolher(l.chave, true); };
-    return new maplibregl.Marker({ element: b }).setLngLat([l.lon, l.lat]).addTo(mapa);
+    return Object.assign(new maplibregl.Marker({ element: b }).setLngLat([l.lon, l.lat]).addTo(mapa), { lugar: l });
   });
+  subirPinos();
+}
+// Em 3D, o pino da loja fica acima do prédio destacado, para não cobrir a fachada.
+function subirPinos() {
+  const alto3d = em3d && mapa.getZoom() >= 14.2;
+  for (const p of pinos) {
+    if (p.lugar.tipo !== 'loja') continue;
+    const l = p.lugar, t = alto3d && predios?.topos.get(`${l.lat},${l.lon}`), porMetro = 512 * 2 ** mapa.getZoom() / (40075017 * Math.cos(l.lat * Math.PI / 180));
+    p.setLngLat(t ? t.centro : [l.lon, l.lat]).setOffset(t ? [0, -t.alto * porMetro * Math.sin(mapa.getPitch() * Math.PI / 180) - 24] : [0, 0]);
+  }
 }
 function centralizar() {
   if (!mapa) return;
-  const o = origem();
-  mapa.jumpTo({ center: [o.lon, o.lat], zoom: naCidade() ? 14 : atual.zoom || 11.500 });
+  mexeu = false;
+  const o = em3d ? foco() : origem();
+  mapa.jumpTo({ center: [o.lon, o.lat], zoom: em3d ? 16.2 : naCidade() ? 14 : atual.zoom || 11.500, ...(em3d ? INCLINADO : PLANO) });
 }
+// Em 3D o mapa abre de perto: onde ela está, a loja da lista mais próxima ou o primeiro lugar da cidade.
+function foco() {
+  if (naCidade()) return eu;
+  const perto = ls => ls.map(l => ({ ...l, m: metros(atual, l) })).sort((a, b) => a.m - b.m)[0];
+  return perto(lugaresLojas()) || perto(lugaresFixos()) || atual;
+}
+function alternar3d() {
+  em3d = !em3d; gravar('viagem-vista', em3d ? '3d' : '2d'); mostrarBotao3d(); predios?.ligar(em3d);
+  const l = lugaresVisiveis().find(x => x.chave === escolhido);
+  centralizar(); if (l) mapa.jumpTo({ center: [l.lon, l.lat], zoom: em3d ? 16.5 : 14.500 });
+}
+function mostrarBotao3d() { $('#btn-3d').textContent = em3d ? 'Ver em 2D' : 'Ver em 3D'; }
 function escolher(chave, doMapa) {
   escolhido = chave;
   if (doMapa && $('#aba-mapa').classList.contains('cheio')) alternarTamanho();
   desenharLugares();
   const l = lugaresVisiveis().find(x => x.chave === chave);
-  if (l && mapa) mapa.easeTo({ center: [l.lon, l.lat], zoom: Math.max(mapa.getZoom(), 14.500) });
+  if (l && mapa) mapa.easeTo({ center: [l.lon, l.lat], zoom: Math.max(mapa.getZoom(), em3d ? 16.5 : 14.500) });
   if (doMapa) [...document.querySelectorAll('#lugares>li')].find(li => li.dataset.chave === chave)?.scrollIntoView({ block: 'nearest' });
   else $('#lista-caixa').scrollTop = Math.max(0, $('#lista-caixa').scrollTop);
 }
@@ -268,7 +302,7 @@ function posicao(p) {
     pinoEu.setLngLat([p.lon, p.lat]);
   }
   const dentro = naCidade(); avisarDistancia();
-  if (irAteMim) { irAteMim = false; if (dentro) mapa?.easeTo({ center: [p.lon, p.lat], zoom: 15 }); }
+  if (irAteMim) { irAteMim = false; if (dentro) mapa?.easeTo({ center: [p.lon, p.lat], zoom: em3d ? 16.2 : 15 }); }
   if (!ultimoDesenho || metros(ultimoDesenho, p) > 25) { ultimoDesenho = p; desenharLugares(); desenharCompras(); }
 }
 
@@ -324,6 +358,7 @@ $('#escolha-lista').onclick = e => {
 $('#btn-fechar').onclick = () => $('#escolha').close();
 $('#btn-local').onclick = localizar;
 $('#btn-tamanho').onclick = alternarTamanho;
+$('#btn-3d').onclick = alternar3d;
 $('#filtros').onclick = e => { const b = e.target.closest('[data-filtro]'); if (!b) return; const f = b.dataset.filtro; if (f.startsWith('vivo:')) return buscarAoRedor(f.slice(5)); filtro = f; escolhido = null; desenharLugares(); };
 $('#lugares').onclick = e => {
   const li = e.target.closest('[data-chave]'); if (!li) return; const k = li.dataset.chave;
@@ -403,7 +438,7 @@ $('#btn-colar').onclick = () => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { desenharPlaca(); desenharRoteiro(); } });
 
 $('#d-data').value = hoje();
-desenhar(); verificarLojas();
+mostrarBotao3d(); desenhar(); centralizar(); verificarLojas();
 if (ler('viagem-local', 0)) localizar();
 if (primeiraVez) abrirEscolha(true);
 navigator.storage?.persist?.();

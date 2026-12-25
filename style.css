@@ -26,7 +26,7 @@ main>section{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #lista-caixa{flex:1;min-height:0;overflow-y:auto;padding-bottom:20px}
 .cheio #mapa-caixa{flex:1}.cheio #lista-caixa{display:none}
 .flutua{position:absolute;z-index:2;top:10px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;font-weight:700;box-shadow:0 1px 6px #0004}
-#btn-local{left:10px;color:var(--eu)}#btn-tamanho{right:10px}
+#btn-local{left:10px;color:var(--eu)}#btn-tamanho{right:10px}#btn-3d{top:auto;bottom:10px;left:10px}
 .sem-mapa{position:absolute;inset:auto 16px 16px;margin:0;background:#fff;padding:10px 14px;border-radius:8px}
 
 .fichas{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}
