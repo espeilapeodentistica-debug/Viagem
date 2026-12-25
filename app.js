@@ -4,12 +4,21 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 // ---------- dados guardados no aparelho ----------
-const VAZIO = { aqui: null, dias: [], compras: [], cidades: [], extras: {}, vistos: {} };
+const VAZIO = { aqui: null, dias: [], compras: [], cidades: [], extras: {}, vistos: {}, familia: null };
 const ler = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k)) || padrao; } catch { return padrao; } };
 const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 let S = { ...VAZIO, ...ler('viagem', {}) };
 let cacheLojas = ler('viagem-lojas', {});
-const salvar = () => gravar('viagem', S);
+const salvar = () => { gravar('viagem', S); globalThis.aoSalvar?.(); };   // aoSalvar: familia.js manda as mudanças para a família
+
+
+// ---------- limpeza do que vem de fora: texto colado e viagem em família ----------
+const listaDe = v => Array.isArray(v) ? v : [], textoDe = (v, max = 2000) => String(v ?? '').slice(0, max);
+const idValido = id => /^[a-z0-9][^|]{0,60}$/i.test(id) && !(id in {});
+const noMapa = p => Number.isFinite(p?.lat) && Number.isFinite(p?.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180;
+const limparDia = d => /^\d{4}-\d\d-\d\d$/.test(d?.data) && d.cidade ? { data: d.data, cidade: textoDe(d.cidade, 61), nota: textoDe(d.nota) } : null;
+const limparCidade = c => c?.nome && noMapa(c) ? { nome: textoDe(c.nome, 200), jp: textoDe(c.jp, 200), cor: /^#[0-9a-f]{6}$/i.test(c.cor) ? c.cor : '#3f51b5', lat: c.lat, lon: c.lon, raio: c.raio > 0 && c.raio <= 50000 ? c.raio : 8000 } : null;
+const limparLugar = l => noMapa(l) ? { tipo: ['ver', 'comer', 'comprar'].includes(l.tipo) ? l.tipo : 'ver', lat: l.lat, lon: l.lon, dica: textoDe(l.dica), ...(l.por ? { por: textoDe(l.por, 40) } : {}) } : null;
 
 // ---------- cidades e datas ----------
 const cidades = () => [...CIDADES, ...S.cidades];
@@ -129,7 +138,7 @@ const VIVOS = {
   estacao: ['Estações', 'nwr[railway=station][name]', 2500],
 };
 function lugaresFixos() {
-  return [...atual.lugares.map(([nome, tipo, lat, lon, dica]) => ({ nome, tipo, lat, lon, dica })), ...(S.extras[atual.id] || []).map(e => ({ ...e, meu: true }))]
+  return [...atual.lugares.map(([nome, tipo, lat, lon, dica]) => ({ nome, tipo, lat, lon, dica })), ...(S.extras[atual.id] || []).map(e => ({ ...e, meu: true, dica: [e.dica, e.por && `Adicionado por ${e.por === S.familia?.nome ? 'você' : e.por}.`].filter(Boolean).join(' ') }))]
     .map(l => ({ ...l, chave: `${l.meu ? atual.id : atual.base || atual.id}|${l.nome}` }));   // a visita vale na cidade e no bairro
 }
 function lugaresLojas() {
@@ -180,7 +189,7 @@ function desenharLugares() {
   $('#lugares').innerHTML = ls.map((l, i) => `<li data-chave="${esc(l.chave)}" class="${S.vistos[l.chave] ? 'visto ' : ''}${escolhido === l.chave ? 'ativo' : ''}">
     <button class="topo" type="button" data-lugar><span class="ponto ${l.tipo}">${i + 1}</span><h3>${esc(l.nome)}</h3><span class="dist">${l.rotulo || TIPOS[l.tipo] ? `${l.rotulo || TIPOS[l.tipo]} · ` : ''}${textoDist(l.m)}</span></button>
     ${l.dica ? `<p>${esc(l.dica)}</p>` : ''}
-    <div class="acoes"><a href="${esc(comoChegar(l))}" target="_blank" rel="noopener">Como chegar</a>${['loja', 'live'].includes(l.tipo) ? '' : `<button type="button" data-visto>${S.vistos[l.chave] ? 'Desmarcar visita' : 'Já visitei'}</button>`}${l.meu ? '<button type="button" data-tirar>Remover</button>' : ''}</div></li>`).join('') || `<li class="vazio">${esc(vazio)}</li>`;
+    <div class="acoes"><a href="${esc(comoChegar(l))}" target="_blank" rel="noopener">Como chegar</a>${['loja', 'live'].includes(l.tipo) ? '' : `<button type="button" data-visto>${S.vistos[l.chave] ? 'Desmarcar visita' : S.familia ? 'Já visitamos' : 'Já visitei'}</button>`}${l.meu ? '<button type="button" data-tirar>Remover</button>' : ''}</div></li>`).join('') || `<li class="vazio">${esc(vazio)}</li>`;
   desenharPinos(ls); destacarLojas();
 }
 const plural = n => `${n} ${n === 1 ? 'item' : 'itens'}`;
@@ -439,7 +448,7 @@ $('#form-lugar').onsubmit = async e => {
 $('#achados-lugar').onclick = e => {
   const b = e.target.closest('[data-i]'); if (!b) return; const a = achados[b.dataset.i];
   const nome = a.name || $('#novo-lugar').value.trim(), lista = S.extras[atual.id] ||= [];
-  if (!lugaresFixos().some(x => x.nome === nome)) lista.push({ nome, tipo: 'ver', lat: +a.lat, lon: +a.lon, dica: 'Adicionado por você.' });
+  if (!lugaresFixos().some(x => x.nome === nome)) lista.push({ nome, tipo: 'ver', lat: +a.lat, lon: +a.lon, ...(S.familia ? { dica: '', por: S.familia.nome } : { dica: 'Adicionado por você.' }) });
   salvar(); $('#achados-lugar').innerHTML = ''; $('#form-lugar').reset(); filtro = 'todos'; escolher(lugaresFixos().find(x => x.nome === nome).chave, true);
 };
 // ---------- setores da lista de compras ----------
@@ -507,32 +516,44 @@ $('#dias').onclick = e => {
   if (e.target.closest('[data-apagar]')) { S.dias = S.dias.filter(x => x !== d); salvar(); if (dia === d) dia = undefined; desenhar(); }
 };
 $('#btn-copiar').onclick = async () => {
-  const t = JSON.stringify(S);
+  const t = JSON.stringify({ ...S, familia: undefined });   // o código da família não vai na cópia
   try { await navigator.clipboard.writeText(t); avisar('#msg-dados', 'Copiado. Cole em uma nota para guardar.'); }
   catch { $('#colar').value = t; $('#colar').select(); avisar('#msg-dados', 'Selecione e copie o texto acima.'); }
 };
 // O texto colado pode trazer o setor pelo nome ("Skincare") ou pelo id; sem ele, o app sugere.
 const setorColado = t => { const s = SETORES.find(x => [x.id, simples(x.nome)].includes(simples(String(t || '')))); return s ? { setor: s.id } : {}; };
+// Soma itens à lista, sem repetir item da mesma loja. Devolve quantos entraram.
+function somarCompras(compras) {
+  const chave = c => JSON.stringify([c.item.trim().toLowerCase(), c.loja.trim().toLowerCase()]), ja = new Set(S.compras.map(chave));
+  const novas = compras.filter(c => !ja.has(chave(c)) && ja.add(chave(c)));
+  S.compras.push(...novas); return novas.length;
+}
+// Na viagem em família o texto colado só acrescenta: substituir apagaria o roteiro de todos.
+function somarCopia(novo) {
+  const igual = d => JSON.stringify(limparDia(d)), ja = new Set(S.dias.map(igual));
+  S.cidades.push(...novo.cidades.filter(c => !cidade(c.id)));
+  S.dias.push(...novo.dias.filter(d => !ja.has(igual(d)) && ja.add(igual(d))));
+  for (const [k, v] of Object.entries(novo.extras)) { const tem = S.extras[k] ||= []; tem.push(...v.filter(l => !tem.some(x => x.nome === l.nome))); }
+  Object.assign(S.vistos, novo.vistos); somarCompras(novo.compras);
+}
 $('#btn-colar').onclick = () => {
   try {
-    const n = JSON.parse($('#colar').value), num = Number.isFinite;
-    const lista = v => Array.isArray(v) ? v : [];
-    const compras = lista(n.compras).filter(c => c?.item).map(c => ({ id: novoId(), item: String(c.item).trim(), loja: String(c.loja || '').trim(), nota: String(c.nota || ''), ...setorColado(c.setor), ok: !!c.ok }));
-    // Texto só com compras: soma à lista, sem repetir item da mesma loja e sem mexer no resto.
+    const n = JSON.parse($('#colar').value);
+    const compras = listaDe(n.compras).filter(c => c?.item).map(c => ({ id: novoId(), item: String(c.item).trim(), loja: String(c.loja || '').trim(), nota: String(c.nota || ''), ...setorColado(c.setor), ok: !!c.ok }));
+    // Texto só com compras: soma à lista e não mexe no resto.
     if (compras.length && Object.keys(n).join() === 'compras') {
-      const chave = c => JSON.stringify([c.item.trim().toLowerCase(), c.loja.trim().toLowerCase()]), ja = new Set(S.compras.map(chave));
-      const novas = compras.filter(c => !ja.has(chave(c)) && ja.add(chave(c)));
-      S.compras.push(...novas); salvar(); $('#colar').value = ''; desenhar(); verificarLojas();
-      return avisar('#msg-dados', !novas.length ? 'Esses itens já estavam na sua lista de compras.' : novas.length === 1 ? 'Pronto, 1 item novo na lista de compras.' : `Pronto, ${novas.length} itens novos na lista de compras.`);
+      const novas = somarCompras(compras); salvar(); $('#colar').value = ''; desenhar(); verificarLojas();
+      return avisar('#msg-dados', !novas ? 'Esses itens já estavam na sua lista de compras.' : novas === 1 ? 'Pronto, 1 item novo na lista de compras.' : `Pronto, ${novas} itens novos na lista de compras.`);
     }
-    const cids = lista(n.cidades).filter(c => c?.id && c.nome && num(c.lat) && num(c.lon)).map(c => ({ id: String(c.id), nome: String(c.nome), jp: String(c.jp || ''), cor: /^#[0-9a-f]{6}$/i.test(c.cor) ? c.cor : '#3f51b5', lat: c.lat, lon: c.lon, raio: num(c.raio) ? c.raio : 8000, lugares: [] }));
     const novo = {
-      dias: lista(n.dias).filter(d => /^\d{4}-\d\d-\d\d$/.test(d?.data) && d.cidade).map(d => ({ id: novoId(), data: d.data, cidade: String(d.cidade), nota: String(d.nota || '') })),
-      compras,
-      aqui: n.aqui?.cidade ? { cidade: String(n.aqui.cidade) } : null, cidades: cids, extras: {}, vistos: n.vistos && typeof n.vistos === 'object' ? n.vistos : {},
+      ...VAZIO, compras, extras: {}, aqui: n.aqui?.cidade ? { cidade: String(n.aqui.cidade) } : null,
+      dias: listaDe(n.dias).filter(limparDia).map(d => ({ id: novoId(), ...limparDia(d) })),
+      cidades: listaDe(n.cidades).filter(c => idValido(String(c?.id)) && limparCidade(c)).map(c => ({ id: String(c.id), ...limparCidade(c), lugares: [] })),
+      vistos: Object.fromEntries(Object.keys(n.vistos || {}).filter(k => k.includes('|')).map(k => [k, 1])),
     };
-    for (const [k, v] of Object.entries(n.extras || {})) novo.extras[k] = lista(v).filter(x => x?.nome && num(x.lat) && num(x.lon)).map(x => ({ nome: String(x.nome), tipo: ['ver', 'comer', 'comprar'].includes(x.tipo) ? x.tipo : 'ver', lat: x.lat, lon: x.lon, dica: String(x.dica || '') }));
+    for (const [k, v] of Object.entries(n.extras || {})) if (idValido(k)) novo.extras[k] = listaDe(v).filter(x => x?.nome && limparLugar(x)).map(x => ({ nome: String(x.nome), ...limparLugar(x) }));
     if (!novo.aqui && !novo.dias.length && !novo.compras.length && !Object.keys(novo.extras).length) throw 0;
+    if (S.familia) { somarCopia(novo); salvar(); $('#colar').value = ''; desenhar(); verificarLojas(); return avisar('#msg-dados', 'Pronto. O texto foi somado à viagem da família, sem apagar nada.'); }
     S = novo; salvar(); $('#colar').value = '';
     const c = cidade(S.aqui?.cidade), p = c ? undefined : diaPadrao(); trocar(c || cidade(p?.cidade) || CIDADES[0], p); avisar('#msg-dados', 'Pronto, dados carregados.');
   } catch { avisar('#msg-dados', 'Esse texto não parece ser uma cópia do app. Nada foi alterado.'); }

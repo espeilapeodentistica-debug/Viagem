@@ -1,8 +1,10 @@
 {
-  // Publicação no Cloudflare: só arquivos estáticos, sem compilação.
+  // Publicação no Cloudflare: arquivos estáticos, sem compilação, e o servidor da viagem em família (/api/viagem).
   "name": "viagem",
+  "main": "servidor/viagem.js",
   "compatibility_date": "2026-12-17",
   "preview_urls": true,
   "previews": {},
-  "assets": { "directory": "." }
+  "assets": { "directory": "." },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Viagem"] }]
 }
