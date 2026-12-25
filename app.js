@@ -308,7 +308,7 @@ function posicao(p) {
 
 // ---------- toques e formulários ----------
 function irPara(aba) {
-  for (const a of ['mapa', 'compras', 'roteiro']) $(`#aba-${a}`).hidden = a !== aba;
+  for (const a of ['mapa', 'compras', 'loja', 'roteiro']) $(`#aba-${a}`).hidden = a !== aba;
   document.querySelectorAll('nav button').forEach(b => b.dataset.ir === aba ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (aba === 'mapa') mapa?.resize();
 }

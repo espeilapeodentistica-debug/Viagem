@@ -16,6 +16,8 @@ const km = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat 
   const bloco = require('./bloco.js')(), semMapa = r => r.abort();
   const mapaFalso = r => { const u = r.request().url(); return /planet$/.test(u) ? r.fulfill({ json: { tilejson: '3.0.0', tiles: ['https://tiles.openfreemap.org/teste/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 14 } }) : /teste\/14\//.test(u) ? r.fulfill({ body: bloco, contentType: 'application/x-protobuf' }) : r.fulfill({ status: 204 }); };
   await ctx.route(/openfreemap/, mapaFalso);
+  let semCambio = false; const cotacao = r => semCambio ? r.abort() : r.fulfill({ json: { rates: { BRL: 0.04 }, time_last_update_unix: 1798243200 } });
+  await ctx.route(/er-api|frankfurter/, cotacao);
   await p.route(/overpass/, r => {
     const q = new URLSearchParams(r.request().postData()).get('data'); consultas.push(q);
     if (falhar) return r.fulfill({ status: 504 });
@@ -91,20 +93,35 @@ const km = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat 
   assert.deepEqual({ ...depois, compras: depois.compras.slice(0, 3) }, antes); assert.deepEqual(depois.compras.slice(3).map(c => c.loja), ['Daiso', 'Daikoku Drug']);
   await p.fill('#colar', soCompras); await p.click('#btn-colar'); await p.getByText('já estavam').waitFor(); assert.equal(await p.locator('#compras li').count(), 5);
   await p.fill('#colar', '{"compras":[]}'); await p.click('#btn-colar'); await p.getByText('Nada foi alterado').waitFor(); assert.equal(await p.locator('#compras li').count(), 5);
+  // na loja: conversor nos dois sentidos, cotação própria e sem internet
+  await p.click('[data-ir=loja]'); await p.getByText('1.000 ienes = R$ 40,00').waitFor();
+  await p.locator('#v-iene').pressSequentially('12500'); assert.equal(await p.inputValue('#v-iene'), '12.500'); assert.equal(await p.inputValue('#v-real'), '500,00'); assert.match(await p.textContent('#v-cartao'), /517,50/); await foto('loja');
+  for (const [t, i] of [['1.234,50', '30.863'], ['12.50', '313'], ['1.000', '25.000'], ['', '']]) { await p.fill('#v-real', t); assert.equal(await p.inputValue('#v-iene'), i, t); }
+  await p.click('#v-cotacao'); await p.fill('#v-taxa', '4'); await p.click('#form-cotacao button'); await p.getByText('Confira o valor').waitFor();
+  await p.fill('#v-taxa', '50'); await p.click('#form-cotacao button'); await p.reload(); await p.click('[data-ir=loja]'); await p.getByText('Cotação que você digitou').waitFor();
+  await p.click('#v-cotacao'); semCambio = true; await p.click('#btn-cotacao-auto'); await p.getByText('Não consegui buscar a cotação').waitFor(); assert.match(await p.textContent('#v-cotacao'), /50,00/);
+  semCambio = false; await p.click('#btn-cotacao-auto'); await p.getByText('1.000 ienes = R$ 40,00').waitFor(); await p.click('#v-cotacao');
+  // guia: partes, busca e tela para mostrar ao vendedor
+  await p.click('[data-pt="Posso provar?"]'); assert.equal(await p.textContent('#mostrar-jp'), '試着してもいいですか？'); await foto('mostrar'); await p.click('#mostrar button');
+  for (const k of ['rotulos', 'produtos', 'regras']) { await p.click(`[data-parte=${k}]`); await foto(k); const y = await p.locator('#guia').evaluate(e => e.getBoundingClientRect().top - document.querySelector('#partes').getBoundingClientRect().bottom); assert(Math.abs(y) < 12, `${k} não abre no começo: ${y}`); }
+  await p.fill('#q-guia', '詰め替え'); assert.equal(await p.locator('#guia .cartao').count(), 2); await p.fill('#q-guia', 'xyz'); await p.getByText('Não achei no guia').waitFor();
+  await p.fill('#q-guia', 'melano'); await p.click('#guia .cartao'); assert.equal(await p.textContent('#mostrar-jp'), 'メラノCCはありますか？'); await p.click('#mostrar button');
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   // longe do Japão
   await ctx.setGeolocation({ latitude: -23.55, longitude: -46.63 }); await p.click('[data-ir=mapa]'); await p.click('#btn-local'); await p.getByText('Você está a').waitFor();
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   await p.setViewportSize({ width: 340, height: 600 }); await foto('pequeno');
   assert.deepEqual(erros, []);
   // sem internet, com o app já aberto uma vez
-  const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }), q = await c2.newPage(); await c2.route(/openfreemap/, mapaFalso);
+  const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }), q = await c2.newPage(); await c2.route(/openfreemap/, mapaFalso); await c2.route(/er-api|frankfurter/, cotacao);
   await q.goto(url); await q.evaluate(() => navigator.serviceWorker.ready); await q.waitForTimeout(500); await c2.setOffline(true); await q.reload();
   assert.equal(await q.locator('.cid').textContent(), 'Tóquio');
+  await q.click('[data-cidade=toquio]'); await q.click('[data-ir=loja]'); await q.fill('#v-iene', '1000'); assert.equal(await q.inputValue('#v-real'), '40,00'); assert(await q.locator('#guia .cartao').count() > 30);
   // mapa 3D: só os prédios das lojas da lista ficam em destaque
   const dados = { aqui: { cidade: 'shibuya' }, dias: [], compras: [{ id: 'a', item: 'Kit Kat', loja: 'Don Quijote', nota: '', ok: false }], cidades: [], extras: {}, vistos: {} };
   const abrir = async rota => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), g = await c.newPage(); g.on('pageerror', e => erros.push(e.message));
-    await c.route(/openfreemap/, mapaFalso); await c.route(/tile\.openstreetmap/, semMapa); await c.route(/overpass/, r => r.fulfill({ json: { elements: [{ lat: 35.6595, lon: 139.6980, tags: { name: 'Don Quijote' } }] } })); if (rota) await c.route(rota, semMapa);
+    await c.route(/openfreemap/, mapaFalso); await c.route(/er-api|frankfurter/, cotacao); await c.route(/tile\.openstreetmap/, semMapa); await c.route(/overpass/, r => r.fulfill({ json: { elements: [{ lat: 35.6595, lon: 139.6980, tags: { name: 'Don Quijote' } }] } })); if (rota) await c.route(rota, semMapa);
     await g.addInitScript(d => { localStorage.viagem ||= d; }, JSON.stringify(dados)); await g.goto(url); return g;
   };
   const acesos = (g, n) => g.waitForFunction(n => predios?.estado?.acesos === n && predios.estado.predios > 100, n);

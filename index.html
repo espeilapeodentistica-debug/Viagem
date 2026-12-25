@@ -54,6 +54,31 @@
     <ul id="compras"></ul>
   </section>
 
+  <section id="aba-loja" aria-label="Na loja" hidden>
+    <div id="conversor">
+      <div class="valores">
+        <label for="v-iene">Ienes (¥)</label><label for="v-real">Reais (R$)</label>
+        <input id="v-iene" inputmode="numeric" autocomplete="off" placeholder="0">
+        <input id="v-real" inputmode="decimal" autocomplete="off" placeholder="0,00">
+      </div>
+      <p id="v-cartao" aria-live="polite"></p>
+      <details id="mudar-cotacao">
+        <summary id="v-cotacao"></summary>
+        <form id="form-cotacao" class="linha">
+          <label for="v-taxa">Quanto custam 1.000 ienes, em reais</label>
+          <input id="v-taxa" inputmode="decimal" autocomplete="off" required>
+          <button type="submit">Usar</button>
+        </form>
+        <button id="btn-cotacao-auto" type="button" hidden>Voltar para a cotação do dia</button>
+      </details>
+      <p id="msg-cotacao" class="aviso" role="status" hidden></p>
+    </div>
+    <form id="form-guia"><label for="q-guia">Procurar no guia</label><input id="q-guia" type="search" placeholder="refil, tamanho, 詰め替え" autocomplete="off" enterkeyhint="search"></form>
+    <div id="partes" class="fichas" role="group" aria-label="Partes do guia"></div>
+    <div id="guia"></div>
+    <p id="fontes"></p>
+  </section>
+
   <section id="aba-roteiro" aria-label="Roteiro" hidden>
     <p class="explica">Opcional. Para usar o mapa, basta tocar no nome da cidade, no alto da tela. Aqui você pode anotar os dias, se quiser planejar.</p>
     <form id="form-dia">
@@ -86,6 +111,7 @@
 <nav aria-label="Seções">
   <button type="button" data-ir="mapa" aria-current="page"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>Mapa</button>
   <button type="button" data-ir="compras"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6.500a3 3 0 0 1 6 0V8"/></svg>Compras<span id="selo" hidden></span></button>
+  <button type="button" data-ir="loja"><svg viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/></svg>Na loja</button>
   <button type="button" data-ir="roteiro"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.500h16M8.500 3.500V7M15.500 3.500V7"/></svg>Roteiro</button>
 </nav>
 
@@ -101,9 +127,18 @@
   <button id="btn-fechar" type="button">Fechar</button>
 </dialog>
 
+<dialog id="mostrar" aria-label="Mostrar ao vendedor">
+  <p id="mostrar-jp" lang="ja"></p>
+  <p id="mostrar-som"></p>
+  <p id="mostrar-pt"></p>
+  <button type="button">Fechar</button>
+</dialog>
+
 <script src="vendor/maplibre-gl.js"></script>
 <script src="data.js"></script>
 <script src="estilo.js"></script>
 <script src="app.js"></script>
+<script src="guia.js"></script>
+<script src="loja.js"></script>
 </body>
 </html>

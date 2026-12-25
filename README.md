@@ -4,6 +4,7 @@ App para usar no celular durante a viagem: mapa da cidade escolhida com a sua lo
 
 - **Mapa**: toque no nome da cidade para escolher outra, da lista ou de qualquer lugar do Japão. Alguns bairros, como Arashiyama e Shibuya, têm mapa próprio. O app abre na última escolhida, com os lugares em ordem de distância. A vista 3D destaca em laranja os prédios das lojas da lista de compras; o botão "Ver em 2D" mostra o mapa plano.
 - **Compras**: para cada item com loja, procura a loja na cidade escolhida e mostra a mais próxima.
+- **Na loja**: conversor de ienes para reais, frases em japonês para mostrar ao vendedor, rótulos, produtos conhecidos e regras do tax free. Funciona sem internet, com a última cotação guardada.
 - **Roteiro**: opcional, para anotar dias e cidades.
 
 São arquivos estáticos, sem compilação. Para testar no computador: `python3 -m http.server` e abra `http://localhost:8000`. No celular, a localização só funciona em um endereço `https`.
@@ -12,4 +13,4 @@ O roteiro e as compras ficam guardados só no aparelho. Em Roteiro, "Cópia dos 
 
 Teste: `node testes/teste.js` (precisa do Playwright; as respostas da internet são simuladas).
 
-Mapa: MapLibre, three.js, OpenFreeMap e OpenStreetMap. Os prédios em 3D ficam em `mapa3d.js`. Quando o mapa não informa a altura, ela é estimada, e os prédios em destaque aparecem mais altos que o real. `vendor/three.js` é um recorte do three.js 0.188.0, só com as partes importadas em `mapa3d.js`. Buscas: Overpass e Nominatim.
+Mapa: MapLibre, three.js, OpenFreeMap e OpenStreetMap. Os prédios em 3D ficam em `mapa3d.js`. Quando o mapa não informa a altura, ela é estimada, e os prédios em destaque aparecem mais altos que o real. `vendor/three.js` é um recorte do three.js 0.188.0, só com as partes importadas em `mapa3d.js`. Buscas: Overpass e Nominatim. Cotação: Exchange Rate API, com Frankfurter de reserva. O conteúdo do guia fica em `guia.js`.
