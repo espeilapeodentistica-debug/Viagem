@@ -29,10 +29,18 @@ async function desenharCodigo(p, n, tipo) {
   await ctx.route(/openfreemap/, mapaFalso);
   let semCambio = false; const cotacao = r => semCambio ? r.abort() : r.fulfill({ json: { rates: { BRL: 0.04 }, time_last_update_unix: 1798243200 } });
   await ctx.route(/er-api|frankfurter/, cotacao);
+  // previsão de 16 dias a partir de hoje no Japão; chuva(dia, hora) diz a chance
+  const tempo = (chuva = () => 5, inicio = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10)) => r => {
+    const ds = Array.from({ length: 16 }, (_, i) => new Date(Date.parse(inicio) + i * 864e5).toISOString().slice(0, 10)), hs = ds.flatMap((_, i) => Array.from({ length: 24 }, (_, h) => chuva(i, h)));
+    return r.fulfill({ json: { daily: { time: ds, weather_code: ds.map(() => 1), temperature_2m_max: ds.map((_, i) => 11.4 + i), temperature_2m_min: ds.map((_, i) => 2.6 + i) }, hourly: { precipitation_probability: hs, weather_code: hs.map(c => c >= 50 ? 61 : 1) } } });
+  };
+  await ctx.route(/open-meteo/, tempo());
+  // serviços em volta de Asakusa: o que está a mais de 600 m só vem na segunda busca
+  const servicos = q => [...[[.0010, { amenity: 'toilets', access: 'customers' }], [.0005, { shop: 'convenience', name: 'ローソン', opening_hours: '24/7' }], [.0020, { shop: 'convenience', name: 'セブン-イレブン' }], [.00205, { amenity: 'atm', operator: 'セブン銀行' }], [.0010, { amenity: 'atm', operator: 'みずほ銀行' }], [.0030, { amenity: 'pharmacy', name: 'さくら薬局', dispensing: 'yes' }]].filter(([, t]) => /shop=convenience/.test(q) || /toilets|pharmacy/.test(t.amenity)), ...(/around:600/.test(q) ? [] : [[.0100, { amenity: 'toilets', opening_hours: 'Mo-Su 09:00-17:00' }], [.0090, { shop: 'chemist', name: 'マツモトキヨシ' }]])].map(([d, tags]) => ({ lat: 35.71 + d, lon: 139.795, tags }));
   await p.route(/overpass/, r => {
     const q = new URLSearchParams(r.request().postData()).get('data'); consultas.push(q);
     if (falhar) return r.fulfill({ status: 504 });
-    const e = /ドン/.test(q) ? [{ lat: 35.7118, lon: 139.7930, tags: { name: 'ドン・キホーテ 浅草店', 'name:en': 'Don Quijote Asakusa' } }, { center: { lat: 35.6595, lon: 139.6980 }, tags: { name: 'MEGAドン・キホーテ 渋谷本店' } }] : /マツモト/.test(q) ? [{ lat: 35.6720, lon: 139.7650, tags: { name: 'マツモトキヨシ 銀座店' } }] : /convenience/.test(q) ? [{ lat: 35.7103, lon: 139.7955, tags: { name: 'セブン-イレブン' } }] : [];
+    const e = /amenity=toilets/.test(q) ? servicos(q) : /ドン/.test(q) ? [{ lat: 35.7118, lon: 139.7930, tags: { name: 'ドン・キホーテ 浅草店', 'name:en': 'Don Quijote Asakusa' } }, { center: { lat: 35.6595, lon: 139.6980 }, tags: { name: 'MEGAドン・キホーテ 渋谷本店' } }] : /マツモト/.test(q) ? [{ lat: 35.6720, lon: 139.7650, tags: { name: 'マツモトキヨシ 銀座店' } }] : /railway=station/.test(q) ? [{ lat: 35.7103, lon: 139.7955, tags: { name: '浅草', 'name:en': 'Asakusa', opening_hours: 'Mo-Fr 05:00-24:00' } }] : [];
     r.fulfill({ json: { elements: e } });
   });
   await p.route(/nominatim/, r => r.fulfill({ json: /Kyoto|Atlantida/.test(r.request().url()) ? (/Kyoto/.test(r.request().url()) ? [{ osm_id: 5, name: 'Kyoto', lat: '35.0116', lon: '135.7681', display_name: 'Kyoto, Japan' }] : []) : /Matsumoto/.test(decodeURIComponent(r.request().url())) ? [{ osm_id: 7, name: 'Matsumoto', lat: '36.238', lon: '137.972', display_name: 'Matsumoto, Nagano' }] : [{ osm_id: 9, name: '<b>Kappabashi</b>', lat: '35.7142', lon: '139.7887', display_name: 'Kappabashi, Taito' }] }));
@@ -104,7 +112,20 @@ async function desenharCodigo(p, n, tipo) {
   { const e = await p.locator('.eu').boundingBox(), l = await p.locator('#lista-caixa').boundingBox(), t = await p.locator('#placa').boundingBox(); assert(e.y > t.y + t.height && e.y < l.y, 'a posição dela ficou atrás de um painel'); }
   assert(await p.evaluate(() => { const c = document.querySelector('.maplibregl-ctrl-attrib'), r = c.getBoundingClientRect(); return /OpenStreetMap/.test(c.textContent) && c.contains(document.elementFromPoint(r.right - 12, r.top + r.height / 2)); }), 'crédito do mapa coberto');
   await foto('mapa');
-  await p.click('[data-filtro="vivo:konbini"]'); await p.locator('#lugares').getByText('セブン').waitFor();
+  await p.click('[data-filtro="vivo:estacao"]'); await p.locator('#lugares').getByText('Horário: seg-sex 05:00-24:00.').waitFor();
+  // perto de mim: o mais próximo de cada serviço a partir dela, e tocar em um mostra só ele
+  const servico = k => p.locator(`[data-servico=${k}]`), lugares = () => p.locator('#lugares h3').allTextContents(), quatro = () => p.waitForFunction(() => document.querySelectorAll('#lugares [data-chave]').length === 4);
+  consultas = []; await p.click('[data-filtro=perto]'); await quatro(); await foto('perto');
+  for (const [k, t] of [['banheiro', 'Banheiro1,1 km'], ['konbini', 'Konbini60 m'], ['caixa', 'Caixa220 m'], ['farmacia', 'Farmácia1 km']]) assert.equal(await servico(k).textContent(), t);
+  assert.deepEqual(await lugares(), ['ローソン', 'セブン-イレブン', 'マツモトキヨシ', 'Banheiro público']); assert.match(await p.textContent('#lugares'), /Aberto 24 horas\..*Costuma aceitar cartão de fora do Japão/s);
+  assert.equal(consultas.length, 2); assert(consultas.every(q => q.includes('35.71000,139.79500'))); assert(!consultas[1].includes('convenience'), 'procurou de novo o que já tinha achado');
+  assert.deepEqual(await p.locator('.pino').evaluateAll(bs => bs.map(b => b.ariaLabel)), await lugares());
+  await servico('banheiro').click(); assert.equal(await servico('banheiro').getAttribute('aria-pressed'), 'true'); assert.deepEqual(await lugares(), ['Banheiro para clientes', 'Banheiro público']); assert.match(await p.textContent('#cabeca-lista'), /só os que atendem a todos/); assert.match(await p.textContent('#lugares'), /Só para clientes.*seg-dom 09:00-17:00/s); await foto('perto-banheiro');
+  await servico('caixa').click(); assert.deepEqual(await lugares(), ['セブン-イレブン'], 'caixa que não aceita cartão de fora, ou o mesmo caixa duas vezes'); await servico('caixa').click(); assert.equal((await lugares()).length, 4);
+  // andou 330 m: busca de novo sozinho; falha de internet: tentar de novo
+  consultas = []; await ctx.setGeolocation({ latitude: 35.7130, longitude: 139.7950 }); await p.waitForFunction(() => perto.de?.lat === 35.713); await quatro(); assert(consultas.length); await ctx.setGeolocation({ latitude: 35.7100, longitude: 139.7950 }); await p.waitForFunction(() => perto.de?.lat === 35.71 && !perto.estado);
+  falhar = true; await p.click('[data-filtro=perto]'); await p.locator('[data-perto-de-novo]').waitFor(); assert.equal(await servico('caixa').textContent(), 'Caixa–'); falhar = false; await p.click('[data-perto-de-novo]'); await quatro();
+  await p.click('[data-filtro=todos]'); assert.equal(await p.textContent('#cabeca-lista'), '');
   // lugar próprio; texto externo não vira HTML
   await p.fill('#novo-lugar', 'Kappabashi'); await p.click('#form-lugar button'); await p.click('[data-i="0"]');
   assert.equal(await p.locator('#lugares h3 b').count(), 0); assert.equal(await p.locator('[data-tirar]').count(), 1);
@@ -170,15 +191,40 @@ async function desenharCodigo(p, n, tipo) {
   await p.setViewportSize({ width: 340, height: 600 }); await foto('pequeno');
   assert.deepEqual(erros, []);
   // sem internet, com o app já aberto uma vez
-  const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }), q = await c2.newPage(); await c2.route(/openfreemap/, mapaFalso); await c2.route(/er-api|frankfurter/, cotacao);
+  const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }), q = await c2.newPage(); await c2.route(/openfreemap/, mapaFalso); await c2.route(/er-api|frankfurter/, cotacao); await c2.route(/open-meteo/, tempo());
   await q.goto(url); await q.evaluate(() => navigator.serviceWorker.ready); await q.waitForTimeout(500); await c2.setOffline(true); await q.reload();
   assert.equal(await q.locator('.cid').textContent(), 'Tóquio');
   await q.click('[data-cidade=toquio]'); await q.click('[data-ir=loja]'); await q.fill('#v-iene', '1000'); assert.equal(await q.inputValue('#v-real'), '40,00'); assert(await q.locator('#guia .cartao').count() > 30);
+  await q.click('[data-ir=mapa]'); assert.match(await q.textContent('.clima'), /° a .*Algumas nuvens/, 'sem internet, vale a última previsão');
+  // clima e lugares cobertos, com o celular no horário do Brasil e 9h30 de 30/12 no Japão
+  const cw = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', serviceWorkers: 'block' }), w = await cw.newPage(); w.on('pageerror', e => erros.push(e.message)); cw.setDefaultTimeout(6000);
+  const pedidos = [], chuvoso = tempo((d, h) => d === 0 && h >= 13 && h < 17 ? 80 : d === 3 ? 90 : 10, '2026-12-30'); let semClima = false;
+  await cw.route(/^https:/, r => r.abort()); await cw.route(/openfreemap/, mapaFalso); await cw.route(/open-meteo/, r => { pedidos.push(new URL(r.request().url()).searchParams); return semClima ? r.abort() : chuvoso(r); });
+  await cw.route(/overpass/, r => { const c = new URLSearchParams(r.request().postData()).get('data'); r.fulfill({ json: { elements: /aquarium/.test(c) ? [{ lat: 34.6860, lon: 135.8360, tags: { name: '奈良国立博物館', 'name:en': 'Nara National Museum', tourism: 'museum' } }] : /amenity=toilets/.test(c) ? [{ lat: 34.6851, lon: 135.8430, tags: { amenity: 'toilets' } }, { lat: 35.6815, lon: 139.7671, tags: { shop: 'convenience', name: 'ローソン' } }] : [] } }); });
+  await w.clock.setFixedTime('2026-12-30T00:30:00Z'); await w.addInitScript(d => { localStorage.viagem ||= d; }, JSON.stringify({ aqui: { cidade: 'toquio' }, dias: [{ id: 'n', data: '2027-01-02', cidade: 'nara', nota: '' }], compras: [], cidades: [], extras: {}, vistos: {} }));
+  const clima = t => w.locator('.clima', { hasText: t }).waitFor(), nomesW = () => w.locator('#lugares h3').allTextContents(), irPara = async c => { await w.click('[data-trocar]'); await w.click(`[data-cidade=${c}]`); };
+  const fotoW = n => fotos && w.screenshot({ path: path.join(fotos, `${n}.png`) });
+  await w.goto(url); await clima('Hoje, 3° a 11° Chuva à tarde (80%).'); assert.equal(await w.locator('.clima a[href="https://open-meteo.com/"]').count(), 1); await w.waitForTimeout(500); await fotoW('chuva');
+  const toquio = CIDADES.find(c => c.id === 'toquio'); assert(Math.abs(pedidos[0].get('latitude') - toquio.lat) < .001 && Math.abs(pedidos[0].get('longitude') - toquio.lon) < .001);
+  await w.click('[data-ir=compras]'); await w.click('[data-coberto]'); assert.equal(await w.locator('[data-filtro=coberto]').getAttribute('aria-pressed'), 'true'); assert((await nomesW()).includes('Tokyo Skytree')); await w.getByText('Entre 29/12 e 4/1').waitFor(); await fotoW('cobertos');
+  const conhecidos = new Set(CIDADES.flatMap(c => c.lugares.map(l => l[0]))); assert.deepEqual((await w.evaluate(() => Object.keys(COBERTOS))).filter(n => !conhecidos.has(n)), [], 'lugar coberto que não está em data.js');
+  // sem localização: serviços em volta do centro, e avisa
+  await w.click('[data-filtro=perto]'); await w.getByText('Sem a sua localização').waitFor(); await w.locator('#lugares').getByText('ローソン').waitFor(); assert.equal(await w.locator('[data-servico=farmacia]').textContent(), 'FarmáciaLonge');
+  await w.setViewportSize({ width: 340, height: 600 }); await w.waitForTimeout(300); await fotoW('pequeno-chuva'); assert.equal(await w.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('#placa,#lista-caixa')].some(x => x.scrollWidth > x.clientWidth)), false);
+  { const t = await w.locator('#placa').boundingBox(), l = await w.locator('#lista-caixa').boundingBox(); assert(l.y - t.y - t.height > 50, `sobra pouco mapa em tela pequena: ${l.y - t.y - t.height}`); } await w.setViewportSize({ width: 390, height: 844 });
+  // dia do roteiro: a previsão daquele dia; com poucos lugares prontos, completa com museus do mapa
+  await w.click('[data-ir=roteiro]'); await w.click('#dias [data-abrir]'); await clima('Sábado, 6° a 14° Chuva o dia todo (90%).'); await w.click('[data-coberto]'); await w.locator('#lugares').getByText('Nara National Museum').waitFor(); assert((await nomesW()).includes('Todai-ji'));
+  // à noite vale o dia seguinte; sem previsão, avisa e tenta de novo
+  await w.clock.setFixedTime('2026-12-30T13:00:00Z'); await irPara('toquio'); await clima('Amanhã, 4° a 12° Algumas nuvens.'); assert.equal(await w.locator('[data-coberto]').count(), 0);
+  semClima = true; await irPara('osaka'); await clima('Não consegui ver o clima agora.'); semClima = false; await w.click('[data-clima]'); await clima('Amanhã, 4° a 12°');
+  // em outra cidade do Japão, "Perto de mim" conta a partir dela, e os outros filtros a partir do centro
+  await cw.grantPermissions(['geolocation']); await cw.setGeolocation({ latitude: 34.6851, longitude: 135.8420 }); await irPara('toquio'); await w.click('[data-filtro=perto]'); await w.waitForFunction(() => /90 m/.test(document.querySelector('[data-servico=banheiro]').textContent)); assert(await w.locator('#aviso-local').isHidden());
+  await w.click('[data-filtro=todos]'); await w.getByText('Você está a').waitFor(); await cw.close();
   // mapa 3D: só os prédios das lojas da lista ficam em destaque
   const dados = { aqui: { cidade: 'shibuya' }, dias: [], compras: [{ id: 'a', item: 'Kit Kat', loja: 'Don Quijote', nota: '', ok: false }], cidades: [], extras: {}, vistos: {} };
   const abrir = async rota => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), g = await c.newPage(); g.on('pageerror', e => erros.push(e.message));
-    await c.route(/openfreemap/, mapaFalso); await c.route(/er-api|frankfurter/, cotacao); await c.route(/tile\.openstreetmap/, semMapa); await c.route(/overpass/, r => r.fulfill({ json: { elements: [{ lat: 35.6595, lon: 139.6980, tags: { name: 'Don Quijote' } }] } })); if (rota) await c.route(rota, semMapa);
+    await c.route(/openfreemap/, mapaFalso); await c.route(/er-api|frankfurter/, cotacao); await c.route(/open-meteo/, tempo()); await c.route(/tile\.openstreetmap/, semMapa); await c.route(/overpass/, r => r.fulfill({ json: { elements: [{ lat: 35.6595, lon: 139.6980, tags: { name: 'Don Quijote' } }] } })); if (rota) await c.route(rota, semMapa);
     await g.addInitScript(d => { localStorage.viagem ||= d; }, JSON.stringify(dados)); await g.goto(url); return g;
   };
   const acesos = (g, n) => g.waitForFunction(n => predios?.estado?.acesos === n && predios.estado.predios > 100, n);
