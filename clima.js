@@ -89,7 +89,7 @@ async function abrirCobertos() {
   const minha = museus;
   try {
     const r = await overpass(`nwr[tourism~"^(museum|aquarium)$"][name][wikidata](around:${c.raio},${c.lat},${c.lon});out center tags;`), prontos = cobertosProntos();
-    minha.itens = r.map(e => ({ nome: nomeOsm(e.t), tipo: 'live', rotulo: e.t.tourism === 'aquarium' ? 'Aquário' : 'Museu', lat: e.lat, lon: e.lon, dica: horarioOsm(e.t.opening_hours), chave: `v|${e.lat},${e.lon}` })).filter(l => !prontos.some(p => metros(p, l) < 150)).sort((a, b) => metros(c, a) - metros(c, b)).slice(0, 12);
+    minha.itens = r.map(e => ({ ...nomesOsm(e.t), tipo: 'live', rotulo: e.t.tourism === 'aquarium' ? 'Aquário' : 'Museu', lat: e.lat, lon: e.lon, dica: horarioOsm(e.t.opening_hours), chave: `v|${e.lat},${e.lon}` })).filter(l => !prontos.some(p => metros(p, l) < 150)).sort((a, b) => metros(c, a) - metros(c, b)).slice(0, 12);
     minha.estado = '';
   } catch { minha.estado = 'erro'; }
   if (minha === museus && filtro === 'coberto') desenharLugares();

@@ -18,18 +18,18 @@ const osmTem = (t, r) => ['name', 'name:en', 'brand', 'brand:en', 'operator', 'o
 
 // Cada leitor diz se um ponto do OpenStreetMap é aquele serviço. "reserva": só serve se não houver outro.
 const LEITORES = {
-  banheiro: t => t.amenity === 'toilets' && { nome: nomeOsm(t) || (t.access === 'customers' ? 'Banheiro para clientes' : 'Banheiro público'), reserva: t.access === 'customers', dicas: [t.access === 'customers' && 'Só para clientes.', t.fee === 'yes' && 'Pago.', t.wheelchair === 'yes' && 'Acessível.', t.changing_table === 'yes' && 'Tem trocador.', horarioOsm(t.opening_hours)] },
-  konbini: t => t.shop === 'convenience' && { nome: nomeOsm(t) || 'Konbini', dicas: [horarioOsm(t.opening_hours)] },
+  banheiro: t => t.amenity === 'toilets' && { ...nomesOsm(t, t.access === 'customers' ? 'Banheiro para clientes' : 'Banheiro público'), reserva: t.access === 'customers', dicas: [t.access === 'customers' && 'Só para clientes.', t.fee === 'yes' && 'Pago.', t.wheelchair === 'yes' && 'Acessível.', t.changing_table === 'yes' && 'Tem trocador.', horarioOsm(t.opening_hours)] },
+  konbini: t => t.shop === 'convenience' && { ...nomesOsm(t, 'Konbini'), dicas: [horarioOsm(t.opening_hours)] },
   caixa: t => {
-    if (t.shop === 'convenience') return osmTem(t, /セブン-?イレブン|7-?eleven|seven-?eleven/i) && { nome: nomeOsm(t), rede: 'seven', dicas: ['Caixa Seven Bank dentro da loja.', horarioOsm(t.opening_hours)] };
+    if (t.shop === 'convenience') return osmTem(t, /セブン-?イレブン|7-?eleven|seven-?eleven/i) && { ...nomesOsm(t), rede: 'seven', dicas: ['Caixa Seven Bank dentro da loja.', horarioOsm(t.opening_hours)] };
     if (t.amenity === 'atm' && osmTem(t, /セブン銀行|seven ?bank/i)) return { nome: 'Caixa Seven Bank', rede: 'seven', dicas: [horarioOsm(t.opening_hours)] };
     if (t.amenity === 'atm' && osmTem(t, /イオン銀行|aeon ?bank/i)) return { nome: 'Caixa Aeon Bank', rede: 'aeon', dicas: [horarioOsm(t.opening_hours)] };
-    if (t.amenity === 'post_office' || (t.amenity === 'atm' && osmTem(t, /ゆうちょ|郵便|japan post|post bank/i))) return { nome: t.amenity === 'atm' ? 'Caixa dos Correios' : nomeOsm(t) || 'Correios', rede: 'correios', dicas: ['Caixa dos Correios. Fecha à noite e, em agências pequenas, no fim de semana.', anoNovo() && 'No Ano Novo o horário muda, então prefira o Seven Bank.'] };
+    if (t.amenity === 'post_office' || (t.amenity === 'atm' && osmTem(t, /ゆうちょ|郵便|japan post|post bank/i))) return { ...(t.amenity === 'atm' ? { nome: 'Caixa dos Correios' } : nomesOsm(t, 'Correios')), rede: 'correios', dicas: ['Caixa dos Correios. Fecha à noite e, em agências pequenas, no fim de semana.', anoNovo() && 'No Ano Novo o horário muda, então prefira o Seven Bank.'] };
   },
   farmacia: t => {
     if (t.amenity !== 'pharmacy' && t.shop !== 'chemist') return;
     const receita = t.shop !== 'chemist' && !osmTem(t, /ドラッグ|くすり|drug|マツモト|matsumoto|ココカラ|cocokara|スギ|sugi|ツルハ|tsuruha|ウエルシア|welcia|キリン堂|トモズ|tomod/i) && (t.dispensing === 'yes' || osmTem(t, /薬局|調剤/));
-    return { nome: nomeOsm(t) || 'Farmácia', reserva: receita, dicas: [receita && 'Farmácia de receita.', horarioOsm(t.opening_hours)] };
+    return { ...nomesOsm(t, 'Farmácia'), reserva: receita, dicas: [receita && 'Farmácia de receita.', horarioOsm(t.opening_hours)] };
   },
 };
 
@@ -46,7 +46,7 @@ async function buscarPerto() {
       const buscas = [...new Set(faltam.flatMap(k => PERTO[k].busca))].map(b => `${b}(around:${raio},${o.lat.toFixed(5)},${o.lon.toFixed(5)});`);
       const r = await overpass(`(${buscas.join('')});out center tags;`); if (minha !== rodadaPerto) return;
       for (const k of faltam) {
-        const ls = r.flatMap(e => { const l = LEITORES[k](e.t); return l ? [{ nome: l.nome, reserva: !!l.reserva, rede: l.rede, dica: l.dicas.filter(Boolean).join(' '), tipo: 'live', rotulo: PERTO[k].rotulo || PERTO[k].nome, lat: e.lat, lon: e.lon, chave: `p|${k}|${e.lat},${e.lon}` }] : []; });
+        const ls = r.flatMap(e => { const l = LEITORES[k](e.t); return l ? [{ nome: l.nome, jp: l.jp, reserva: !!l.reserva, rede: l.rede, dica: l.dicas.filter(Boolean).join(' '), tipo: 'live', rotulo: PERTO[k].rotulo || PERTO[k].nome, lat: e.lat, lon: e.lon, chave: `p|${k}|${e.lat},${e.lon}` }] : []; });
         achados[k] = ls.filter((l, i) => !l.rede || !ls.some((x, j) => j < i && x.rede === l.rede && metros(x, l) < 40));   // a loja e o caixa dentro dela são um só
       }
       faltam = faltam.filter(k => !achados[k].some(l => !l.reserva)); if (!faltam.length) break;
