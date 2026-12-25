@@ -1,0 +1,8 @@
+{
+  // Publicação no Cloudflare: só arquivos estáticos, sem compilação.
+  "name": "viagem",
+  "compatibility_date": "2026-12-17",
+  "preview_urls": true,
+  "previews": {},
+  "assets": { "directory": "." }
+}
