@@ -1,0 +1,85 @@
+/* Visual inspirado nas placas de estação do Japão: branco, preto e a cor da linha (--cor). */
+:root{color-scheme:light;--tinta:#16181d;--cinza:#5b6069;--linha:#dfe2e6;--fundo:#f3f4f6;--cor:#6aa82e;--loja:#c2185b;--eu:#0b63e5}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--fundo);color:var(--tinta);font:16px/1.45 -apple-system,"Hiragino Sans",system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--eu);outline-offset:2px}
+
+#placa{background:#fff;padding:calc(env(safe-area-inset-top) + 8px) 0 0;text-align:center;flex:none}
+#placa .nome{display:block;width:100%;border:0;background:none;padding:0 16px 8px;line-height:1.1}
+#placa .jp{font-size:15px;font-weight:600;color:var(--cinza)}
+#placa .cid{display:block;font-size:27px;font-weight:800;letter-spacing:-.01em}
+#placa .quando{display:block;font-size:14px;color:var(--cinza);margin-top:4px}
+#placa .faixa{display:grid;grid-template-columns:1fr 26px 1fr;background:var(--cor);align-items:center;min-height:44px}
+#placa .faixa::before{content:"";grid-column:2;grid-row:1;width:26px;height:26px;background:#fff;border:6px solid var(--tinta)}
+#placa .faixa button{grid-row:1;border:0;background:none;color:#fff;font-weight:700;font-size:15px;min-height:44px;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #0007}
+#placa .ant{grid-column:1;text-align:left}#placa .prox{grid-column:3;text-align:right}
+
+main{flex:1;min-height:0;position:relative}
+main>section{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#aba-mapa{display:flex;flex-direction:column;overflow:hidden}
+#mapa-caixa{position:relative;flex:0 0 46%}
+#mapa{position:absolute;inset:0;background:#e6e9ec}
+#lista-caixa{flex:1;min-height:0;overflow-y:auto;padding-bottom:20px}
+.cheio #mapa-caixa{flex:1}.cheio #lista-caixa{display:none}
+.flutua{position:absolute;z-index:2;top:10px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;font-weight:700;box-shadow:0 1px 6px #0004}
+#btn-local{left:10px;color:var(--eu)}#btn-tamanho{right:10px}
+.sem-mapa{position:absolute;inset:auto 16px 16px;margin:0;background:#fff;padding:10px 14px;border-radius:8px}
+
+.fichas{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}
+.fichas button{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--linha);border-radius:22px;background:#fff;font-weight:600}
+.fichas button[aria-pressed=true]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+
+ul{list-style:none;margin:0;padding:0}
+#lugares>li,#compras>li,#dias>li,#achados-lugar>li{background:#fff;border-bottom:1px solid var(--linha);padding:12px 16px}
+#lugares .topo{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:baseline;width:100%;border:0;background:none;text-align:left;padding:0;min-height:44px}
+.ponto{width:12px;height:12px;background:var(--tinta);align-self:start;margin-top:5px}
+.ponto.comer{border-radius:50%;background:#d35400}.ponto.comprar{background:#6c3fb4;transform:rotate(45deg) scale(.85)}.ponto.loja{background:var(--loja);border-radius:50% 50% 50% 0;transform:rotate(-45deg)}.ponto.live{border-radius:50%;background:#008577}
+h3{margin:0;font-size:17px;line-height:1.25;font-weight:700}
+.dist{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+li p{margin:2px 0 0;color:var(--cinza)}
+li.visto h3{color:var(--cinza);text-decoration:line-through}
+li.ativo{box-shadow:inset 0 0 0 3px var(--cor)}
+.acoes{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:4px}
+.acoes a,.acoes button{display:inline-flex;align-items:center;min-height:44px;border:0;background:none;padding:0;color:var(--eu);font-weight:600;text-decoration:none}
+.vazio{padding:20px 16px;color:var(--cinza)}
+.aviso{margin:0;padding:12px 16px;background:#fff3cd;color:#4d3a00}
+.resumo{margin:0;padding:16px;font-size:19px;font-weight:700;line-height:1.3;background:#fff}
+
+form:not([method]){padding:14px 16px;display:grid;gap:4px}
+form.linha{grid-template-columns:1fr auto;gap:6px 8px}form.linha label{grid-column:1/-1}
+label{font-weight:600;font-size:15px;margin-top:6px}
+input,select,textarea{width:100%;min-height:46px;padding:8px 12px;border:1px solid #9aa0a8;border-radius:8px;background:#fff;-webkit-appearance:none;appearance:none}
+input[type=checkbox]{appearance:auto;-webkit-appearance:auto;width:26px;min-height:26px;height:26px;margin:0;accent-color:var(--tinta)}
+form button[type=submit],details button,dialog form>button{min-height:48px;border:0;border-radius:8px;background:var(--tinta);color:#fff;font-weight:700;padding:0 18px}
+#form-compra button,#form-dia button{margin-top:12px}
+#compras>li{display:grid;grid-template-columns:26px 1fr;gap:12px}
+#compras>li.ok h3{text-decoration:line-through;color:var(--cinza)}
+#compras h3 label{font:inherit;margin:0}
+.tem{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:6px;background:var(--loja);color:#fff;font-weight:700}
+.nao{display:block;margin-top:6px;color:var(--cinza)}
+#dias>li.hoje{box-shadow:inset 6px 0 0 var(--cor)}
+details{padding:14px 16px 40px;display:grid}details summary{min-height:44px;font-weight:700;display:flex;align-items:center}
+details label{display:block;margin:14px 0 4px}details button{margin-top:8px}
+
+nav{flex:none;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:1px solid var(--linha);padding-bottom:env(safe-area-inset-bottom)}
+nav button{position:relative;border:0;background:none;min-height:56px;font-size:13px;font-weight:600;color:var(--cinza);display:grid;justify-items:center;align-content:center;gap:2px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linejoin:round}
+nav button[aria-current]{color:var(--tinta);box-shadow:inset 0 4px 0 var(--cor)}
+#selo{position:absolute;top:7px;left:calc(50% + 8px);min-width:20px;padding:0 5px;border-radius:10px;background:var(--loja);color:#fff;font-size:13px;line-height:20px}
+
+dialog{border:0;border-radius:14px;padding:18px;width:min(92vw,420px);max-height:80vh}dialog::backdrop{background:#0008}
+dialog form{display:grid;gap:12px}dialog h2{margin:0;font-size:20px}
+#escolha-lista{max-height:52vh;overflow-y:auto}
+#escolha-lista button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:48px;align-items:center;border:0;border-bottom:1px solid var(--linha);background:none;text-align:left;font-weight:600}
+#escolha-lista button span{color:var(--cinza);font-weight:400}
+
+.pino{width:30px;height:30px;border:2px solid #fff;background:var(--tinta);box-shadow:0 1px 4px #0006;padding:0;border-radius:6px;cursor:pointer}
+.pino.comer{border-radius:50%;background:#d35400}.pino.comprar{background:#6c3fb4}.pino.loja{background:var(--loja);border-radius:50%;width:34px;height:34px}.pino.live{background:#008577;border-radius:50%;width:24px;height:24px}
+.pino{display:grid;place-items:center;color:#fff;font:700 14px/1 system-ui}
+.pino.ativo{outline:4px solid var(--cor);z-index:3}.pino.visto{opacity:.5}
+.eu{width:22px;height:22px;border-radius:50%;background:var(--eu);border:4px solid #fff;box-shadow:0 0 0 8px #0b63e533,0 1px 4px #0006}
+@media(min-width:800px){#aba-mapa{flex-direction:row-reverse}#mapa-caixa{flex:1}#lista-caixa{flex:0 0 380px}}

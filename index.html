@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Viagem Japão</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Japão">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-aba="mapa">
+<header id="placa" aria-live="polite"></header>
+
+<main>
+  <section id="aba-mapa" aria-label="Mapa">
+    <div id="mapa-caixa">
+      <div id="mapa"></div>
+      <button id="btn-local" class="flutua" type="button">Onde estou</button>
+      <button id="btn-tamanho" class="flutua" type="button" aria-pressed="false">Ampliar</button>
+    </div>
+    <div id="lista-caixa">
+      <p id="aviso-local" class="aviso" hidden></p>
+      <div id="filtros" class="fichas" role="group" aria-label="Filtrar lugares"></div>
+      <ul id="lugares"></ul>
+      <form id="form-lugar" class="linha">
+        <label for="novo-lugar">Adicionar um lugar nesta cidade</label>
+        <input id="novo-lugar" type="search" placeholder="Nome do lugar" autocomplete="off" required>
+        <button type="submit">Buscar</button>
+      </form>
+      <ul id="achados-lugar"></ul>
+    </div>
+  </section>
+
+  <section id="aba-compras" aria-label="Compras" hidden>
+    <p id="resumo-compras" class="resumo"></p>
+    <form id="form-compra">
+      <label for="c-item">O que comprar</label>
+      <input id="c-item" autocomplete="off" required>
+      <label for="c-loja">Loja (escolha ou escreva)</label>
+      <input id="c-loja" list="lojas" autocomplete="off">
+      <datalist id="lojas"></datalist>
+      <label for="c-nota">Observação (cor, tamanho, preço)</label>
+      <input id="c-nota" autocomplete="off">
+      <button type="submit">Adicionar à lista</button>
+    </form>
+    <ul id="compras"></ul>
+  </section>
+
+  <section id="aba-roteiro" aria-label="Roteiro" hidden>
+    <form id="form-dia">
+      <label for="d-data">Dia</label>
+      <input id="d-data" type="date" required>
+      <label for="d-cidade">Cidade do passeio</label>
+      <select id="d-cidade"></select>
+      <div id="outra-cidade" hidden>
+        <label for="d-outra">Nome da cidade</label>
+        <input id="d-outra" autocomplete="off">
+      </div>
+      <label for="d-nota">Observação</label>
+      <input id="d-nota" autocomplete="off">
+      <button type="submit">Adicionar ao roteiro</button>
+      <p id="msg-dia" class="aviso" hidden></p>
+    </form>
+    <ul id="dias"></ul>
+    <details>
+      <summary>Cópia dos meus dados</summary>
+      <p>O roteiro e as compras ficam guardados só neste celular. Copie o texto e guarde em uma nota, ou cole aqui um texto salvo para recuperar.</p>
+      <button id="btn-copiar" type="button">Copiar meus dados</button>
+      <label for="colar">Texto salvo</label>
+      <textarea id="colar" rows="4"></textarea>
+      <button id="btn-colar" type="button">Usar este texto</button>
+      <p id="msg-dados" class="aviso" hidden></p>
+    </details>
+  </section>
+</main>
+
+<nav aria-label="Seções">
+  <button type="button" data-ir="mapa" aria-current="page"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>Mapa</button>
+  <button type="button" data-ir="compras"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6.500a3 3 0 0 1 6 0V8"/></svg>Compras<span id="selo" hidden></span></button>
+  <button type="button" data-ir="roteiro"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.500h16M8.500 3.500V7M15.500 3.500V7"/></svg>Roteiro</button>
+</nav>
+
+<dialog id="escolha"><form method="dialog"><h2>Trocar de cidade</h2><div id="escolha-lista"></div><button value="">Fechar</button></form></dialog>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+// Testa o app em tamanho de celular, com respostas de internet simuladas.
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
+const { CIDADES } = require('../data.js');
+const raiz = path.join(__dirname, '..'), fotos = process.env.FOTOS;
+const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const srv = http.createServer((q, r) => { const f = path.join(raiz, q.url === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': tipos[path.extname(f)] || 'text/plain' }); r.end(b); }); });
+const km = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat * Math.PI / 180)) * 111;
+(async () => {
+  for (const c of CIDADES) for (const l of c.lugares) assert(km(c, { lat: l[2], lon: l[3] }) < 40, `${l[0]} longe de ${c.nome}`);
+  await new Promise(r => srv.listen(0, r));
+  const url = `http://localhost:${srv.address().port}/`, b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', geolocation: { latitude: 35.7100, longitude: 139.7950 }, permissions: ['geolocation'] });
+  ctx.setDefaultTimeout(6000); const p = await ctx.newPage(), erros = []; let falhar = false, consultas = [];
+  p.on('pageerror', e => erros.push(e.message));
+  await p.route(/openfreemap/, r => r.fulfill({ json: { version: 8, sources: {}, layers: [{ id: 'f', type: 'background', paint: { 'background-color': '#dfe8dc' } }] } }));
+  await p.route(/overpass/, r => {
+    const q = new URLSearchParams(r.request().postData()).get('data'); consultas.push(q);
+    if (falhar) return r.fulfill({ status: 504 });
+    const e = /ドン/.test(q) ? [{ lat: 35.7118, lon: 139.7930, tags: { name: 'ドン・キホーテ 浅草店', 'name:en': 'Don Quijote Asakusa' } }, { center: { lat: 35.6595, lon: 139.6980 }, tags: { name: 'MEGAドン・キホーテ 渋谷本店' } }] : /convenience/.test(q) ? [{ lat: 35.7103, lon: 139.7955, tags: { name: 'セブン-イレブン' } }] : [];
+    r.fulfill({ json: { elements: e } });
+  });
+  await p.route(/nominatim/, r => r.fulfill({ json: /Matsumoto/.test(decodeURIComponent(r.request().url())) ? [{ osm_id: 7, name: 'Matsumoto', lat: '36.238', lon: '137.972', display_name: 'Matsumoto, Nagano' }] : [{ osm_id: 9, name: '<b>Kappabashi</b>', lat: '35.7142', lon: '139.7887', display_name: 'Kappabashi, Taito' }] }));
+  const foto = n => fotos && p.screenshot({ path: path.join(fotos, `${n}.png`) });
+  await p.goto(url);
+  assert.equal(await p.locator('.cid').textContent(), 'Tóquio');
+  // roteiro: ontem Osaka, hoje Tóquio, amanhã Quioto, depois cidade fora da lista
+  const data = n => new Date(Date.now() + 9 * 36e5 + n * 864e5).toISOString().slice(0, 10);
+  await p.click('[data-ir=roteiro]');
+  for (const [n, c] of [[1, 'quioto'], [0, 'toquio'], [-1, 'osaka'], [2, 'outra']]) {
+    await p.fill('#d-data', data(n)); await p.selectOption('#d-cidade', c);
+    if (c === 'outra') await p.fill('#d-outra', 'Matsumoto');
+    const antes = await p.locator('#dias [data-id]').count();
+    await p.click('#form-dia [type=submit]'); await p.waitForFunction(a => document.querySelectorAll('#dias [data-id]').length > a, antes);
+  }
+  assert.match(await p.locator('.quando').textContent(), /^Hoje/); assert.match(await p.locator('.prox').textContent(), /Quioto/); assert.match(await p.locator('.ant').textContent(), /Osaka/);
+  await foto('roteiro');
+  // compras
+  await p.click('[data-ir=compras]');
+  for (const [i, l, o] of [['Kit Kat de matcha', 'Don Quijote', '3 pacotes'], ['Caneta', 'Loja "X" (a.b)', ''], ['Leque', '', '']]) { await p.fill('#c-item', i); await p.fill('#c-loja', l); await p.fill('#c-nota', o); await p.click('#form-compra [type=submit]'); }
+  await p.getByText('Não achei esta loja').waitFor();
+  assert.match(await p.locator('.tem').textContent(), /Tem em Tóquio/); assert.equal(await p.locator('#selo').textContent(), '1');
+  assert(consultas.some(q => q.includes('Loja \\"X\\" \\\\(a\\\\.b\\\\)')), 'nome de loja sem escape');
+  await foto('compras');
+  // mapa e localização
+  await p.click('[data-ver-loja]'); assert.match(await p.locator('#lugares li.ativo').textContent(), /Asakusa/);
+  await p.click('[data-filtro=todos]'); await p.click('#btn-local'); await p.locator('.eu').waitFor(); await p.waitForTimeout(800);
+  const nomes = await p.locator('#lugares h3').allTextContents();
+  assert(nomes.indexOf('Senso-ji') < nomes.indexOf('Tokyo Tower')); assert.match(nomes[0], /Quijote/); assert(await p.locator('#aviso-local').isHidden());
+  await foto('mapa');
+  await p.click('[data-filtro="vivo:konbini"]'); await p.getByText('セブン').waitFor();
+  // lugar próprio; texto externo não vira HTML
+  await p.fill('#novo-lugar', 'Kappabashi'); await p.click('#form-lugar button'); await p.click('[data-i="0"]');
+  assert.equal(await p.locator('#lugares h3 b').count(), 0); assert.equal(await p.locator('[data-tirar]').count(), 1);
+  // trocar de dia, falha de internet, cidade sem lugares prontos
+  falhar = true; await p.click('.prox'); assert.equal(await p.locator('.cid').textContent(), 'Quioto');
+  await p.click('[data-ir=compras]'); await p.getByText('Não consegui verificar').first().waitFor();
+  falhar = false; await p.locator('[data-repetir]').first().click(); await p.locator('.tem').waitFor();
+  await p.click('.prox'); assert.equal(await p.locator('.cid').textContent(), 'Matsumoto');
+  // guarda depois de fechar; cópia e recuperação
+  await p.reload(); assert.equal(await p.locator('.cid').textContent(), 'Tóquio'); assert.equal(await p.locator('#compras li').count(), 3);
+  const copia = await p.evaluate(() => localStorage.viagem); await p.evaluate(() => localStorage.clear()); await p.reload();
+  await p.click('[data-ir=roteiro]'); await p.click('#aba-roteiro summary'); await p.fill('#colar', 'oi'); await p.click('#btn-colar'); await p.getByText('Nada foi alterado').waitFor();
+  await p.fill('#colar', copia); await p.click('#btn-colar'); assert.equal(await p.locator('#dias [data-id]').count(), 4);
+  // longe do Japão
+  await ctx.setGeolocation({ latitude: -23.55, longitude: -46.63 }); await p.click('[data-ir=mapa]'); await p.click('#btn-local'); await p.getByText('Você está a').waitFor();
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await p.setViewportSize({ width: 340, height: 600 }); await foto('pequeno');
+  assert.deepEqual(erros, []);
+  // sem internet, com o app já aberto uma vez
+  const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }), q = await c2.newPage();
+  await q.goto(url); await q.evaluate(() => navigator.serviceWorker.ready); await q.waitForTimeout(500); await c2.setOffline(true); await q.reload();
+  assert.equal(await q.locator('.cid').textContent(), 'Tóquio');
+  await b.close(); srv.close(); console.log('Tudo certo');
+})().catch(e => { console.error(e); process.exit(1); });
