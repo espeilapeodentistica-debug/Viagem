@@ -60,7 +60,7 @@ li.ativo{background:var(--amarelo)}
 .acoes a,.acoes button{display:inline-flex;align-items:center;min-height:44px;border:0;background:none;padding:0;color:var(--link);font-weight:600;text-decoration:none}
 .vazio{padding:20px 16px;color:var(--cinza)}
 .aviso{margin:0;padding:12px 16px;background:var(--lavanda);color:var(--tinta);border-radius:16px}
-#aviso-local{margin:12px 12px 0}
+#aviso-local,#sem-rede{margin:12px 12px 0}
 .resumo{margin:0;padding:8px 8px 16px;font:400 22px/1.45 var(--mao);-webkit-text-stroke:.35px}
 
 form:not([method]){padding:14px 16px;display:grid;gap:4px}
@@ -106,6 +106,12 @@ form button[type=submit],:where(#aba-roteiro,#conversor) details button{min-heig
 :where(#aba-roteiro,#conversor) details{padding:14px 16px;display:grid}:where(#aba-roteiro,#conversor) summary{min-height:44px;font-weight:700;display:flex;align-items:center}
 :where(#aba-roteiro,#conversor) details label{display:block;margin:14px 0 4px}:where(#aba-roteiro,#conversor) details button{margin-top:8px}
 .explica{margin:0;padding:4px 8px 14px;color:var(--cinza)}
+
+/* Mapas para usar sem internet */
+#mapas-caixa{display:grid;gap:10px;margin-bottom:14px;padding:16px;background:var(--papel);border-radius:22px;box-shadow:0 4px 16px #4a2e2712}
+#mapas-caixa h2{display:flex;align-items:center;gap:10px;margin:0;font:600 22px/1.2 var(--titulo)}#mapas-caixa h2 .ic{width:32px;height:32px}#mapas-caixa li .ic{width:28px;height:28px;stroke-width:2.100}#mapas-caixa p{margin:0;color:var(--cinza)}#mapas-caixa .aviso{margin-top:8px;color:var(--tinta)}
+#mapas-caixa li{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:0 12px;padding:8px 0;border-top:1px solid var(--linha)}#mapas-caixa .acoes{gap:0 16px;justify-content:end}
+#mapas-caixa progress,#mapas-caixa li>.aviso{grid-column:1/-1}#mapas-caixa progress{display:block;width:100%;height:10px;margin:4px 0;accent-color:var(--acao)}
 
 /* Viagem em família */
 #familia-caixa{display:grid;gap:10px;margin-bottom:14px;padding:16px;background:var(--papel);border-radius:22px;box-shadow:0 4px 16px #4a2e2712}
