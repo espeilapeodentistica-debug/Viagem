@@ -82,10 +82,11 @@ const itensDaMala = g => [...MALA.find(([id]) => id === g)[3].map(([id, texto, d
 const itemDaMala = i => `<li data-item="${esc(i.id)}"><label class="marca"><input type="checkbox"${mala.ok[i.id] ? ' checked' : ''}><span>${esc(i.texto)}${i.dica ? `<small>${esc(i.dica)}</small>` : ''}</span></label>
   <button type="button" data-tirar-item aria-label="Tirar da lista: ${esc(i.texto)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>${i.link ? `<a href="${esc(i.link[1])}" target="_blank" rel="noopener">${esc(i.link[0])}</a>` : ''}</li>`;
 
+for (const [g, , desenho] of MALA) ICONES[`mala: ${g}`] = desenho;
 function desenharMala() {
   const abertos = [...document.querySelectorAll('#grupos-mala details[open]')].map(d => d.dataset.grupo);
-  $('#grupos-mala').innerHTML = MALA.map(([g, nome, [forma, cor]]) => `<details data-grupo="${g}"${abertos.includes(g) ? ' open' : ''}>
-    <summary><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="${tracar(forma)}"/><path d="${tracar(cor)}"/></svg><span>${nome}</span><b></b></summary>
+  $('#grupos-mala').innerHTML = MALA.map(([g, nome]) => `<details data-grupo="${g}"${abertos.includes(g) ? ' open' : ''}>
+    <summary>${icone(`mala: ${g}`)}<span>${nome}</span><b></b></summary>
     <ul>${itensDaMala(g).map(itemDaMala).join('')}</ul>
     <form><input aria-label="Novo item em ${nome}" placeholder="Outro item" maxlength="120" autocomplete="off" required><button type="submit">Adicionar</button></form></details>`).join('');
   marcarFeitos(); contarMala();

@@ -55,7 +55,7 @@ function climaPlaca() {
   const g = climaGuardado()[atual.id], q = diaDoClima(), d = g?.dias[q.data];
   if (!d) return climaErro === atual.id ? '<div class="clima"><span>Não consegui ver o clima agora.</span><button type="button" data-clima>Tentar de novo</button></div>' : '';
   const r = resumirDia(d, q.desde), velha = Date.now() - g.em > 864e5 ? ` Previsão de ${new Date(g.em).toLocaleDateString('pt-BR', { day: 'numeric', month: 'numeric' })}.` : '';
-  return `<div class="clima">${traco(r.desenho)}<span><b>${q.nome}, ${Math.round(d.min)}° a ${Math.round(d.max)}°</b> ${r.texto}.${velha}</span><a href="https://open-meteo.com/" target="_blank" rel="noopener" aria-label="Previsão do tempo de Open-Meteo.com">Open-Meteo.com</a>${r.molhado ? '<button type="button" data-coberto>Ver lugares cobertos</button>' : ''}</div>`;
+  return `<div class="clima">${icone(r.desenho)}<span><b>${q.nome}, ${Math.round(d.min)}° a ${Math.round(d.max)}°</b> ${r.texto}.${velha}</span><a href="https://open-meteo.com/" target="_blank" rel="noopener" aria-label="Previsão do tempo de Open-Meteo.com">Open-Meteo.com</a>${r.molhado ? '<button type="button" data-coberto>Ver lugares cobertos</button>' : ''}</div>`;
 }
 const anoNovo = () => { const { data } = agoraNoJapao(), d = (dia?.data > data ? dia.data : data).slice(5); return d >= '12-26' || d <= '01-04'; };
 

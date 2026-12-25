@@ -191,24 +191,24 @@ const LOJAS = {
   'Aeon': ['イオン', '^aeon'],
 };
 
-// Setores da lista de compras: id, nome, desenho, lojas onde costuma ter e palavras que indicam o setor.
+// Setores da lista de compras: id (também é o nome do ícone), nome, lojas onde costuma ter e palavras que indicam o setor.
 // Cada item sem setor escolhido vai para o primeiro que combinar, na ordem de SUGESTAO; se nenhum combinar, vale a loja.
 const SETORES = [
-  { id: 'skincare', nome: 'Skincare', icone: 'M12 3.500s6 6.300 6 10.500a6 6 0 0 1-12 0C6 9.800 12 3.500 12 3.500zM9.500 14.500a2.500 2.500 0 0 0 2.500 2.500', lojas: ['Cosme Store', 'Matsumoto Kiyoshi', 'Sundrug', 'Daikoku Drug', 'Don Quijote'],
+  { id: 'skincare', nome: 'Skincare', lojas: ['Cosme Store', 'Matsumoto Kiyoshi', 'Sundrug', 'Daikoku Drug', 'Don Quijote'],
     palavras: /demaquil|cleansing|removedor|protetor(?! auric)|\b(uv|spf|serum|serums|locao|hidratante|tonico|essencia|ampola|emulsao|esfoliante|sabonete|espuma|cremes?|skin ?care|mascaras?|ceramida|niacinamida|colageno|dhc|senka|hada labo|naturie|hatomugi|melano|lululun|elixir|biore|anessa|curel|minon|shiseido|sk-?ii|d program)\b|limpeza (facial|de pele)|gel de limpeza|vitamina c\b|化粧水|美容液|乳液|洗顔|日焼け止め|クリーム|パック/ },
-  { id: 'maquiagem', nome: 'Maquiagem', icone: 'M9 11V6.500L14 3v8M7.500 11h8v9.500h-8zM7.500 14.500h8', lojas: ['Cosme Store', 'Matsumoto Kiyoshi', 'Loft', 'Don Quijote', 'Daiso'],
+  { id: 'maquiagem', nome: 'Maquiagem', lojas: ['Cosme Store', 'Matsumoto Kiyoshi', 'Loft', 'Don Quijote', 'Daiso'],
     palavras: /^(?!.*(remov|tira|limp|demaquil|cleansing)).*(\bmaquia|\bmake ?up\b)|\b(batom|batons|gloss|lip tint|tint|blush|rimel|delineador|eyeliner|sombra|sombras|iluminador|corretivo|primer|bb cream|cc cream|cushion|esmalte|cilios|sobrancelhas?|canmake|kate|cezanne|opera|rmk|heroine|visee|suqqu)\b|\bpo (compacto|facial|solto|translucido)|\bbase (liquida|em|de)|(?<!caneta )\bpincel|lapis (de|para) (olho|boca|labio)|口紅|リップ|マスカラ|アイライナー|チーク/ },
-  { id: 'cabelo', nome: 'Cabelo', icone: 'M7 10h10v10.500H7zM12 10V4.500M7.500 6.500v-2H14M7 14h10', lojas: ['Matsumoto Kiyoshi', 'Sundrug', 'Daikoku Drug', 'Welcia', 'Don Quijote'],
+  { id: 'cabelo', nome: 'Cabelo', lojas: ['Matsumoto Kiyoshi', 'Sundrug', 'Daikoku Drug', 'Welcia', 'Don Quijote'],
     palavras: /cabel|capilar|shampoo|xampu|condicionador|leave-?in|\b(fino|tsubaki|chapinha|babyliss|presilhas?|tintura)\b|シャンプー|ヘア|フィーノ/ },
-  { id: 'farmacia', nome: 'Farmácia', icone: 'M9.500 4h5v5.500H20v5h-5.500V20h-5v-5.500H4v-5h5.500z', lojas: ['Matsumoto Kiyoshi', 'Sundrug', 'Welcia', 'Daikoku Drug', 'Don Quijote'],
+  { id: 'farmacia', nome: 'Farmácia', lojas: ['Matsumoto Kiyoshi', 'Sundrug', 'Welcia', 'Daikoku Drug', 'Don Quijote'],
     palavras: /remedio|colirio|analgesic|antigripal|antialergic|curativo|band-?aid|pomada|febre|termometro|suplemento|vitaminas?\b(?! c\b)|cortador de unha|escova de dente|creme dental|pasta de dente|fio dental|absorvente|protetor auric|mascaras? (quente|descartave)|adesivos? (de gel|para dor|termic|quente)|\b(dor|megrhythm|salonpas|loxonin|kobayashi|eve|bufferin)\b|めぐりズム|目薬|熱さまシート|サロンパス|薬/ },
-  { id: 'papelaria', nome: 'Papelaria', icone: 'M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500zM13.500 7l3.500 3.500', lojas: ['Loft', 'Hands (Tokyu Hands)', 'Itoya', 'Daiso', 'Seria'],
+  { id: 'papelaria', nome: 'Papelaria', lojas: ['Loft', 'Hands (Tokyu Hands)', 'Itoya', 'Daiso', 'Seria'],
     palavras: /\b(canetas?|lapis|lapiseiras?|cadernos?|cadernetas?|borrachas?|agendas?|planners?|adesivos?|stickers?|washi|fitas? (decorativas?|de papel|adesivas?)|marca-?textos?|post-?it|papel|papeis|envelopes?|carimbos?|estojos?|tesouras?|refil|refis|frixion|sarasa|kuru ?toga|jetstream|midori|traveler'?s|hobonichi|tombow|mildliner|kokuyo|campus|pilot|zebra)\b|ペン|ノート|手帳|消しゴム|シール|マスキングテープ/ },
-  { id: 'eletronicos', nome: 'Eletrônicos', icone: 'M7 3.500h10v17H7zM10.500 17.500h3', lojas: ['Bic Camera', 'Yodobashi Camera', 'Yamada Denki', 'Don Quijote', 'Book Off'],
+  { id: 'eletronicos', nome: 'Eletrônicos', lojas: ['Bic Camera', 'Yodobashi Camera', 'Yamada Denki', 'Don Quijote', 'Book Off'],
     palavras: /eletronic|\b(fones?|headphones?|earbuds|cameras?|lentes? (de|para) camera|carregador(es)?|power ?bank|cabos?|adaptador(es)?|tomadas?|pilhas?|baterias?|celular|iphone|ipad|airpods|kindle|notebook|teclado|mouse|relogios?|smartwatch|video ?games?|console|switch|playstation|ps5|secador|caixa de som|cartao de memoria|instax|sony|casio|anker)\b|イヤホン|カメラ/ },
-  { id: 'roupa', nome: 'Roupa', icone: 'M8.500 4L3.500 7l2 4 2-1v10h9V10l2 1 2-4-5-3a3.500 3.500 0 0 1-7 0z', lojas: ['Uniqlo', 'GU', 'Muji', 'ABC-Mart', '2nd Street'],
+  { id: 'roupa', nome: 'Roupa', lojas: ['Uniqlo', 'GU', 'Muji', 'ABC-Mart', '2nd Street'],
     palavras: /\b(roupas?|camisetas?|camisas?|blusas?|blusao|moletom|casacos?|jaquetas?|jeans|calcas?|saias?|vestidos?|shorts|meias?|pijamas?|cuecas?|calcinhas?|sutias?|heattech|airism|tenis|sapatos?|sandalias?|botas?|bones?|chapeus?|gorros?|cachecol|luvas?|bolsas?|mochilas?|cintos?|kimonos?|quimonos?|yukatas?|sukajan)\b|靴下|浴衣/ },
-  { id: 'diferentes', nome: 'Itens diferentes', icone: 'M4.500 10h15v10h-15zM3.500 6.500h17V10h-17zM12 6.500V20M12 6.500C7 6.500 7.500 2.500 9.500 3S12 6.500 12 6.500s.500-3 2.500-3.500 2.500 3.500-2.500 3.500', lojas: ['Don Quijote', 'Daiso', 'Hands (Tokyu Hands)', 'Pokémon Center', 'Donguri Kyowakoku (Ghibli)', 'Kiddy Land'] },
+  { id: 'diferentes', nome: 'Itens diferentes', lojas: ['Don Quijote', 'Daiso', 'Hands (Tokyu Hands)', 'Pokémon Center', 'Donguri Kyowakoku (Ghibli)', 'Kiddy Land'] },
 ];
 const SUGESTAO = ['cabelo', 'farmacia', 'maquiagem', 'papelaria', 'eletronicos', 'skincare', 'roupa'];
 const SETOR_DA_LOJA = { 'Cosme Store': 'skincare', 'Matsumoto Kiyoshi': 'farmacia', 'Sundrug': 'farmacia', 'Welcia': 'farmacia', 'Daikoku Drug': 'farmacia', 'Itoya': 'papelaria', 'Loft': 'papelaria', 'Bic Camera': 'eletronicos', 'Yodobashi Camera': 'eletronicos', 'Yamada Denki': 'eletronicos', 'Uniqlo': 'roupa', 'GU': 'roupa', 'ABC-Mart': 'roupa', 'Onitsuka Tiger': 'roupa', 'Beams': 'roupa', '2nd Street': 'roupa' };

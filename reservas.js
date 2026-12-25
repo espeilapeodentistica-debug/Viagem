@@ -1,6 +1,6 @@
 'use strict';
 // Reservas e ingressos: horários, códigos, prints e PDF. Tudo fica no Cofre deste aparelho; para a família só vai o que a pessoa marcar.
-// Ícones em área de 32 x 32, no mesmo formato de icones.js: traço principal e traço de cor. "@x,y,r" é um círculo.
+// Os desenhos seguem o formato de icones.js e entram em ICONES.
 const TIPOS_RESERVA = {
   hotel: ['Hotel', ['M4 7v20M4 22h24v5M28 22v-4a4 4 0 0 0-4-4H14v8', '@9,16.5,2.5'], 'lavanda'],
   voo: ['Voo', ['M16 3c1.500 0 2.500 2 2.500 4v5l10 6v3l-10-3v6l3 2.500V29L16 27.500 10.500 29v-2.500l3-2.500v-6l-10 3v-3l10-6V7c0-2 1-4 2.500-4z', 'M16 8v3M16 15v7'], 'azul'],
@@ -10,15 +10,15 @@ const TIPOS_RESERVA = {
   outro: ['Outro', ['M4 7h8l3 3.500h13V26H4z', 'M10 16.500h12M10 21h7'], 'amarelo'],
 };
 const ATE = { hotel: 'Saída (dia)', trem: 'Vale até o dia (passe)', outro: 'Até o dia' };
-const tracar = d => d.replace(/@([\d.]+),([\d.]+),([\d.]+)/g, (_, x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`);
-const iconeReserva = t => `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true">${TIPOS_RESERVA[t][1].map(d => `<path d="${tracar(d)}"/>`).join('')}</svg>`;
+for (const [t, [, desenho]] of Object.entries(TIPOS_RESERVA)) ICONES[`reserva: ${t}`] = desenho;
+const iconeReserva = t => icone(`reserva: ${t}`);
 const temFamilia = () => typeof familia !== 'undefined' && familia.ativa();
 
 // ---------- partes da aba Roteiro ----------
 const PARTES_ROTEIRO = [['dias', 'Dias'], ['reservas', 'Reservas'], ['mala', 'Mala']];
 function abrirParte(id) {
   $('#aba-roteiro').dataset.parte = id; gravar('viagem-parte', id);
-  $('#partes-roteiro').innerHTML = PARTES_ROTEIRO.map(([k, n]) => `<button type="button" data-parte="${k}" aria-pressed="${k === id}">${n}</button>`).join('');
+  $('#partes-roteiro').innerHTML = PARTES_ROTEIRO.map(([k, n]) => `<button type="button" data-parte="${k}" aria-pressed="${k === id}">${icone(k)}${n}</button>`).join('');
   document.querySelectorAll('#aba-roteiro>.parte').forEach(p => { p.hidden = p.id !== id; });
 }
 $('#partes-roteiro').onclick = e => { const b = e.target.closest('[data-parte]'); if (b) { abrirParte(b.dataset.parte); $('#aba-roteiro').scrollTop = 0; $(`#partes-roteiro [data-parte=${b.dataset.parte}]`).focus(); } };
