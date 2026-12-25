@@ -323,10 +323,10 @@ function localizar() {
   if (!navigator.geolocation) return avisar('#aviso-local', 'Este navegador não informa a localização.');
   irAteMim = true;
   if (vigia != null) { if (eu) posicao(eu); return; }
-  $('#btn-local').textContent = 'Localizando…';
+  $('#btn-local span').textContent = 'Localizando…';
   vigia = navigator.geolocation.watchPosition(p => posicao({ lat: p.coords.latitude, lon: p.coords.longitude }), e => {
     if (e.code !== 1 && eu) return;                       // falha passageira: mantém a última posição
-    navigator.geolocation.clearWatch(vigia); vigia = null; $('#btn-local').textContent = 'Onde estou';
+    navigator.geolocation.clearWatch(vigia); vigia = null; $('#btn-local span').textContent = 'Onde estou';
     if (e.code === 1) gravar('viagem-local', 0);
     avisar('#aviso-local', e.code === 1 ? 'A localização está bloqueada. No iPhone, abra Ajustes, Privacidade e Segurança, Serviços de Localização, Sites do Safari, e escolha "Durante o uso".' : 'Não consegui achar sua localização. Tente de novo em um lugar mais aberto.');
   }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
@@ -335,7 +335,7 @@ function avisarDistancia() {
   avisar('#aviso-local', naCidade() ? '' : `Você está a ${textoDist(metros(eu, atual))} de ${atual.nome}. As distâncias abaixo são a partir do centro da cidade.`);
 }
 function posicao(p) {
-  eu = p; gravar('viagem-local', 1); $('#btn-local').textContent = 'Onde estou';
+  eu = p; gravar('viagem-local', 1); $('#btn-local span').textContent = 'Onde estou';
   if (mapa) {
     if (!pinoEu) { const d = document.createElement('div'); d.className = 'eu'; d.setAttribute('aria-label', 'Você está aqui'); pinoEu = new maplibregl.Marker({ element: d }).setLngLat([p.lon, p.lat]).addTo(mapa); }
     pinoEu.setLngLat([p.lon, p.lat]);

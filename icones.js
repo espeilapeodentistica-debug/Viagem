@@ -122,7 +122,7 @@ function icone(nome) {
 }
 const iconeCidade = id => icone(ICONES[id] ? id : 'cidade');
 if (typeof document !== 'undefined') for (const [onde, nome] of [
-  ['[data-ir=mapa]', 'mapa'], ['[data-ir=compras]', 'compras'], ['[data-ir=loja]', 'loja'], ['[data-ir=roteiro]', 'roteiro'], ['#btn-local', 'local'],
+  ['[data-ir=mapa]', 'mapa'], ['[data-ir=compras]', 'compras'], ['[data-ir=loja]', 'loja'], ['[data-ir=roteiro]', 'roteiro'], ['#btn-local', 'local'], ['#btn-tamanho', 'ampliar'],
   ['#setor > .subtitulo', 'lista-setor'], ['#novo-item summary', 'novo-item'], ['[for=v-iene]', 'iene'], ['[for=v-real]', 'real'], ['#btn-codigo', 'codigo'], ['[for=q-guia]', 'busca'],
   ['#codigo .botao', 'foto'], ['#btn-na-lista', 'na-lista'], ['#btn-outro', 'outro-codigo'], ['#form-dia [type=submit]', 'dia'], ['#btn-copiar', 'copiar'], ['#btn-colar', 'colar'],
 ]) document.querySelector(onde)?.insertAdjacentHTML('afterbegin', icone(nome));
