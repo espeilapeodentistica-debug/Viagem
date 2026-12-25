@@ -8,14 +8,14 @@ App para usar no celular durante a viagem: mapa da cidade escolhida com a sua lo
 - **Compras**: dividida em setores (Skincare, Maquiagem, Cabelo, Farmácia, Papelaria, Eletrônicos, Roupa e Itens diferentes). Cada setor tem a sua lista e as lojas dele na cidade escolhida, com a mais próxima primeiro. O app sugere o setor de cada item, e dá para mudar. Os setores, as lojas de cada um e as palavras da sugestão estão em `data.js`.
 - **Na loja**: conversor de ienes para reais, frases em japonês para mostrar ao vendedor, rótulos, produtos conhecidos e regras do tax free. Isso funciona sem internet, com a última cotação guardada. "Ler código de barras" usa a câmera e, com internet, mostra a ficha do produto quando existe e abre as avaliações no @cosme ou no Rakuten.
 - **Roteiro**: opcional, para anotar dias e cidades.
-- **Viagem em família** (dentro de Roteiro): uma pessoa cria e as outras entram com um código ou pelo convite. O mapa e o roteiro ficam iguais no celular de todos, e a lista de compras continua só de cada um.
+- **Viagem em família** (dentro de Roteiro): uma pessoa cria e as outras entram com um código ou pelo convite. O mapa e o roteiro ficam iguais no celular de todos, e a lista de compras continua só de cada um. No mapa, qualquer pessoa marca o ponto de encontro (lugar e horário), e cada uma dá um coração nos passeios que quer fazer: os mais queridos aparecem primeiro. O app não toca aviso quando está fechado; o botão "Avisar no grupo" manda o encontro pela conversa da família.
 - **Usar sem internet** (dentro de Roteiro): o botão "Guardar mapa" baixa o mapa de uma cidade para o celular, com ruas, prédios e nomes, e as lojas da sua lista naquela cidade. O espaço usado aparece ao lado de cada cidade. O resto do app (roteiro, listas, frases, reservas) já abre sem sinal.
 - **Reservas** (dentro de Roteiro): hotéis, passagens e ingressos com horário, código, print ou PDF. O toque no bilhete abre a tela para mostrar na entrada, com o código grande e o print. Abre sem internet.
 - **Mala** (dentro de Roteiro): lista do que levar no inverno, em grupos, para marcar, acrescentar e tirar itens. Fica só no aparelho de cada pessoa.
 
 São arquivos estáticos, sem compilação. Para testar no computador: `python3 -m http.server` e abra `http://localhost:8000`, ou `npx wrangler dev`, que inclui a viagem em família. No celular, a localização só funciona em um endereço `https`.
 
-Sem viagem em família, o roteiro e as compras ficam guardados só no aparelho. Com ela, os dias, as cidades, os lugares adicionados, as visitas e os nomes também ficam no servidor (`servidor/viagem.js`), um Worker do Cloudflare com um banco para cada código. A lista de compras nunca é enviada. Quem tem o código vê e muda a viagem, então ele não deve ser publicado. O celular envia as mudanças e busca as dos outros a cada 30 segundos, com o app aberto; sem internet, elas esperam no aparelho. A parte do aparelho fica em `familia.js`.
+Sem viagem em família, o roteiro e as compras ficam guardados só no aparelho. Com ela, os dias, as cidades, os lugares adicionados, as visitas e os nomes também ficam no servidor (`servidor/viagem.js`), um Worker do Cloudflare com um banco para cada código. A lista de compras nunca é enviada. Quem tem o código vê e muda a viagem, então ele não deve ser publicado. O celular envia as mudanças e busca as dos outros a cada 30 segundos, com o app aberto; sem internet, elas esperam no aparelho. A parte do aparelho fica em `familia.js`; os encontros e os corações, em `juntos.js`.
 
 O banco do servidor é criado na primeira publicação com `wrangler deploy`, pela linha `migrations` de `wrangler.jsonc`.
 
@@ -23,7 +23,7 @@ Em Roteiro, "Cópia dos meus dados" recupera uma cópia completa (substitui tudo
 
 As reservas ficam em um banco separado (`viagem-cofre`, no IndexedDB, em `cofre.js`), que não entra em "Cópia dos meus dados". A cópia delas é um arquivo .zip. Quando a viagem é compartilhada com a família, cada reserva só aparece para os outros se a pessoa marcar, o código só vai se ela marcar também, e os prints não vão. Páginas de PDF viram imagem no próprio celular, com o pdf.js 6.5.438 (`vendor/pdf`), baixado no primeiro uso.
 
-Teste: `node testes/teste.js`, `node testes/reservas.js`, `node testes/mala.js`, `node testes/offline.js` e `node testes/familia.js` (o último usa o servidor de verdade com o SQLite do Node 22 ou mais novo; precisa do Playwright; as respostas da internet são simuladas).
+Teste: `node testes/teste.js`, `node testes/reservas.js`, `node testes/mala.js`, `node testes/offline.js`, `node testes/familia.js` e `node testes/juntos.js` (os dois últimos usam o servidor de verdade com o SQLite do Node 22 ou mais novo; precisa do Playwright; as respostas da internet são simuladas).
 
 Fontes: Playfair Display nos títulos, Quicksand nos textos, Roboto Mono nos subtítulos e números, Nothing You Could Do (letra de mão) no resumo das compras (licença OFL), em `vendor`. O japonês e os nomes dentro do mapa usam outras fontes, porque essas não têm letras japonesas.
 

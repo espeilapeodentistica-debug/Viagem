@@ -83,7 +83,7 @@ const PRINT = `<body style="margin:0;font:600 26px sans-serif;background:#fff;te
   const [ctx3, o] = await novo('allow'); await abrir(o); await o.evaluate(() => navigator.serviceWorker.ready); await o.waitForFunction(() => navigator.serviceWorker.controller); await o.click('[data-parte=reservas]');
   await o.locator('#copia-reservas summary').click(); await o.setInputFiles('#copia-arquivo', zip); await o.getByText('5 reservas recuperadas').waitFor();
   for (const modo of ['sem internet', 'sinal fraco']) {
-    await ctx3.setOffline(modo === 'sem internet'); travado = modo === 'sinal fraco'; await o.reload({ waitUntil: 'commit', timeout: 20000 }); await o.click('[data-ir=roteiro]', { timeout: 20000 });
+    await ctx3.setOffline(modo === 'sem internet'); travado = modo === 'sinal fraco'; await o.reload({ waitUntil: 'commit', timeout: 20000 }); await o.locator('#partes-roteiro button').first().waitFor({ state: 'attached', timeout: 20000 }); await o.click('[data-ir=roteiro]');
     await o.locator('#lista-reservas li', { hasText: 'Museu' }).locator('.bilhete').click(); assert(await o.locator('.print img').evaluate(async i => { await i.decode(); return i.naturalWidth === 780; }), modo);
   }
   travado = false; await ctx3.close();
