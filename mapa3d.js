@@ -1,9 +1,9 @@
-// Prédios em 3D com three.js, por cima do mapa. As plantas vêm do OpenStreetMap; os prédios das lojas da lista ficam em laranja.
+// Prédios em 3D com three.js, por cima do mapa. As plantas vêm do OpenStreetMap; os prédios das lojas da lista ficam em vinho.
 import * as T from './vendor/three.js';
 
 const ZOOM_MINIMO = 14.2, LIMITE = 3000;
-const PAREDE = new T.Color('#f3f5f8'), TETO = new T.Color('#e4e8ee'), BRILHO = new T.Color('#ffb184'), CAIXA = new T.Color('#f7f9fb');
-const FOLHAS = ['#a9c795', '#8fb57f', '#bfd3a2', '#9cc08c', '#a9c795', '#8fb57f', '#efbd78'].map(c => new T.Color(c)), TRONCO = new T.Color('#b8a999'), LIMITE_ARVORES = 900;
+const PAREDE = new T.Color('#fbf5e4'), TETO = new T.Color('#efe5cb'), BRILHO = new T.Color('#c98d92'), CAIXA = new T.Color('#fffaf0');
+const FOLHAS = ['#b9b58a', '#a7a578', '#c9c39c', '#beb094', '#b9b58a', '#a7a578', '#d8cfa6'].map(c => new T.Color(c)), TRONCO = new T.Color('#967563'), LIMITE_ARVORES = 900;
 const acaso = (x, y) => { const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); };
 
 function dentro([x, y], anel) {
@@ -45,7 +45,7 @@ class Malha {
   }
 }
 
-// Fachada branca com faixas onduladas que se abrem e mostram a luz laranja.
+// Fachada branca com faixas onduladas que se abrem e mostram a luz cor de vinho.
 function materialDestaque() {
   const m = new T.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = s => {
@@ -58,7 +58,7 @@ function materialDestaque() {
         float abre = exp(-pow((alt - centro) / .24, 2.));
         float faixa = fract(alt * 11. - abre * onda * .9);
         float fenda = vTeto > .5 ? 0. : 1. - smoothstep(.14 + .6 * abre, .2 + .6 * abre, faixa);
-        vec3 luz = mix(vec3(.95, .13, .005), vec3(1., .42, .03), faixa + abre * .35);
+        vec3 luz = mix(vec3(.13, .003, .009), vec3(.30, .008, .022), faixa + abre * .35);
         diffuseColor.rgb = mix(diffuseColor.rgb, luz * .35, fenda);`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += luz * fenda * .75;');
   };
@@ -67,7 +67,7 @@ function materialDestaque() {
 function texturaBrilho() {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 8, 64, 64, 64);
-  g.addColorStop(0, 'rgba(255,110,20,.95)'); g.addColorStop(.45, 'rgba(255,140,60,.5)'); g.addColorStop(1, 'rgba(255,170,110,0)');
+  g.addColorStop(0, 'rgba(113,16,35,.9)'); g.addColorStop(.45, 'rgba(113,16,35,.4)'); g.addColorStop(1, 'rgba(113,16,35,0)');
   x.fillStyle = g; x.fillRect(0, 0, 128, 128);
   const t = new T.CanvasTexture(c); t.colorSpace = 'srgb'; return t;
 }
@@ -75,10 +75,10 @@ function texturaBrilho() {
 export function criar3d(mapa, { fonte, antesDe, aoMontar }) {
   const { MercatorCoordinate } = maplibregl;
   const cena = new T.Scene(), camera = new T.Camera(), grupo = new T.Group(), modelo = new T.Matrix4();
-  const sol = new T.DirectionalLight('#fffaf4', 1.9), chao = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShadowMaterial({ color: '#33456b', opacity: .2, depthWrite: false }));
+  const sol = new T.DirectionalLight('#fffaf4', 1.9), chao = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShadowMaterial({ color: '#4a2e27', opacity: .2, depthWrite: false }));
   sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .4; sol.shadow.radius = 3;
   chao.receiveShadow = true; chao.position.z = .05;
-  cena.add(new T.HemisphereLight('#ffffff', '#e6ebf3', 2.5), sol, sol.target, chao, grupo);
+  cena.add(new T.HemisphereLight('#ffffff', '#f1e6cf', 2.5), sol, sol.target, chao, grupo);
   // A luz de cima do three.js usa o eixo Y; aqui a altura é o eixo Z.
   cena.children[0].position.set(0, 0, 1);
   const comum = new T.MeshLambertMaterial({ vertexColors: true }), destaque = materialDestaque(), folha = new T.MeshLambertMaterial({ color: '#ffffff' });
@@ -120,11 +120,11 @@ export function criar3d(mapa, { fonte, antesDe, aoMontar }) {
       topos.set(`${pt.lat},${pt.lon}`, { alto: melhor.alto, centro: new MercatorCoordinate(o.x + melhor.x * esc, o.y - melhor.y * esc).toLngLat() });
     }
     limpar();
-    const cinza = new Malha(), laranja = new Malha(), branco = new T.Color('#ffffff'), tetoClaro = new T.Color('#eef1f5');
+    const cinza = new Malha(), vinho = new Malha(), branco = new T.Color('#ffffff'), tetoClaro = new T.Color('#f6ecd4');
     for (const b of predios) {
       if (acesos.has(b)) {
         const h = b.alto;
-        laranja.predio(b.aneis, 0, h, branco, tetoClaro, [b.x, b.y, h]);
+        vinho.predio(b.aneis, 0, h, branco, tetoClaro, [b.x, b.y, h]);
         const lado = 2.6 * Math.max(...b.aneis[0].map(q => Math.hypot(q.x - b.x, q.y - b.y))) + 40;
         const g = new T.Mesh(new T.PlaneGeometry(lado, lado), brilho); g.position.set(b.x, b.y, .1); g.frustumCulled = false; grupo.add(g);
         continue;
@@ -138,7 +138,7 @@ export function criar3d(mapa, { fonte, antesDe, aoMontar }) {
         cinza.predio([[[-1, -.6], [1, -.6], [1, .6], [-1, .6]].map(([u, v]) => new T.Vector2(b.x + l * (u * cs - v * sn), b.y + l * (u * sn + v * cs)))], b.h, b.h + 1.8, CAIXA, CAIXA, [0, 0, 1]);
       }
     }
-    for (const [malha, material] of [[cinza, comum], [laranja, destaque]]) {
+    for (const [malha, material] of [[cinza, comum], [vinho, destaque]]) {
       if (!malha.pos.length) continue;
       const m = new T.Mesh(malha.geometria(), material); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; grupo.add(m);
     }

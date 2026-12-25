@@ -2,7 +2,7 @@
 
 App para usar no celular durante a viagem: mapa da cidade escolhida com a sua localização, lugares próximos e lista de compras que mostra se a loja existe na cidade.
 
-- **Mapa**: toque no nome da cidade para escolher outra, no Japão em relevo, na lista ou de qualquer lugar do Japão. Alguns bairros, como Arashiyama e Shibuya, têm mapa próprio. O app abre na última escolhida, com os lugares em ordem de distância. A vista 3D destaca em laranja os prédios das lojas da lista de compras; o botão "Ver em 2D" mostra o mapa plano. O número de cada pino é o mesmo da lista.
+- **Mapa**: toque no nome da cidade para escolher outra, no Japão em relevo, na lista ou de qualquer lugar do Japão. Alguns bairros, como Arashiyama e Shibuya, têm mapa próprio. O app abre na última escolhida, com os lugares em ordem de distância. A vista 3D destaca em vinho os prédios das lojas da lista de compras; o botão "Ver em 2D" mostra o mapa plano. O número de cada pino é o mesmo da lista.
 - **Compras**: dividida em setores (Skincare, Maquiagem, Cabelo, Farmácia, Papelaria, Eletrônicos, Roupa e Itens diferentes). Cada setor tem a sua lista e as lojas dele na cidade escolhida, com a mais próxima primeiro. O app sugere o setor de cada item, e dá para mudar. Os setores, as lojas de cada um e as palavras da sugestão estão em `data.js`.
 - **Na loja**: conversor de ienes para reais, frases em japonês para mostrar ao vendedor, rótulos, produtos conhecidos e regras do tax free. Isso funciona sem internet, com a última cotação guardada. "Ler código de barras" usa a câmera e, com internet, mostra a ficha do produto quando existe e abre as avaliações no @cosme ou no Rakuten.
 - **Roteiro**: opcional, para anotar dias e cidades.
@@ -13,7 +13,7 @@ O roteiro e as compras ficam guardados só no aparelho. Em Roteiro, "Cópia dos 
 
 Teste: `node testes/teste.js` (precisa do Playwright; as respostas da internet são simuladas).
 
-Fontes: Urbanist nos títulos e textos, DM Mono nos subtítulos (licença OFL), em `vendor`. O japonês e os nomes dentro do mapa usam outras fontes, porque essas não têm letras japonesas.
+Fontes: Playfair Display nos títulos, Quicksand nos textos, Roboto Mono nos subtítulos e números, Nothing You Could Do (letra de mão) no resumo das compras (licença OFL), em `vendor`. O japonês e os nomes dentro do mapa usam outras fontes, porque essas não têm letras japonesas.
 
 Relevo do Japão: `japao.webp`, feito por `testes/japao.js` com o contorno do Natural Earth (domínio público). As montanhas são ilustrativas, não medidas.
 

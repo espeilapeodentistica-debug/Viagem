@@ -32,7 +32,7 @@ const aneis = japao.arcs.map(p => p[0].flatMap(i => i < 0 ? [...arcos[~i]].rever
       const r = Math.hypot((lon - fx) * M.fator, lat - fy), costa = 1 - Math.exp(-d[i] / 16);
       alto[i] = costa * s * (.15 + 1.05 * crista(x / 34, y / 34)) + 1.05 * Math.exp(-r / .085);
     }
-    const CORES = [[0, [156, 183, 134]], [.16, [133, 166, 112]], [.34, [168, 172, 118]], [.55, [181, 150, 105]], [.8, [156, 118, 84]], [1.05, [246, 243, 238]]];
+    const CORES = [[0, [214, 201, 168]], [.16, [196, 182, 148]], [.34, [182, 158, 128]], [.55, [150, 104, 88]], [.8, [113, 30, 45]], [1.05, [250, 246, 226]]];
     const cor = v => { for (let i = 1; i < CORES.length; i++) if (v <= CORES[i][0]) { const [a, A1] = CORES[i - 1], [b, B1] = CORES[i], t = (v - a) / (b - a); return A1.map((q, j) => q + (B1[j] - q) * t); } return CORES.at(-1)[1]; };
     const rc = tela(), rx = rc.getContext('2d'), im = rx.createImageData(L, A);
     const H = (x, y) => alto[Math.max(0, Math.min(A - 1, y)) * L + Math.max(0, Math.min(L - 1, x))];
@@ -42,9 +42,9 @@ const aneis = japao.arcs.map(p => p[0].flatMap(i => i < 0 ? [...arcos[~i]].rever
     rx.putImageData(im, 0, 0);
     // recorte liso, borda grossa e sombra macia
     const topoC = tela(), tx = topoC.getContext('2d'); tx.save(); tx.clip(forma); tx.drawImage(rc, 0, 0); tx.restore();
-    const lado = tela(), lx = lado.getContext('2d'); lx.fillStyle = '#7d7458'; for (let i = 9; i > 0; i--) { lx.save(); lx.translate(0, i); lx.fill(forma); lx.restore(); }
+    const lado = tela(), lx = lado.getContext('2d'); lx.fillStyle = '#74594b'; for (let i = 9; i > 0; i--) { lx.save(); lx.translate(0, i); lx.fill(forma); lx.restore(); }
     const f = tela(), g = f.getContext('2d');
-    for (const [blur, x, y, a] of [[34, 22, 34, .3], [9, 6, 14, .28]]) { g.save(); g.filter = `blur(${blur}px)`; g.globalAlpha = a; g.translate(x, y); g.fillStyle = '#24344a'; g.fill(forma); g.restore(); }
+    for (const [blur, x, y, a] of [[34, 22, 34, .3], [9, 6, 14, .28]]) { g.save(); g.filter = `blur(${blur}px)`; g.globalAlpha = a; g.translate(x, y); g.fillStyle = '#4a2e27'; g.fill(forma); g.restore(); }
     g.drawImage(lado, 0, 0); g.drawImage(topoC, 0, 0);
     return f.toDataURL('image/webp', .82);
   }, [aneis, M]);
