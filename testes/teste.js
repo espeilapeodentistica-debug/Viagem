@@ -286,7 +286,7 @@ async function desenharCodigo(p, n, tipo) {
   assert.deepEqual(comIcone.filter(n => !ICONES[n]), []);
   await p.setViewportSize({ width: 360, height: 740 }); await p.click('[data-ir=mapa]');
   assert.deepEqual(await p.evaluate(() => { $('#btn-local span').textContent = 'Localizando…'; const b = [...document.querySelectorAll('.flutua:not([hidden])')].map(e => [e.querySelectorAll('.ic').length, e.getBoundingClientRect().right <= innerWidth - 10]); $('#btn-local span').textContent = 'Onde estou'; return b; }), [[1, true], [1, true], [1, true]], 'botões do mapa cabem em 360 px, cada um com um ícone');
-  assert.equal(await p.locator('nav .ic').count(), 5); assert.equal(await p.locator('#filtros button').count(), await p.locator('#filtros .ic').count());
+  assert.equal(await p.locator('nav .ic').count(), 4); assert.equal(await p.locator('#filtros button').count(), await p.locator('#filtros .ic').count());
   assert.deepEqual(erros, []);
   await b.close(); srv.close(); console.log('Tudo certo');
 })().catch(e => { console.error(e); process.exit(1); });
