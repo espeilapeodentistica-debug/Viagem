@@ -77,6 +77,7 @@ dialog{border:0;border-radius:14px;padding:18px;width:min(92vw,420px);max-height
 dialog[open]{display:flex;flex-direction:column;gap:10px}dialog h2{margin:0;font-size:20px}dialog h2:focus-visible{outline:0}
 dialog #form-cidade{padding:0}#btn-fechar{flex:none;min-height:48px;border:1px solid #9aa0a8;border-radius:8px;background:#fff;font-weight:700}
 #escolha-lista{flex:1;min-height:0;overflow-y:auto}
+#escolha-lista h3{padding:18px 6px 6px;font-size:15px;color:var(--cinza)}
 #escolha-lista button[aria-current]{box-shadow:inset 5px 0 0 var(--cor);padding-left:14px}
 #escolha-lista button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:48px;align-items:center;border:0;border-bottom:1px solid var(--linha);background:none;text-align:left;font-weight:600}
 #escolha-lista button span{color:var(--cinza);font-weight:400}

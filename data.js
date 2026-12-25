@@ -190,4 +190,56 @@ const LOJAS = {
   'Aeon': ['イオン', '^aeon'],
 };
 
-if (typeof module !== 'undefined') module.exports = { CIDADES, LOJAS };
+// Passeios por bairro, dentro de uma cidade maior (base). Aparecem na escolha como se fossem cidades.
+const daCidade = (id, ...nomes) => nomes.map(n => CIDADES.find(c => c.id === id).lugares.find(l => l[0] === n));
+CIDADES.push(
+  { id: 'higashiyama', base: 'quioto', nome: 'Fushimi Inari e Higashiyama', jp: '東山', cor: '#c8402f', lat: 34.9870, lon: 135.7780, raio: 5000, zoom: 12.5, lugares: [
+    ...daCidade('quioto', 'Fushimi Inari Taisha', 'Kiyomizu-dera', 'Gion', 'Mercado Nishiki', 'Pontocho'),
+    ['Tofuku-ji', 'ver', 34.9763, 135.7739, 'Templo zen com jardins, a uma estação de trem de Fushimi Inari.'],
+    ['Sanjusangen-do', 'ver', 34.9879, 135.7717, 'Mil estátuas douradas de Kannon em um só salão.'],
+    ['Pagode Yasaka (Hokan-ji)', 'ver', 34.9986, 135.7793, 'A torre que aparece nas fotos das ruas antigas.'],
+    ['Kodai-ji', 'ver', 35.0008, 135.7811, 'Templo com jardins e um pequeno bosque de bambu.'],
+    ['Santuário Yasaka', 'ver', 35.0036, 135.7785, 'Na ponta de Gion. As lanternas acendem à noite.'],
+    ['Parque Maruyama', 'ver', 35.0039, 135.7807, 'Bom para descansar entre Gion e os templos.'],
+    ['Chion-in', 'ver', 35.0055, 135.7836, 'Portão de madeira enorme no alto da escadaria.'],
+    ['Kennin-ji', 'ver', 35.0001, 135.7735, 'Templo zen com um teto pintado com dois dragões.'],
+    ['Ninenzaka e Sannenzaka', 'comprar', 34.9966, 135.7810, 'Ladeiras antigas com doces, cerâmica e lembranças, no caminho do Kiyomizu-dera.'] ] },
+  { id: 'arashiyama', base: 'quioto', nome: 'Arashiyama', jp: '嵐山', cor: '#2e8b57', lat: 35.0155, lon: 135.6760, raio: 4000, zoom: 14, lugares: [
+    ...daCidade('quioto', 'Bosque de bambu de Arashiyama'),
+    ['Tenryu-ji', 'ver', 35.0158, 135.6737, 'Templo zen com um jardim de lago. Tem saída para o bosque de bambu.'],
+    ['Ponte Togetsukyo', 'ver', 35.0129, 135.6778, 'A ponte símbolo do bairro, com a montanha ao fundo.'],
+    ['Parque dos Macacos Iwatayama', 'ver', 35.0092, 135.6769, 'Subida a pé, com macacos soltos e vista de Quioto.'],
+    ['Okochi Sanso', 'ver', 35.0172, 135.6697, 'Casa e jardins de um ator de cinema, no fim do bosque de bambu.'],
+    ['Jojakko-ji', 'ver', 35.0199, 135.6687, 'Templo tranquilo na encosta, com vista.'],
+    ['Gio-ji', 'ver', 35.0234, 135.6672, 'Pequeno jardim de musgo.'],
+    ['Adashino Nenbutsu-ji', 'ver', 35.0269, 135.6630, 'Milhares de pequenas estátuas de pedra.'],
+    ['Daikaku-ji', 'ver', 35.0283, 135.6778, 'Antigo palácio imperial ao lado de um lago.'],
+    ['Trem panorâmico Sagano', 'ver', 35.0187, 135.6807, 'Passeio pelo vale do rio. Reserve antes e confira os dias de operação.'],
+    ['Floresta de Quimonos', 'ver', 35.0153, 135.6778, 'Colunas com tecidos iluminados na estação Randen Arashiyama.'],
+    ['Rua principal de Arashiyama', 'comer', 35.0146, 135.6777, 'Doces de matcha, tofu e petiscos entre a ponte e o Tenryu-ji.'] ] },
+  { id: 'kinkakuji', base: 'quioto', nome: 'Kinkaku-ji', jp: '金閣寺', cor: '#b8860b', lat: 35.0360, lon: 135.7300, raio: 4000, zoom: 13, lugares: [
+    ...daCidade('quioto', 'Kinkaku-ji'),
+    ['Ryoan-ji', 'ver', 35.0345, 135.7183, 'O jardim de pedras mais famoso do Japão.'],
+    ['Ninna-ji', 'ver', 35.0311, 135.7138, 'Templo grande, com pagode e jardins.'],
+    ['Myoshin-ji', 'ver', 35.0233, 135.7200, 'Conjunto de templos zen, quase uma vila.'],
+    ['Kitano Tenmangu', 'ver', 35.0313, 135.7350, 'Santuário dos estudos, com ameixeiras.'],
+    ['Daitoku-ji', 'ver', 35.0439, 135.7460, 'Vários templos zen com jardins de pedra.'],
+    ['Santuário Imamiya', 'ver', 35.0458, 135.7424, 'Santuário calmo, longe das multidões.'],
+    ['Aburi mochi do Imamiya', 'comer', 35.0457, 135.7432, 'Mochi na brasa em casas antigas, ao lado do santuário.'],
+    ['Kamishichiken', 'comer', 35.0298, 135.7375, 'Bairro de gueixas pequeno, com restaurantes e casas de chá.'] ] },
+  { id: 'shibuya', base: 'toquio', nome: 'Shibuya e Harajuku', jp: '渋谷・原宿', cor: '#d81b60', lat: 35.6650, lon: 139.7025, raio: 3000, zoom: 13.5, lugares: [
+    ...daCidade('toquio', 'Cruzamento de Shibuya', 'Santuário Meiji', 'Rua Takeshita'),
+    ['Shibuya Sky', 'ver', 35.6584, 139.7022, 'Mirante aberto no alto do prédio. Compre o ingresso antes, sobretudo para o pôr do sol.'],
+    ['Parque Yoyogi', 'ver', 35.6717, 139.6949, 'Parque grande ao lado do Santuário Meiji.'],
+    ['Nonbei Yokocho', 'comer', 35.6595, 139.7020, 'Beco de bares minúsculos, melhor à noite.'],
+    ['Harajuku Gyoza Lou', 'comer', 35.6685, 139.7051, 'Gyoza simples e barato. Costuma ter fila.'],
+    ['Miyashita Park', 'comprar', 35.6620, 139.7020, 'Lojas, restaurantes e um parque no telhado.'],
+    ['Shibuya Parco', 'comprar', 35.6620, 139.6988, 'Lojas de Nintendo, Pokémon e outros personagens.'],
+    ['Shibuya 109', 'comprar', 35.6595, 139.6987, 'Prédio de moda jovem.'],
+    ['Cat Street', 'comprar', 35.6665, 139.7040, 'Rua de pedestres com marcas e brechós, entre Harajuku e Shibuya.'],
+    ['Omotesando', 'comprar', 35.6672, 139.7088, 'Avenida arborizada com lojas de marca.'] ] },
+);
+// Destaques no topo da escolha, por região; o resto aparece em "Outras cidades".
+const DESTAQUES = ['toquio', 'shibuya', 'fuji', 'quioto', 'higashiyama', 'arashiyama', 'kinkakuji', 'osaka', 'nara'];
+
+if (typeof module !== 'undefined') module.exports = { CIDADES, LOJAS, DESTAQUES };

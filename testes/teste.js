@@ -1,12 +1,13 @@
 // Testa o app em tamanho de celular, com respostas de internet simuladas.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
-const { CIDADES } = require('../data.js');
+const { CIDADES, DESTAQUES } = require('../data.js');
 const raiz = path.join(__dirname, '..'), fotos = process.env.FOTOS;
 const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const srv = http.createServer((q, r) => { const f = path.join(raiz, q.url === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': tipos[path.extname(f)] || 'text/plain' }); r.end(b); }); });
 const km = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat * Math.PI / 180)) * 111;
 (async () => {
   for (const c of CIDADES) for (const l of c.lugares) assert(km(c, { lat: l[2], lon: l[3] }) < 40, `${l[0]} longe de ${c.nome}`);
+  for (const c of CIDADES.filter(c => c.base)) for (const l of c.lugares) assert(l && km(c, { lat: l[2], lon: l[3] }) < 4, `${l?.[0]} longe de ${c.nome}`);
   await new Promise(r => srv.listen(0, r));
   const url = `http://localhost:${srv.address().port}/`, b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', geolocation: { latitude: 35.7100, longitude: 139.7950 }, permissions: ['geolocation'] });
@@ -25,7 +26,13 @@ const km = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat 
   await p.goto(url);
   // primeira vez: o app pergunta a cidade; a escolha fica guardada, sem roteiro
   await p.locator('#escolha[open]').waitFor(); assert.notEqual(await p.evaluate(() => document.activeElement.id), 'q-cidade'); await foto('escolha');
-  await p.click('[data-cidade=osaka]'); assert.equal(await cid(), 'Osaka'); await p.reload(); assert.equal(await cid(), 'Osaka'); assert.equal(await p.locator('#escolha[open]').count(), 0);
+  assert.deepEqual((await p.locator('[data-cidade]').evaluateAll(bs => bs.map(b => b.dataset.cidade))).slice(0, DESTAQUES.length), DESTAQUES);
+  assert.equal(await p.locator('[data-cidade]').count(), CIDADES.length);
+  // bairro: lugares próprios, e a visita vale também na cidade
+  await p.click('[data-cidade=arashiyama]'); await p.waitForTimeout(500); await foto('bairro'); assert(await p.getByText('Ponte Togetsukyo').count());
+  const bambu = p.locator('#lugares>li', { hasText: 'Bosque de bambu de Arashiyama' }); await bambu.locator('[data-visto]').click();
+  await p.click('[data-trocar]'); await p.click('[data-cidade=quioto]'); assert.match(await bambu.getAttribute('class'), /visto/); await bambu.locator('[data-visto]').click();
+  await p.click('[data-trocar]'); await p.click('[data-cidade=osaka]'); assert.equal(await cid(), 'Osaka'); await p.reload(); assert.equal(await cid(), 'Osaka'); assert.equal(await p.locator('#escolha[open]').count(), 0);
   // filtro sem acento, em inglês, cidade fora da lista, sem resultado, nome que já existe na lista
   await p.click('[data-trocar]'); await p.fill('#q-cidade', 'toq'); assert.equal(await p.locator('[data-cidade]').count(), 1);
   await p.fill('#q-cidade', 'kyoto'); await p.press('#q-cidade', 'Enter'); assert.equal(await cid(), 'Quioto');

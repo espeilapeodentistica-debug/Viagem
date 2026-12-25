@@ -77,7 +77,7 @@ async function buscarCidades(texto) {
 }
 function cidadeAchada(a, texto) {
   const p = { lat: +a.lat, lon: +a.lon }, id = `x${a.osm_id}`;
-  const c = cidade(id) || CIDADES.find(x => metros(x, p) < 6000);   // já está na lista, com lugares prontos
+  const c = cidade(id) || CIDADES.find(x => !x.base && metros(x, p) < 6000);   // já está na lista, com lugares prontos
   if (c) return c;
   const nova = { id, nome: a.name || texto, jp: '', cor: '#3f51b5', ...p, raio: 8000, lugares: [] };
   S.cidades.push(nova); salvar(); return nova;
@@ -124,7 +124,7 @@ const VIVOS = {
 };
 function lugaresFixos() {
   return [...atual.lugares.map(([nome, tipo, lat, lon, dica]) => ({ nome, tipo, lat, lon, dica })), ...(S.extras[atual.id] || []).map(e => ({ ...e, meu: true }))]
-    .map(l => ({ ...l, chave: `${atual.id}|${l.nome}` }));
+    .map(l => ({ ...l, chave: `${l.meu ? atual.id : atual.base || atual.id}|${l.nome}` }));   // a visita vale na cidade e no bairro
 }
 function lugaresLojas() {
   return lojasPedidas().flatMap(loja => {
@@ -205,7 +205,7 @@ function avisar(sel, texto) { $(sel).textContent = texto; $(sel).hidden = !texto
 const RASTER = { version: 8, sources: { osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap' } }, layers: [{ id: 'osm', type: 'raster', source: 'osm' }] };
 let mapa = null, pinos = [], pinoEu = null;
 try {
-  mapa = new maplibregl.Map({ container: 'mapa', style: 'https://tiles.openfreemap.org/styles/liberty', center: [atual.lon, atual.lat], zoom: 11.500, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
+  mapa = new maplibregl.Map({ container: 'mapa', style: 'https://tiles.openfreemap.org/styles/liberty', center: [atual.lon, atual.lat], zoom: atual.zoom || 11.500, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
   mapa.touchZoomRotate.disableRotation();
   // Se o estilo principal não abrir, usa o mapa padrão do OpenStreetMap.
   let trocou = false;
@@ -227,7 +227,7 @@ function desenharPinos(ls) {
 function centralizar() {
   if (!mapa) return;
   const o = origem();
-  mapa.jumpTo({ center: [o.lon, o.lat], zoom: naCidade() ? 14 : 11.500 });
+  mapa.jumpTo({ center: [o.lon, o.lat], zoom: naCidade() ? 14 : atual.zoom || 11.500 });
 }
 function escolher(chave, doMapa) {
   escolhido = chave;
@@ -292,8 +292,11 @@ const simples = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerC
 let cidadesAchadas = [], buscaCidade = 0, primeiraVezAberta = false;
 const cidadesFiltradas = () => { const q = simples($('#q-cidade').value); return cidades().filter(c => [c.nome, c.jp, OUTRO_NOME[c.id] || ''].some(n => simples(n).includes(q))); };
 function listarCidades() {
-  const ls = cidadesFiltradas();
-  $('#escolha-lista').innerHTML = ls.map(c => `<button type="button" data-cidade="${esc(c.id)}" ${c === atual && !primeiraVezAberta ? 'aria-current="true"' : ''}>${esc(c.nome)}<span>${esc(c.jp)}</span></button>`).join('') || '<p class="vazio">Não está na lista pronta. Toque em Buscar para procurar no Japão inteiro.</p>';
+  const ls = cidadesFiltradas(), q = $('#q-cidade').value.trim();
+  const botao = c => `<button type="button" data-cidade="${esc(c.id)}" ${c === atual && !primeiraVezAberta ? 'aria-current="true"' : ''}>${esc(c.nome)}<span>${esc(c.base ? cidade(c.base).nome : c.jp)}</span></button>`;
+  const topo = DESTAQUES.map(cidade);
+  if (!q) { $('#escolha-lista').innerHTML = `${topo.map(botao).join('')}<h3>Outras cidades</h3>${ls.filter(c => !topo.includes(c)).map(botao).join('')}`; return; }
+  $('#escolha-lista').innerHTML = ls.map(botao).join('') || '<p class="vazio">Não está na lista pronta. Toque em Buscar para procurar no Japão inteiro.</p>';
 }
 function abrirEscolha(primeira = false) {
   primeiraVezAberta = primeira; buscaCidade++; $('#form-cidade').reset(); avisar('#msg-cidade', ''); listarCidades();
@@ -341,7 +344,7 @@ $('#achados-lugar').onclick = e => {
   const b = e.target.closest('[data-i]'); if (!b) return; const a = achados[b.dataset.i];
   const nome = a.name || $('#novo-lugar').value.trim(), lista = S.extras[atual.id] ||= [];
   if (!lugaresFixos().some(x => x.nome === nome)) lista.push({ nome, tipo: 'ver', lat: +a.lat, lon: +a.lon, dica: 'Adicionado por você.' });
-  salvar(); $('#achados-lugar').innerHTML = ''; $('#form-lugar').reset(); filtro = 'todos'; escolher(`${atual.id}|${nome}`, true);
+  salvar(); $('#achados-lugar').innerHTML = ''; $('#form-lugar').reset(); filtro = 'todos'; escolher(lugaresFixos().find(x => x.nome === nome).chave, true);
 };
 $('#lojas').innerHTML = Object.keys(LOJAS).map(l => `<option value="${esc(l)}">`).join('');
 $('#form-compra').onsubmit = e => {
