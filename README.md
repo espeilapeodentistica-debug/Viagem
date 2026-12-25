@@ -1,6 +1,6 @@
-# Viagem Japão
+# OHANA
 
-App para usar no celular durante a viagem: mapa da cidade escolhida com a sua localização, lugares próximos e lista de compras que mostra se a loja existe na cidade.
+App da família para usar no celular durante a viagem ao Japão: mapa da cidade escolhida com a sua localização, lugares próximos e lista de compras que mostra se a loja existe na cidade.
 
 - **Mapa**: toque no nome da cidade para escolher outra, no Japão em relevo, na lista ou de qualquer lugar do Japão. Alguns bairros, como Arashiyama e Shibuya, têm mapa próprio. O app abre na última escolhida, com os lugares em ordem de distância. A vista 3D destaca em vinho os prédios das lojas da lista de compras; o botão "Ver em 2D" mostra o mapa plano. O número de cada pino é o mesmo da lista. O filtro "Perto de mim" mostra o banheiro, o konbini, o caixa eletrônico e a farmácia mais próximos, com a distância. Os banheiros aparecem sempre no mapa, sem tocar em filtro: um mini ícone em cada um e o prédio onde ele fica pintado de azul. Tocar no ícone mostra o horário e o caminho. O filtro "Sacar dinheiro" mostra os caixas que aceitam cartão de fora do Japão, com a taxa de cada um no pino e uma tabela para comparar.
 - **Nomes em japonês**: cada lugar, bairro, cidade e loja aparece com o nome em português ou em letras latinas e, junto, o nome original, como está nas placas. Quando o nome tem um sentido útil, vem a tradução ("Templo de Asakusa"). O botão "Japonês" mostra o nome em letras grandes, com a frase para pedir ajuda no caminho ou no táxi. Os nomes dos lugares e das lojas do app estão em `nomes.js`; os outros vêm do OpenStreetMap.

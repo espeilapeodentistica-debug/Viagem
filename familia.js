@@ -172,7 +172,7 @@ $('#form-familia').onsubmit = async e => {
 };
 async function convidar() {
   const c = S.familia.codigo, link = `${location.origin}${location.pathname}#entrar=${c}`;
-  const text = `Nossa viagem no Japão, com o mapa e o roteiro da família: ${link}\nCódigo: ${mostrarCodigo(c)}\nNo iPhone: abra o link no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Depois abra pelo ícone e digite o código.`;
+  const text = `OHANA, o app da nossa viagem ao Japão, com o mapa e o roteiro da família: ${link}\nCódigo: ${mostrarCodigo(c)}\nNo iPhone: abra o link no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Depois abra pelo ícone e digite o código.`;
   try { if (navigator.share) return await navigator.share({ text }); } catch (e) { if (e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text); avisar('#msg-convite', 'Convite copiado. Cole na conversa da família.'); }
   catch { avisar('#msg-convite', 'Mande o código acima para a família.'); }
