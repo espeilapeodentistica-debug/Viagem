@@ -54,6 +54,7 @@
   </section>
 
   <section id="aba-roteiro" aria-label="Roteiro" hidden>
+    <p class="explica">Opcional. Para usar o mapa, basta tocar no nome da cidade, no alto da tela. Aqui você pode anotar os dias, se quiser planejar.</p>
     <form id="form-dia">
       <label for="d-data">Dia</label>
       <input id="d-data" type="date" required>
@@ -87,7 +88,17 @@
   <button type="button" data-ir="roteiro"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.500h16M8.500 3.500V7M15.500 3.500V7"/></svg>Roteiro</button>
 </nav>
 
-<dialog id="escolha"><form method="dialog"><h2>Trocar de cidade</h2><div id="escolha-lista"></div><button value="">Fechar</button></form></dialog>
+<dialog id="escolha" aria-labelledby="escolha-titulo">
+  <h2 id="escolha-titulo" tabindex="-1" autofocus>Onde você está passeando?</h2>
+  <form id="form-cidade" class="linha">
+    <label for="q-cidade">Escolha na lista ou escreva outra cidade</label>
+    <input id="q-cidade" type="search" placeholder="Nome da cidade" autocomplete="off" enterkeyhint="search">
+    <button type="submit">Buscar</button>
+  </form>
+  <p id="msg-cidade" class="aviso" role="status" hidden></p>
+  <div id="escolha-lista"></div>
+  <button id="btn-fechar" type="button">Fechar</button>
+</dialog>
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="data.js"></script>

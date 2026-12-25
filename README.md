@@ -1,10 +1,10 @@
 # Viagem Japão
 
-App para usar no celular durante a viagem: mapa da cidade do dia com a sua localização, lugares próximos e lista de compras que mostra se a loja existe na cidade.
+App para usar no celular durante a viagem: mapa da cidade escolhida com a sua localização, lugares próximos e lista de compras que mostra se a loja existe na cidade.
 
-- **Mapa**: abre na cidade do dia, com os lugares em ordem de distância.
-- **Compras**: para cada item com loja, procura a loja na cidade do dia e mostra a mais próxima.
-- **Roteiro**: dias e cidades da viagem.
+- **Mapa**: toque no nome da cidade para escolher outra, da lista ou de qualquer lugar do Japão. O app abre na última escolhida, com os lugares em ordem de distância.
+- **Compras**: para cada item com loja, procura a loja na cidade escolhida e mostra a mais próxima.
+- **Roteiro**: opcional, para anotar dias e cidades.
 
 São arquivos estáticos, sem compilação. Para testar no computador: `python3 -m http.server` e abra `http://localhost:8000`. No celular, a localização só funciona em um endereço `https`.
 

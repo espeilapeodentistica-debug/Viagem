@@ -19,10 +19,22 @@ const km = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat 
     const e = /ドン/.test(q) ? [{ lat: 35.7118, lon: 139.7930, tags: { name: 'ドン・キホーテ 浅草店', 'name:en': 'Don Quijote Asakusa' } }, { center: { lat: 35.6595, lon: 139.6980 }, tags: { name: 'MEGAドン・キホーテ 渋谷本店' } }] : /convenience/.test(q) ? [{ lat: 35.7103, lon: 139.7955, tags: { name: 'セブン-イレブン' } }] : [];
     r.fulfill({ json: { elements: e } });
   });
-  await p.route(/nominatim/, r => r.fulfill({ json: /Matsumoto/.test(decodeURIComponent(r.request().url())) ? [{ osm_id: 7, name: 'Matsumoto', lat: '36.238', lon: '137.972', display_name: 'Matsumoto, Nagano' }] : [{ osm_id: 9, name: '<b>Kappabashi</b>', lat: '35.7142', lon: '139.7887', display_name: 'Kappabashi, Taito' }] }));
+  await p.route(/nominatim/, r => r.fulfill({ json: /Kyoto|Atlantida/.test(r.request().url()) ? (/Kyoto/.test(r.request().url()) ? [{ osm_id: 5, name: 'Kyoto', lat: '35.0116', lon: '135.7681', display_name: 'Kyoto, Japan' }] : []) : /Matsumoto/.test(decodeURIComponent(r.request().url())) ? [{ osm_id: 7, name: 'Matsumoto', lat: '36.238', lon: '137.972', display_name: 'Matsumoto, Nagano' }] : [{ osm_id: 9, name: '<b>Kappabashi</b>', lat: '35.7142', lon: '139.7887', display_name: 'Kappabashi, Taito' }] }));
   const foto = n => fotos && p.screenshot({ path: path.join(fotos, `${n}.png`) });
+  const cid = () => p.locator('.cid').textContent();
   await p.goto(url);
-  assert.equal(await p.locator('.cid').textContent(), 'Tóquio');
+  // primeira vez: o app pergunta a cidade; a escolha fica guardada, sem roteiro
+  await p.locator('#escolha[open]').waitFor(); assert.notEqual(await p.evaluate(() => document.activeElement.id), 'q-cidade'); await foto('escolha');
+  await p.click('[data-cidade=osaka]'); assert.equal(await cid(), 'Osaka'); await p.reload(); assert.equal(await cid(), 'Osaka'); assert.equal(await p.locator('#escolha[open]').count(), 0);
+  // filtro sem acento, em inglês, cidade fora da lista, sem resultado, nome que já existe na lista
+  await p.click('[data-trocar]'); await p.fill('#q-cidade', 'toq'); assert.equal(await p.locator('[data-cidade]').count(), 1);
+  await p.fill('#q-cidade', 'kyoto'); await p.press('#q-cidade', 'Enter'); assert.equal(await cid(), 'Quioto');
+  await p.click('[data-trocar]'); await p.fill('#q-cidade', 'Atlantida'); await p.press('#q-cidade', 'Enter'); await p.getByText('Não encontrei essa cidade').waitFor();
+  await p.fill('#q-cidade', 'Matsumoto'); await p.click('#form-cidade button'); await p.click('[data-achada="0"]'); assert.equal(await cid(), 'Matsumoto');
+  await p.reload(); assert.equal(await cid(), 'Matsumoto');
+  await p.click('[data-trocar]'); await p.fill('#q-cidade', 'Kyoto Japan'); await p.click('#form-cidade button'); await p.click('[data-achada="0"]'); assert.equal(await cid(), 'Quioto');
+  await p.click('[data-trocar]'); await p.click('#btn-fechar'); assert.equal(await cid(), 'Quioto');
+  await p.click('[data-trocar]'); await p.click('[data-cidade=toquio]'); assert.equal(await cid(), 'Tóquio');
   // roteiro: ontem Osaka, hoje Tóquio, amanhã Quioto, depois cidade fora da lista
   const data = n => new Date(Date.now() + 9 * 36e5 + n * 864e5).toISOString().slice(0, 10);
   await p.click('[data-ir=roteiro]');
@@ -32,6 +44,8 @@ const km = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat 
     const antes = await p.locator('#dias [data-id]').count();
     await p.click('#form-dia [type=submit]'); await p.waitForFunction(a => document.querySelectorAll('#dias [data-id]').length > a, antes);
   }
+  assert.equal(await cid(), 'Tóquio', 'anotar um dia não troca a cidade');
+  await p.click('#dias .hoje [data-abrir]');
   assert.match(await p.locator('.quando').textContent(), /^Hoje/); assert.match(await p.locator('.prox').textContent(), /Quioto/); assert.match(await p.locator('.ant').textContent(), /Osaka/);
   await foto('roteiro');
   // compras
@@ -57,10 +71,10 @@ const km = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat 
   falhar = false; await p.locator('[data-repetir]').first().click(); await p.locator('.tem').waitFor();
   await p.click('.prox'); assert.equal(await p.locator('.cid').textContent(), 'Matsumoto');
   // guarda depois de fechar; cópia e recuperação
-  await p.reload(); assert.equal(await p.locator('.cid').textContent(), 'Tóquio'); assert.equal(await p.locator('#compras li').count(), 3);
-  const copia = await p.evaluate(() => localStorage.viagem); await p.evaluate(() => localStorage.clear()); await p.reload();
+  await p.reload(); assert.equal(await cid(), 'Matsumoto'); assert.equal(await p.locator('#compras li').count(), 3);
+  const copia = await p.evaluate(() => localStorage.viagem); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.click('#btn-fechar');
   await p.click('[data-ir=roteiro]'); await p.click('#aba-roteiro summary'); await p.fill('#colar', 'oi'); await p.click('#btn-colar'); await p.getByText('Nada foi alterado').waitFor();
-  await p.fill('#colar', copia); await p.click('#btn-colar'); assert.equal(await p.locator('#dias [data-id]').count(), 4);
+  await p.fill('#colar', copia); await p.click('#btn-colar'); assert.equal(await p.locator('#dias [data-id]').count(), 4); assert.equal(await cid(), 'Matsumoto');
   // longe do Japão
   await ctx.setGeolocation({ latitude: -23.55, longitude: -46.63 }); await p.click('[data-ir=mapa]'); await p.click('#btn-local'); await p.getByText('Você está a').waitFor();
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);

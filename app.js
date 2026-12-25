@@ -4,7 +4,7 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 // ---------- dados guardados no aparelho ----------
-const VAZIO = { dias: [], compras: [], cidades: [], extras: {}, vistos: {} };
+const VAZIO = { aqui: null, dias: [], compras: [], cidades: [], extras: {}, vistos: {} };
 const ler = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k)) || padrao; } catch { return padrao; } };
 const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 let S = { ...VAZIO, ...ler('viagem', {}) };
@@ -19,13 +19,18 @@ const dataBonita = iso => { const [a, m, d] = iso.split('-').map(Number); return
 const diasEmOrdem = () => S.dias.filter(d => cidade(d.cidade)).sort((a, b) => a.data.localeCompare(b.data));
 const diaPadrao = () => { const ds = diasEmOrdem(); return ds.find(d => d.data === hoje()) || ds.find(d => d.data > hoje()) || ds.at(-1); };
 
-let dia = diaPadrao();            // dia do roteiro em exibição (pode não haver)
-let atual = dia ? cidade(dia.cidade) : CIDADES[0];
+// O app abre na última cidade escolhida (S.aqui). O roteiro é opcional e só serve de ponto de partida se nada foi escolhido.
+const primeiraVez = !cidade(S.aqui?.cidade) && !diaPadrao();
+let dia = cidade(S.aqui?.cidade) ? S.dias.find(d => d.id === S.aqui.dia && d.cidade === S.aqui.cidade) : diaPadrao(); // dia do roteiro em exibição (pode não haver)
+let atual = cidade(S.aqui?.cidade) || cidade(dia?.cidade) || CIDADES[0];
 let eu = null;                    // { lat, lon }
-let filtro = 'todos', escolhido = null, aoRedor = [], msgAoRedor = '', dataVista = hoje();
+let filtro = 'todos', escolhido = null, aoRedor = [], msgAoRedor = '';
 
 function trocar(novaCidade, novoDia) {
   atual = novaCidade; dia = novoDia; escolhido = null; aoRedor = []; msgAoRedor = '';
+  S.aqui = { cidade: atual.id, dia: dia?.id }; salvar();
+  $('#achados-lugar').innerHTML = '';
+  if (eu) avisarDistancia();
   if (filtro.startsWith('vivo:')) filtro = 'todos';
   desenhar(); centralizar(); verificarLojas();
 }
@@ -59,10 +64,23 @@ async function overpass(consulta) {
   throw erro;
 }
 const nomeOsm = t => { const l = t['name:pt'] || t['name:en'] || t['brand:en'], n = t.name || t.brand; return l && n && l !== n ? `${l} (${n})` : l || n || ''; };
-async function nominatim(texto, perto) {
-  const p = new URLSearchParams({ q: texto, format: 'jsonv2', countrycodes: 'jp', limit: 5, 'accept-language': 'pt,en' });
+async function nominatim(texto, perto, mais = {}) {
+  const p = new URLSearchParams({ q: texto, format: 'jsonv2', countrycodes: 'jp', limit: 5, 'accept-language': 'pt,en', ...mais });
   if (perto) { p.set('viewbox', [perto.lon - .4, perto.lat + .4, perto.lon + .4, perto.lat - .4].join()); p.set('bounded', 1); }
   return buscarJson(`https://nominatim.openstreetmap.org/search?${p}`);
+}
+
+// Primeiro só cidades e vilas; se não houver, qualquer lugar do Japão com esse nome (ilhas, montanhas).
+async function buscarCidades(texto) {
+  const r = await nominatim(texto, null, { featureType: 'settlement' });
+  return r.length ? r : nominatim(texto);
+}
+function cidadeAchada(a, texto) {
+  const p = { lat: +a.lat, lon: +a.lon }, id = `x${a.osm_id}`;
+  const c = cidade(id) || CIDADES.find(x => metros(x, p) < 6000);   // já está na lista, com lugares prontos
+  if (c) return c;
+  const nova = { id, nome: a.name || texto, jp: '', cor: '#3f51b5', ...p, raio: 8000, lugares: [] };
+  S.cidades.push(nova); salvar(); return nova;
 }
 
 // ---------- lojas da lista de compras ----------
@@ -139,9 +157,9 @@ function comoChegar(l) {
 function desenharPlaca() {
   const ds = diasEmOrdem(), i = ds.findIndex(d => d.id === dia?.id);
   const ant = i > 0 ? ds[i - 1] : null, prox = i >= 0 ? ds[i + 1] : null;
-  const quando = !dia ? (ds.length ? 'Fora do roteiro. Toque para trocar' : 'Toque para trocar de cidade') : dia.data === hoje() ? `Hoje, ${dataBonita(dia.data)}` : dataBonita(dia.data);
+  const quando = !dia ? '' : `${dia.data === hoje() ? 'Hoje, ' : ''}${dataBonita(dia.data)}${dia.nota ? `. ${dia.nota}` : ''}`;
   document.documentElement.style.setProperty('--cor', atual.cor);
-  $('#placa').innerHTML = `<button class="nome" type="button" data-trocar><span class="jp">${esc(atual.jp)}</span><span class="cid">${esc(atual.nome)}</span><span class="quando">${esc(quando)}${dia?.nota ? `. ${esc(dia.nota)}` : ''}</span></button>
+  $('#placa').innerHTML = `<button class="nome" type="button" data-trocar><span class="jp">${esc(atual.jp)}</span><span class="cid">${esc(atual.nome)}</span>${quando ? `<span class="quando">${esc(quando)}</span>` : ''}<span class="mudar">Trocar de cidade</span></button>
     <div class="faixa">${ant ? `<button class="ant" type="button" data-dia="${esc(ant.id)}" aria-label="Dia anterior: ${esc(cidade(ant.cidade).nome)}">‹ ${esc(cidade(ant.cidade).nome)}</button>` : ''}${prox ? `<button class="prox" type="button" data-dia="${esc(prox.id)}" aria-label="Próximo dia: ${esc(cidade(prox.cidade).nome)}">${esc(cidade(prox.cidade).nome)} ›</button>` : ''}</div>`;
 }
 function desenharLugares() {
@@ -178,7 +196,7 @@ function desenharRoteiro() {
   const sel = $('#d-cidade'), antes = sel.value;
   sel.innerHTML = cidades().map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('') + '<option value="outra">Outra cidade…</option>';
   if (antes) sel.value = antes;
-  $('#dias').innerHTML = diasEmOrdem().map(d => `<li data-id="${esc(d.id)}" class="${d.data === hoje() ? 'hoje' : ''}"><h3>${esc(cidade(d.cidade).nome)}</h3><p>${esc(dataBonita(d.data))}${d.nota ? `. ${esc(d.nota)}` : ''}</p><div class="acoes"><button type="button" data-abrir>Ver no mapa</button><button type="button" data-apagar>Apagar</button></div></li>`).join('') || '<li class="vazio">Adicione os dias da viagem. No dia do passeio, o app já abre na cidade certa.</li>';
+  $('#dias').innerHTML = diasEmOrdem().map(d => `<li data-id="${esc(d.id)}" class="${d.data === hoje() ? 'hoje' : ''}"><h3>${esc(cidade(d.cidade).nome)}</h3><p>${esc(dataBonita(d.data))}${d.nota ? `. ${esc(d.nota)}` : ''}</p><div class="acoes"><button type="button" data-abrir>Ver no mapa</button><button type="button" data-apagar>Apagar</button></div></li>`).join('') || '<li class="vazio">Nenhum dia anotado.</li>';
 }
 function desenhar() { desenharPlaca(); desenharLugares(); desenharCompras(); desenharRoteiro(); }
 function avisar(sel, texto) { $(sel).textContent = texto; $(sel).hidden = !texto; }
@@ -240,14 +258,16 @@ function localizar() {
     avisar('#aviso-local', e.code === 1 ? 'A localização está bloqueada. No iPhone, abra Ajustes, Privacidade e Segurança, Serviços de Localização, Sites do Safari, e escolha "Durante o uso".' : 'Não consegui achar sua localização. Tente de novo em um lugar mais aberto.');
   }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
 }
+function avisarDistancia() {
+  avisar('#aviso-local', naCidade() ? '' : `Você está a ${textoDist(metros(eu, atual))} de ${atual.nome}. As distâncias abaixo são a partir do centro da cidade.`);
+}
 function posicao(p) {
   eu = p; gravar('viagem-local', 1); $('#btn-local').textContent = 'Onde estou';
   if (mapa) {
     if (!pinoEu) { const d = document.createElement('div'); d.className = 'eu'; d.setAttribute('aria-label', 'Você está aqui'); pinoEu = new maplibregl.Marker({ element: d }).setLngLat([p.lon, p.lat]).addTo(mapa); }
     pinoEu.setLngLat([p.lon, p.lat]);
   }
-  const dentro = naCidade();
-  avisar('#aviso-local', dentro ? '' : `Você está a ${textoDist(metros(eu, atual))} de ${atual.nome}. As distâncias abaixo são a partir do centro da cidade.`);
+  const dentro = naCidade(); avisarDistancia();
   if (irAteMim) { irAteMim = false; if (dentro) mapa?.easeTo({ center: [p.lon, p.lat], zoom: 15 }); }
   if (!ultimoDesenho || metros(ultimoDesenho, p) > 25) { ultimoDesenho = p; desenharLugares(); desenharCompras(); }
 }
@@ -263,14 +283,42 @@ $('#placa').onclick = e => {
   const d = e.target.closest('[data-dia]');
   if (d) { const x = S.dias.find(y => y.id === d.dataset.dia); return trocar(cidade(x.cidade), x); }
   if (!e.target.closest('[data-trocar]')) return;
-  const ds = diasEmOrdem();
-  $('#escolha-lista').innerHTML = ds.map(x => `<button value="d:${esc(x.id)}">${esc(cidade(x.cidade).nome)}<span>${esc(x.data.split('-').reverse().slice(0, 2).join('/'))}</span></button>`).join('') + cidades().map(c => `<button value="c:${esc(c.id)}">${esc(c.nome)}<span>${esc(c.jp)}</span></button>`).join('');
-  $('#escolha').returnValue = ''; $('#escolha').showModal();
+  abrirEscolha();
 };
-$('#escolha').onclose = () => {
-  const v = $('#escolha').returnValue; if (!v) return;
-  if (v[0] === 'd') { const x = S.dias.find(y => y.id === v.slice(2)); trocar(cidade(x.cidade), x); } else trocar(cidade(v.slice(2)), undefined);
+
+// ---------- escolha da cidade ----------
+const OUTRO_NOME = { toquio: 'tokyo', quioto: 'kyoto', nagoia: 'nagoya', fuji: 'kawaguchiko' };
+const simples = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+let cidadesAchadas = [], buscaCidade = 0, primeiraVezAberta = false;
+const cidadesFiltradas = () => { const q = simples($('#q-cidade').value); return cidades().filter(c => [c.nome, c.jp, OUTRO_NOME[c.id] || ''].some(n => simples(n).includes(q))); };
+function listarCidades() {
+  const ls = cidadesFiltradas();
+  $('#escolha-lista').innerHTML = ls.map(c => `<button type="button" data-cidade="${esc(c.id)}" ${c === atual && !primeiraVezAberta ? 'aria-current="true"' : ''}>${esc(c.nome)}<span>${esc(c.jp)}</span></button>`).join('') || '<p class="vazio">Não está na lista pronta. Toque em Buscar para procurar no Japão inteiro.</p>';
+}
+function abrirEscolha(primeira = false) {
+  primeiraVezAberta = primeira; buscaCidade++; $('#form-cidade').reset(); avisar('#msg-cidade', ''); listarCidades();
+  $('#escolha').showModal(); $('#escolha-lista').scrollTop = 0;
+}
+function escolherCidade(c) {
+  $('#escolha').close(); irPara('mapa'); $('#lista-caixa').scrollTop = 0;
+  trocar(c, S.dias.find(d => d.data === hoje() && d.cidade === c.id));
+}
+$('#q-cidade').oninput = () => { buscaCidade++; avisar('#msg-cidade', ''); listarCidades(); };
+$('#form-cidade').onsubmit = async e => {
+  e.preventDefault(); const q = $('#q-cidade').value.trim(); if (!q) return;
+  const prontas = cidadesFiltradas(); if (prontas.length === 1) return escolherCidade(prontas[0]);
+  const minha = ++buscaCidade; avisar('#msg-cidade', 'Buscando…');
+  try {
+    const r = await buscarCidades(q); if (minha !== buscaCidade) return;
+    cidadesAchadas = r; avisar('#msg-cidade', r.length ? '' : 'Não encontrei essa cidade no Japão. Tente o nome em inglês.');
+    if (r.length) $('#escolha-lista').innerHTML = r.map((a, i) => `<button type="button" data-achada="${i}">${esc(a.name || q)}<span>${esc(a.display_name)}</span></button>`).join('');
+  } catch { if (minha === buscaCidade) avisar('#msg-cidade', 'Não consegui buscar agora. Confira a internet.'); }
 };
+$('#escolha-lista').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  escolherCidade(b.dataset.cidade ? cidade(b.dataset.cidade) : cidadeAchada(cidadesAchadas[b.dataset.achada], $('#q-cidade').value.trim()));
+};
+$('#btn-fechar').onclick = () => $('#escolha').close();
 $('#btn-local').onclick = localizar;
 $('#btn-tamanho').onclick = alternarTamanho;
 $('#filtros').onclick = e => { const b = e.target.closest('[data-filtro]'); if (!b) return; const f = b.dataset.filtro; if (f.startsWith('vivo:')) return buscarAoRedor(f.slice(5)); filtro = f; escolhido = null; desenharLugares(); };
@@ -315,14 +363,12 @@ $('#form-dia').onsubmit = async e => {
   if (id === 'outra') {
     const q = $('#d-outra').value.trim(); if (!q) return avisar('#msg-dia', 'Escreva o nome da cidade.');
     try {
-      const [a] = await nominatim(q); if (!a) return avisar('#msg-dia', 'Não encontrei essa cidade no Japão. Tente o nome em inglês.');
-      id = `x${a.osm_id}`;
-      if (!cidade(id)) S.cidades.push({ id, nome: a.name || q, jp: '', cor: '#3f51b5', lat: +a.lat, lon: +a.lon, raio: 8000, lugares: [] });
+      const [a] = await buscarCidades(q); if (!a) return avisar('#msg-dia', 'Não encontrei essa cidade no Japão. Tente o nome em inglês.');
+      id = cidadeAchada(a, q).id;
     } catch { return avisar('#msg-dia', 'Não consegui buscar a cidade agora. Confira a internet.'); }
   }
   S.dias.push({ id: novoId(), data, cidade: id, nota }); salvar();
-  $('#d-nota').value = ''; $('#d-outra').value = '';
-  const p = diaPadrao(); trocar(cidade(p.cidade), p);
+  $('#d-nota').value = ''; $('#d-outra').value = ''; desenhar();
 };
 $('#dias').onclick = e => {
   const li = e.target.closest('[data-id]'); if (!li) return; const d = S.dias.find(x => x.id === li.dataset.id);
@@ -342,19 +388,20 @@ $('#btn-colar').onclick = () => {
     const novo = {
       dias: lista(n.dias).filter(d => /^\d{4}-\d\d-\d\d$/.test(d?.data) && d.cidade).map(d => ({ id: novoId(), data: d.data, cidade: String(d.cidade), nota: String(d.nota || '') })),
       compras: lista(n.compras).filter(c => c?.item).map(c => ({ id: novoId(), item: String(c.item), loja: String(c.loja || ''), nota: String(c.nota || ''), ok: !!c.ok })),
-      cidades: cids, extras: {}, vistos: n.vistos && typeof n.vistos === 'object' ? n.vistos : {},
+      aqui: n.aqui?.cidade ? { cidade: String(n.aqui.cidade) } : null, cidades: cids, extras: {}, vistos: n.vistos && typeof n.vistos === 'object' ? n.vistos : {},
     };
     for (const [k, v] of Object.entries(n.extras || {})) novo.extras[k] = lista(v).filter(x => x?.nome && num(x.lat) && num(x.lon)).map(x => ({ nome: String(x.nome), tipo: ['ver', 'comer', 'comprar'].includes(x.tipo) ? x.tipo : 'ver', lat: x.lat, lon: x.lon, dica: String(x.dica || '') }));
-    if (!novo.dias.length && !novo.compras.length && !Object.keys(novo.extras).length) throw 0;
+    if (!novo.aqui && !novo.dias.length && !novo.compras.length && !Object.keys(novo.extras).length) throw 0;
     S = novo; salvar(); $('#colar').value = '';
-    const p = diaPadrao(); trocar(p ? cidade(p.cidade) : CIDADES[0], p); avisar('#msg-dados', 'Pronto, dados carregados.');
+    const c = cidade(S.aqui?.cidade), p = c ? undefined : diaPadrao(); trocar(c || cidade(p?.cidade) || CIDADES[0], p); avisar('#msg-dados', 'Pronto, dados carregados.');
   } catch { avisar('#msg-dados', 'Esse texto não parece ser uma cópia do app. Nada foi alterado.'); }
 };
-// Virou o dia com o app aberto: vai para a cidade de hoje.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && dataVista !== hoje()) { dataVista = hoje(); const p = diaPadrao(); if (p) trocar(cidade(p.cidade), p); } });
+// Ao voltar para o app, atualiza o que depende da data ("Hoje"). A cidade só muda quando ela é escolhida.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { desenharPlaca(); desenharRoteiro(); } });
 
 $('#d-data').value = hoje();
 desenhar(); verificarLojas();
 if (ler('viagem-local', 0)) localizar();
+if (primeiraVez) abrirEscolha(true);
 navigator.storage?.persist?.();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
