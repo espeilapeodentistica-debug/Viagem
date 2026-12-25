@@ -39,7 +39,8 @@ const lugaresSaque = () => Object.entries(CAIXAS).filter(([k]) => !perto.tipo ||
 // Mostra ela e os caixas mais próximos de uma vez, para comparar as taxas no mapa.
 function enquadrarSaque() {
   const ls = [pontoPerto(), ...lugaresVisiveis().slice(0, 6)], [x, y] = ['lon', 'lat'].map(e => ls.map(l => l[e])); if (!mapa || ls.length < 2) return;
-  mapa.fitBounds([[Math.min(...x), Math.min(...y)], [Math.max(...x), Math.max(...y)]], { padding: 34, maxZoom: 16.2, bearing: mapa.getBearing() });
+  const c = mapa.cameraForBounds([[Math.min(...x), Math.min(...y)], [Math.max(...x), Math.max(...y)]], { padding: 34, bearing: mapa.getBearing() }); if (!c) return;
+  mapa.easeTo({ ...c, zoom: Math.min(16.8, c.zoom + (mapa.getPitch() > 30 ? .8 : 0)) });   // inclinado, sobra espaço em cima e embaixo: chega mais perto, para os pinos não se cobrirem
 }
 
 // ---------- desenho ----------
