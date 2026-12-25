@@ -104,12 +104,12 @@ function linhaMapa(c) {
   const m = mapasLidos()[c.id], indo = guardandoMapa?.id === c.id, espera = filaMapas.includes(c.id);
   const texto = indo ? 'Guardando…' : espera ? 'Na fila' : !m ? 'Ainda não guardado' : m.falta ? `Só uma parte${m.bytes ? `, ${megas(m.bytes)}` : ''}` : `Guardado, ${megas(m.bytes)}`;
   const acoes = indo || espera ? [['parar', 'Parar']] : !m ? [['guardar', 'Guardar mapa']] : [...(m.falta ? [['guardar', 'Guardar o resto']] : []), ['apagar', 'Apagar']];
-  return `<li data-mapa="${esc(c.id)}"><div><h3>${esc(c.nome)}</h3><p>${texto}</p></div><div class="acoes">${acoes.map(([o, n]) => `<button type="button" data-fazer="${o}" aria-label="${n}: ${esc(c.nome)}">${n}</button>`).join('')}</div>${indo ? '<progress max="1" value="0"></progress>' : ''}${erroMapa[c.id] ? `<p class="aviso" role="status">${erroMapa[c.id]}</p>` : ''}</li>`;
+  return `<li data-mapa="${esc(c.id)}">${iconeCidade(c.id)}<div><h3>${esc(c.nome)}</h3><p>${texto}</p></div><div class="acoes">${acoes.map(([o, n]) => `<button type="button" data-fazer="${o}" aria-label="${n}: ${esc(c.nome)}">${n}</button>`).join('')}</div>${indo ? '<progress max="1" value="0"></progress>' : ''}${erroMapa[c.id] ? `<p class="aviso" role="status">${erroMapa[c.id]}</p>` : ''}</li>`;
 }
 let telaMapas = '';
 function desenharMapas() {
   const ls = cidadesDosMapas(), resto = cidades().filter(c => !ls.includes(c));
-  const tela = `<h2>Usar sem internet</h2><p>O roteiro, as frases, as listas e as reservas já abrem sem sinal. O mapa precisa ser guardado antes, cidade por cidade, de preferência no Wi-Fi.</p>
+  const tela = `<h2>${icone('sem-internet')}Usar sem internet</h2><p>O roteiro, as frases, as listas e as reservas já abrem sem sinal. O mapa precisa ser guardado antes, cidade por cidade, de preferência no Wi-Fi.</p>
     <ul>${ls.map(linhaMapa).join('')}</ul>
     ${resto.length ? `<label for="outro-mapa">Guardar o mapa de outra cidade</label><select id="outro-mapa"><option value="">Escolha a cidade</option>${resto.map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('')}</select>` : ''}`;
   if (tela !== telaMapas) $('#mapas-caixa').innerHTML = telaMapas = tela;   // só redesenha o que mudou, para não tirar o foco

@@ -131,11 +131,11 @@ function situacao() {
 let telaFamilia = '';
 function desenharFamilia() {
   const f = S.familia, nomes = f && Object.entries(f.pessoas).map(([id, n]) => id === f.eu ? `${n} (você)` : n).sort((a, b) => a.localeCompare(b, 'pt'));
-  const tela = f ? `<h2>Viagem em família</h2><p id="familia-pessoas">${esc(nomes.join(', '))}</p>
-    <p class="codigo"><span>Código</span><b>${mostrarCodigo(f.codigo)}</b></p><button type="button" class="principal" data-familia="convidar">Convidar</button>
-    <p id="msg-convite" class="aviso" role="status" hidden></p><p id="familia-situacao"></p><button type="button" data-familia="sair">Sair da viagem</button>`
-    : `<h2>Viagem em família</h2><p>O mapa e o roteiro ficam iguais no celular de todos. A lista de compras continua só sua.</p>
-    <button type="button" class="principal" data-familia="criar">Criar a viagem da família</button><button type="button" data-familia="entrar">Tenho um código</button>`;
+  const tela = f ? `<h2>${icone('familia')}Viagem em família</h2><p id="familia-pessoas">${esc(nomes.join(', '))}</p>
+    <p class="codigo"><span>Código</span><b>${mostrarCodigo(f.codigo)}</b></p><button type="button" class="principal" data-familia="convidar">${icone('convidar')}Convidar</button>
+    <p id="msg-convite" class="aviso" role="status" hidden></p><p id="familia-situacao"></p><button type="button" data-familia="sair">${icone('sair')}Sair da viagem</button>`
+    : `<h2>${icone('familia')}Viagem em família</h2><p>O mapa e o roteiro ficam iguais no celular de todos. A lista de compras continua só sua.</p>
+    <button type="button" class="principal" data-familia="criar">${icone('criar')}Criar a viagem da família</button><button type="button" data-familia="entrar">${icone('entrar')}Tenho um código</button>`;
   if (tela !== telaFamilia) $('#familia-caixa').innerHTML = telaFamilia = tela;   // só redesenha o que mudou, para não tirar o foco
   if (f) $('#familia-situacao').textContent = situacao();
   $('#so-minha').hidden = !f; $('#btn-tenho-codigo').hidden = !!f;
