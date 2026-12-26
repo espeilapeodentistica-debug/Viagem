@@ -5,9 +5,8 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
   const srv = await require('./servidor.js')(), b = await chromium.launch(), erros = [];
   const abrir = async (mais = {}) => {
     const c = await b.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', ...mais }); c.setDefaultTimeout(8000);
-    const inicio = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), ds = Array.from({ length: 16 }, (_, i) => new Date(Date.parse(inicio) + i * 864e5).toISOString().slice(0, 10));
     await c.route(/^https:/, r => { const u = r.request().url(); return /planet$/.test(u) ? r.fulfill({ json: { tilejson: '3.0.0', attribution: '© OpenStreetMap', tiles: ['https://tiles.openfreemap.org/teste/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 14 } }) : /teste\/14\//.test(u) ? r.fulfill({ body: bloco, contentType: 'application/x-protobuf' })
-      : /open-meteo/.test(u) ? r.fulfill({ json: { daily: { time: ds, weather_code: ds.map(() => 61), temperature_2m_max: ds.map(() => 8), temperature_2m_min: ds.map(() => 2) }, hourly: { precipitation_probability: ds.flatMap(() => Array.from({ length: 24 }, (_, h) => h > 12 ? 84 : 5)), weather_code: ds.flatMap(() => Array(24).fill(61)) } } }) : r.abort(); });
+      : r.abort(); });
     await c.addInitScript(d => { try { localStorage.viagem ||= d; } catch { /* página de erro do navegador */ } }, JSON.stringify({ aqui: { cidade: 'toquio' } }));
     const p = await c.newPage(); p.on('pageerror', e => erros.push(e.message));
     p.foto = n => fotos && p.screenshot({ path: path.join(fotos, `${n}.png`) });
@@ -20,8 +19,8 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
   };
 
   // começa recolhido: só os filtros, e o mapa aparece
-  const p = await abrir(); await p.locator('#placa').getByText('Hoje').waitFor(); await p.waitForTimeout(1500); await p.foto('1-recolhido');
-  assert.equal(await p.estado(), 'fechado'); assert((await p.caixa('#lista-caixa')).height <= 80, 'o quadro recolhido está alto'); assert(await p.livre() > 300, `sobra pouco mapa: ${await p.livre()}`);
+  const p = await abrir(); await p.waitForTimeout(1500); await p.foto('1-recolhido');
+  assert.equal(await p.estado(), 'fechado'); assert((await p.caixa('#lista-caixa')).height <= 80, 'o quadro recolhido está alto'); assert.equal((await p.locator('#placa').innerText()).replace('Trocar de cidade:', '').trim(), 'Tóquio', 'no alto, só a cidade'); assert((await p.caixa('#placa')).height <= 40, 'a etiqueta da cidade está alta'); assert(await p.livre() > 300, `sobra pouco mapa: ${await p.livre()}`);
   assert.deepEqual(await p.nomes(), []); assert(await p.locator('[data-filtro=todos]').isVisible()); assert.equal(await p.locator('#form-lugar').isVisible(), false);
   const encostam = async () => { const f = await p.caixa('#btn-tamanho'), l = await p.caixa('#lista-caixa'); assert(Math.abs(l.y - f.y - f.height - 10) < 2, 'os botões não acompanharam o quadro'); };
   await encostam();
@@ -50,8 +49,8 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
   // trocar de cidade recolhe; o cartão some quando o lugar sai da lista
   await p.click('#btn-tamanho'); await p.click('[data-trocar]'); await p.click('[data-cidade=quioto]'); assert.equal(await p.estado(), 'fechado');
   await p.evaluate(() => { escolher(lugaresVisiveis()[0].chave); escolhido = null; desenharLugares(); }); assert.equal(await p.estado(), 'fechado');
-  // o clima abre a lista de lugares cobertos
-  await p.click('[data-coberto]'); assert.equal(await p.estado(), 'lista'); assert(await p.locator('[data-filtro=coberto]').isVisible()); await p.click('#btn-tamanho');
+  // o filtro abre a lista de lugares cobertos
+  await p.click('[data-filtro=coberto]'); assert.equal(await p.estado(), 'lista'); assert(await p.locator('[data-filtro=coberto]').isVisible()); await p.click('#btn-tamanho');
 
   // avisos que não podem ficar escondidos no quadro recolhido
   await p.click('#btn-local'); await p.locator('#aviso-local').getByText(/bloqueada|Não consegui achar/).waitFor(); await p.waitForTimeout(200); await encostam(); await p.foto('4-aviso');

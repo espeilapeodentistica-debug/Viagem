@@ -41,7 +41,7 @@ function trocar(novaCidade, novoDia) {
   $('#achados-lugar').innerHTML = '';
   if (/^(vivo:|perto|saque|coberto)/.test(filtro)) filtro = 'todos';
   if (eu) avisarDistancia();
-  desenhar(); centralizar(); verificarLojas(); atualizarClima();
+  desenhar(); centralizar(); verificarLojas();
 }
 
 // ---------- distâncias ----------
@@ -172,13 +172,9 @@ function comoChegar(l) {
 }
 
 // ---------- desenho da tela ----------
+// No alto fica só o nome da cidade, que abre a escolha, e o ponto de encontro da família quando houver um marcado.
 function desenharPlaca() {
-  const ds = diasEmOrdem(), i = ds.findIndex(d => d.id === dia?.id);
-  const ant = i > 0 ? ds[i - 1] : null, prox = i >= 0 ? ds[i + 1] : null;
-  const quando = !dia ? '' : `${dia.data === hoje() ? 'Hoje, ' : ''}${dataBonita(dia.data)}${dia.nota ? `. ${dia.nota}` : ''}`;
-  $('#placa').innerHTML = `<button class="nome" type="button" data-trocar>${iconeCidade(atual.id)}<span class="cid">${esc(atual.nome)}</span><span class="jp">${esc(atual.jp)}</span>${quando ? `<span class="quando">${esc(quando)}</span>` : ''}<span class="mudar">Trocar<span class="so-voz"> de cidade</span></span></button>
-    <div class="faixa"${ant || prox ? '' : ' hidden'}>${ant ? `<button class="ant" type="button" data-dia="${esc(ant.id)}" aria-label="Dia anterior: ${esc(cidade(ant.cidade).nome)}">‹ ${esc(cidade(ant.cidade).nome)}</button>` : ''}${prox ? `<button class="prox" type="button" data-dia="${esc(prox.id)}" aria-label="Próximo dia: ${esc(cidade(prox.cidade).nome)}">${esc(cidade(prox.cidade).nome)} ›</button>` : ''}</div>`;
-  $('#placa .nome').insertAdjacentHTML('afterend', `${climaPlaca()}<div class="encontros" aria-live="off"></div>`); desenharEncontros();
+  $('#placa').innerHTML = `<button class="nome" type="button" data-trocar><span class="so-voz">Trocar de cidade: </span><span class="cid">${esc(atual.nome)}</span></button><div class="encontros" aria-live="off"></div>`; desenharEncontros();
 }
 const TIPOS = { ver: 'Passeio', comer: 'Comer', comprar: 'Compras', loja: 'Da sua lista', live: '' };
 function desenharLugares() {
@@ -393,12 +389,6 @@ function irPara(aba) {
 }
 $('nav').onclick = e => { const b = e.target.closest('[data-ir]'); if (!b) return; if (b.dataset.ir === 'compras' && !$('#aba-compras').hidden) abrirSetor(null); irPara(b.dataset.ir); };
 $('#placa').onclick = e => {
-  const d = e.target.closest('[data-dia]');
-  if (d) { const x = S.dias.find(y => y.id === d.dataset.dia); return trocar(cidade(x.cidade), x); }
-  if (e.target.closest('[data-clima]')) return atualizarClima(true);
-  if (e.target.closest('[data-coberto]')) {
-    irPara('mapa'); abrirQuadro('lista'); abrirCobertos(); return $('[data-filtro=coberto]').scrollIntoView({ block: 'nearest', inline: 'center' });
-  }
   if (!e.target.closest('[data-trocar]')) return;
   abrirEscolha();
 };
@@ -598,11 +588,11 @@ $('#btn-colar').onclick = () => {
   } catch { avisar('#msg-dados', 'Esse texto não parece ser uma cópia do app. Nada foi alterado.'); }
 };
 // Ao voltar para o app, atualiza o que depende da data ("Hoje"). A cidade só muda quando ela é escolhida.
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { desenharPlaca(); desenharRoteiro(); atualizarClima(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { desenharPlaca(); desenharRoteiro(); } });
 
 $('#d-data').value = hoje();
 mostrarBotao3d(); desenhar(); abrirQuadro(mapa ? 'fechado' : 'lista'); centralizar();
-{ const r = new ResizeObserver(medir); r.observe($('#placa')); r.observe($('#lista-caixa')); r.observe($('#botoes-familia')); } addEventListener('resize', medir); verificarLojas(); atualizarClima();
+{ const r = new ResizeObserver(medir); r.observe($('#placa')); r.observe($('#lista-caixa')); r.observe($('#botoes-familia')); } addEventListener('resize', medir); verificarLojas();
 if (ler('viagem-local', 0)) localizar();
 if (primeiraVez) abrirEscolha(true);
 navigator.storage?.persist?.();

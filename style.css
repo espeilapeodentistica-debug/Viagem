@@ -15,21 +15,18 @@ button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--destaque);outline-offset:2px}
 
 /* Cidade, no alto */
-#placa{position:absolute;z-index:5;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;background:var(--papel);border-radius:24px;box-shadow:var(--sombra)}
-#placa .nome{position:relative;display:block;width:100%;border:0;background:none;border-radius:24px;padding:12px 104px 12px 20px;line-height:1.15;text-align:left}
-#placa .cid{font-family:var(--titulo);font-size:24px;font-weight:600;letter-spacing:-.01em;margin-right:8px}
-#placa .jp{display:inline-block;white-space:nowrap;font-size:14px;font-weight:600;color:var(--cinza)}
-#placa .quando{display:block;color:var(--cinza);margin-top:4px}
-#placa .mudar{position:absolute;right:12px;top:50%;transform:translateY(-50%);padding:9px 16px;border-radius:20px;background:var(--acao);color:var(--papel);font-size:15px;font-weight:700}
-#placa .faixa{display:flex;justify-content:space-between;gap:8px;padding:0 12px 6px;border-top:1px solid var(--linha)}
-#placa .faixa button{border:0;background:none;font-weight:700;font-size:15px;min-height:44px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#placa .prox{margin-left:auto}
+#placa{position:absolute;z-index:5;top:calc(env(safe-area-inset-top) + 8px);left:12px;right:12px;display:grid;justify-items:start;gap:6px;pointer-events:none}
+#placa button{pointer-events:auto;max-width:100%;box-shadow:var(--sombra)}
+#placa .nome{position:relative;display:flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--papel);line-height:1.2;text-align:left}
+#placa .nome::before{content:"";position:absolute;inset:-8px -8px -4px}   /* área de toque maior que a etiqueta */
+#placa .nome::after{content:"";flex:none;width:6px;height:6px;margin-top:-3px;border:solid var(--cinza);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#placa .cid{font-family:var(--titulo);font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 main,main>section{position:absolute;inset:0}
 main>section{top:calc(var(--topo) + 2px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px calc(var(--nav) + 20px)}
 #aba-mapa{top:0;padding:0;overflow:hidden}
 #mapa-caixa{position:absolute;inset:0}
-#mapa-caixa::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--topo) + 70px);background:linear-gradient(var(--fundo) 35%,#f7f4ed00);pointer-events:none}
+#mapa-caixa::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:calc(env(safe-area-inset-top) + 44px);background:linear-gradient(var(--fundo),#f7f4ed00);pointer-events:none}
 #mapa{position:absolute;inset:0;background:var(--fundo)}
 #mapa .maplibregl-ctrl-top-right{top:calc(var(--topo) + 2px);z-index:2}
 /* O quadro dos lugares: recolhido, só com os filtros; com um lugar; ou com a lista. app.js põe a altura dele em --quadro. */
@@ -79,8 +76,8 @@ li.ativo{background:var(--amarelo)}
 form:not([method]){padding:14px 16px;display:grid;gap:4px}
 form.linha{grid-template-columns:1fr auto;gap:6px 8px}form.linha label{grid-column:1/-1}
 /* Subtítulos e distâncias em Roboto Mono */
-label,.subtitulo,#guia h2,#escolha-lista h3,#placa .quando,.dist{font:500 13px/1.4 var(--mono);letter-spacing:.02em}
-.dist,#placa .quando{font-size:13px;letter-spacing:0}
+label,.subtitulo,#guia h2,#escolha-lista h3,.dist{font:500 13px/1.4 var(--mono);letter-spacing:.02em}
+.dist{font-size:13px;letter-spacing:0}
 label{margin-top:6px}
 input,select,textarea{width:100%;min-height:48px;padding:8px 14px;border:1px solid var(--borda);border-radius:16px;background:var(--papel);-webkit-appearance:none;appearance:none}select{padding-right:38px;background:var(--papel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23561019' stroke-width='1.700' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4.200l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center/13px;text-overflow:ellipsis}
 input[type=checkbox]{appearance:auto;-webkit-appearance:auto;width:26px;min-height:26px;height:26px;margin:0;accent-color:var(--tinta)}
@@ -318,7 +315,7 @@ dialog.inteira{width:100vw;max-width:none;height:100dvh;max-height:none;border-r
 #form-reserva .aviso{margin-top:12px}#form-reserva button[type=submit]{margin-top:16px;min-height:54px;border-radius:27px}#btn-apagar-reserva{margin-top:10px;background:none;color:var(--destaque)}
 #btn-enviar:disabled{opacity:.6}
 
-/* Perto de mim e clima (perto.js, clima.js) */
+/* Perto de mim (perto.js) */
 #servicos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 12px 8px}
 #servicos button{display:grid;justify-items:center;gap:1px;min-height:92px;padding:10px 2px 8px;border:0;border-radius:20px;background:var(--fundo)}
 #servicos .ic{width:32px;height:32px;margin-bottom:3px;stroke-width:2}
@@ -326,12 +323,6 @@ dialog.inteira{width:100vw;max-width:none;height:100dvh;max-height:none;border-r
 #servicos button[aria-pressed=true]{background:var(--acao);color:var(--papel);--i:var(--azul)}#servicos button[aria-pressed=true] span{color:inherit}
 .nota{margin:0;padding:4px 20px 8px;color:var(--cinza);font-size:15px}
 .nota button{min-height:44px;padding:0;border:0;background:none;color:var(--link);font-weight:700}
-.clima{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;padding:0 20px 8px;font-size:15px;line-height:1.3}
-.clima .ic{width:28px;height:28px;stroke-width:2}.clima>span{flex:1}.clima b{white-space:nowrap}
-.clima button{order:1;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--amarelo);font-weight:700}
-.clima a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--link)}
-/* Com chuva, a previsão usa a linha toda e o crédito desce para o lado do botão */
-@media(min-width:370px){.clima:has([data-coberto])>span{flex:1 0 calc(100% - 38px)}.clima:has([data-coberto]) a{order:2;margin-left:auto}}
 
 /* Sacar dinheiro (saque.js): azul é taxa baixa, creme é não confirmada, vinho é alta */
 #taxas{display:grid;margin:0 12px 6px;border-radius:20px;overflow:hidden;background:var(--fundo)}
@@ -352,7 +343,7 @@ dialog.inteira{width:100vw;max-width:none;height:100dvh;max-height:none;border-r
 .balao-wc .maplibregl-popup-close-button{width:44px;height:44px;border-radius:50%;color:var(--cinza);font-size:22px}
 
 /* Encontros e corações da família (juntos.js) */
-.encontros:empty{display:none}.encontros{padding:0 12px 10px}
+.encontros:empty{display:none}.encontros{max-width:100%}
 .encontros button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 14px 6px 10px;border:0;border-radius:22px;background:var(--amarelo);text-align:left;line-height:1.25}
 .encontros span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.encontros em{flex:none;font:600 13px/1.2 var(--mono)}
 #botoes-familia{position:absolute;left:0;bottom:calc(100% + 8px);display:flex;gap:6px}#botoes-familia [hidden]{display:none}#btn-life360{color:inherit;text-decoration:none}
@@ -377,7 +368,7 @@ dialog.inteira{width:100vw;max-width:none;height:100dvh;max-height:none;border-r
 .ic{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.300;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 .ic path+path{stroke:var(--i,var(--ic,var(--destaque)))}.ic-a{--ic:var(--azul)}.ic-b{--ic:var(--borda)}
 nav .ic{width:27px;height:27px}nav button[aria-current],.fichas button[aria-pressed=true],#btn-codigo,form button[type=submit],#aba-roteiro details button{--i:var(--azul)}
-#placa .nome{padding-left:60px}#placa .nome>.ic{position:absolute;left:16px;top:50%;width:34px;height:34px;margin-top:-17px;stroke-width:2}
+
 .fichas button,#aba-roteiro button[type=submit],#aba-roteiro details button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 #lista-setores .ic{width:44px;height:44px;margin-bottom:8px;stroke-width:1.900}
 #lista-setores li:nth-child(8n+2) button,#lista-setores li:nth-child(8n+7) button{--i:var(--amarelo)}#lista-setores li:nth-child(8n+5) button{--i:var(--azul)}

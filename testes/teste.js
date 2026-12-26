@@ -30,12 +30,6 @@ async function desenharCodigo(p, n, tipo) {
   await ctx.route(/openfreemap/, mapaFalso);
   let semCambio = false; const cotacao = r => semCambio ? r.abort() : r.fulfill({ json: { rates: { BRL: 0.04 }, time_last_update_unix: 1798243200 } });
   await ctx.route(/er-api|frankfurter/, cotacao);
-  // previsão de 16 dias a partir de hoje no Japão; chuva(dia, hora) diz a chance
-  const tempo = (chuva = () => 5, inicio = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10)) => r => {
-    const ds = Array.from({ length: 16 }, (_, i) => new Date(Date.parse(inicio) + i * 864e5).toISOString().slice(0, 10)), hs = ds.flatMap((_, i) => Array.from({ length: 24 }, (_, h) => chuva(i, h)));
-    return r.fulfill({ json: { daily: { time: ds, weather_code: ds.map(() => 1), temperature_2m_max: ds.map((_, i) => 11.4 + i), temperature_2m_min: ds.map((_, i) => 2.6 + i) }, hourly: { precipitation_probability: hs, weather_code: hs.map(c => c >= 50 ? 61 : 1) } } });
-  };
-  await ctx.route(/open-meteo/, tempo());
   // serviços em volta de Asakusa: o que está a mais de 600 m só vem na segunda busca
   const servicos = q => [...[[.0010, { amenity: 'toilets', access: 'customers' }], [.0005, { shop: 'convenience', name: 'ローソン', opening_hours: '24/7' }], [.0020, { shop: 'convenience', name: 'セブン-イレブン' }], [.00205, { amenity: 'atm', operator: 'セブン銀行' }], [.0010, { amenity: 'atm', operator: 'みずほ銀行' }], [.0030, { amenity: 'pharmacy', name: 'さくら薬局', dispensing: 'yes' }]].filter(([, t]) => /shop=convenience/.test(q) || /toilets|pharmacy/.test(t.amenity)), ...(/around:600/.test(q) ? [] : [[.0100, { amenity: 'toilets', opening_hours: 'Mo-Su 09:00-17:00' }], [.0090, { shop: 'chemist', name: 'マツモトキヨシ' }]])].map(([d, tags]) => ({ lat: 35.71 + d, lon: 139.795, tags }));
   // caixas para comparar as taxas: um de cada tipo, mais o que não aceita cartão de fora e o caixa dentro da loja
@@ -87,7 +81,9 @@ async function desenharCodigo(p, n, tipo) {
   }
   assert.equal(await cid(), 'Tóquio', 'anotar um dia não troca a cidade');
   await p.click('#dias .hoje [data-abrir]');
-  assert.match(await p.locator('.quando').textContent(), /^Hoje/); assert.match(await p.locator('.prox').textContent(), /Quioto/); assert.match(await p.locator('.ant').textContent(), /Osaka/);
+  // no alto, só a cidade, em uma etiqueta pequena
+  assert.equal(await p.locator('#placa').textContent(), 'Trocar de cidade: Tóquio'); assert.equal(await p.locator('#placa button').count(), 1); { const t = await p.locator('#placa .nome').boundingBox(); assert(t.height <= 40 && t.width < 140, `etiqueta grande: ${t.width} x ${t.height}`); }
+  const abrirDia = async nome => { await p.click('[data-ir=roteiro]'); await p.locator('#dias li', { hasText: nome }).locator('[data-abrir]').click(); };
   await foto('roteiro');
   // compras
   const setor = async s => { await p.click('[data-ir=compras]'); if (await p.locator('#setor').isVisible()) await p.click('#btn-setores'); await p.click(`[data-setor=${s}]`); };
@@ -151,10 +147,10 @@ async function desenharCodigo(p, n, tipo) {
   await p.fill('#novo-lugar', 'Kappabashi'); await p.click('#form-lugar button'); await p.click('[data-i="0"]');
   assert.equal(await p.locator('#lugares h3 b').count(), 0); assert.equal(await p.locator('[data-tirar]').count(), 1);
   // trocar de dia, falha de internet, cidade sem lugares prontos
-  falhar = true; await p.click('.prox'); assert.equal(await p.locator('.cid').textContent(), 'Quioto');
+  falhar = true; await abrirDia('Quioto'); assert.equal(await p.locator('.cid').textContent(), 'Quioto');
   await p.click('[data-ir=compras]'); await p.locator('#compras').getByText('Não consegui verificar').waitFor();
   await p.locator('[data-repetir-lojas]').waitFor(); falhar = false; await p.click('#compras [data-repetir]'); await p.locator('#compras .tem').waitFor();
-  await p.click('.prox'); assert.equal(await p.locator('.cid').textContent(), 'Matsumoto');
+  await abrirDia('Matsumoto'); assert.equal(await p.locator('.cid').textContent(), 'Matsumoto');
   // guarda depois de fechar; cópia e recuperação
   await p.reload(); assert.equal(await cid(), 'Matsumoto'); assert.equal(await p.evaluate(() => S.compras.length), 3);
   const copia = await p.evaluate(() => localStorage.viagem); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.click('#btn-fechar');
@@ -212,34 +208,28 @@ async function desenharCodigo(p, n, tipo) {
   await p.setViewportSize({ width: 340, height: 600 }); await foto('pequeno');
   assert.deepEqual(erros, []);
   // sem internet, com o app já aberto uma vez
-  const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }), q = await c2.newPage(); await c2.route(/openfreemap/, mapaFalso); await c2.route(/er-api|frankfurter/, cotacao); await c2.route(/open-meteo/, tempo());
+  const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }), q = await c2.newPage(); await c2.route(/openfreemap/, mapaFalso); await c2.route(/er-api|frankfurter/, cotacao);
   await q.goto(url); await q.evaluate(() => navigator.serviceWorker.ready); await q.waitForTimeout(500); await c2.setOffline(true); await q.reload();
   assert.equal(await q.locator('.cid').textContent(), 'Tóquio');
   await q.click('[data-cidade=toquio]'); await q.click('[data-ir=loja]'); await q.fill('#v-iene', '1000'); assert.equal(await q.inputValue('#v-real'), '40,00'); assert(await q.locator('#guia .cartao').count() > 30);
-  await q.click('[data-ir=mapa]'); assert.match(await q.textContent('.clima'), /° a .*Algumas nuvens/, 'sem internet, vale a última previsão');
-  // clima e lugares cobertos, com o celular no horário do Brasil e 9h30 de 30/12 no Japão
+  // lugares cobertos, com o celular no horário do Brasil e 9h30 de 30/12 no Japão
   const cw = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', serviceWorkers: 'block' }), w = await cw.newPage(); w.on('pageerror', e => erros.push(e.message)); cw.setDefaultTimeout(6000);
-  const pedidos = [], chuvoso = tempo((d, h) => d === 0 && h >= 13 && h < 17 ? 80 : d === 3 ? 90 : 10, '2026-12-30'); let semClima = false;
-  await cw.route(/^https:/, r => r.abort()); await cw.route(/openfreemap/, mapaFalso); await cw.route(/open-meteo/, r => { pedidos.push(new URL(r.request().url()).searchParams); return semClima ? r.abort() : chuvoso(r); });
+  await cw.route(/^https:/, r => r.abort()); await cw.route(/openfreemap/, mapaFalso);
   await cw.route(/overpass/, r => { const c = new URLSearchParams(r.request().postData()).get('data'); r.fulfill({ json: { elements: /aquarium/.test(c) ? [{ lat: 34.6860, lon: 135.8360, tags: { name: '奈良国立博物館', 'name:en': 'Nara National Museum', tourism: 'museum' } }] : /amenity=toilets/.test(c) ? [{ lat: 34.6851, lon: 135.8430, tags: { amenity: 'toilets' } }, { lat: 35.6815, lon: 139.7671, tags: { shop: 'convenience', name: 'ローソン' } }] : /郵便/.test(c) ? [{ lat: 35.6815, lon: 139.7671, tags: { shop: 'convenience', name: 'ファミリーマート' } }, { lat: 35.6820, lon: 139.7671, tags: { amenity: 'post_office', name: '郵便局' } }] : [] } }); });
   await w.clock.setFixedTime('2026-12-30T00:30:00Z'); await w.addInitScript(d => { localStorage.viagem ||= d; }, JSON.stringify({ aqui: { cidade: 'toquio' }, dias: [{ id: 'n', data: '2027-01-02', cidade: 'nara', nota: '' }], compras: [], cidades: [], extras: {}, vistos: {} }));
-  const clima = t => w.locator('.clima', { hasText: t }).waitFor(), nomesW = () => w.locator('#lugares h3').allTextContents(), irPara = async c => { await w.click('[data-trocar]'); await w.click(`[data-cidade=${c}]`); };
+  const nomesW = () => w.locator('#lugares h3').allTextContents(), irPara = async c => { await w.click('[data-trocar]'); await w.click(`[data-cidade=${c}]`); };
   const fotoW = n => fotos && w.screenshot({ path: path.join(fotos, `${n}.png`) });
-  await w.goto(url); await clima('Hoje, 3° a 11° Chuva à tarde (80%).'); assert.equal(await w.locator('.clima a[href="https://open-meteo.com/"]').count(), 1); await w.waitForTimeout(500); await fotoW('chuva');
-  const toquio = CIDADES.find(c => c.id === 'toquio'); assert(Math.abs(pedidos[0].get('latitude') - toquio.lat) < .001 && Math.abs(pedidos[0].get('longitude') - toquio.lon) < .001);
-  await w.click('[data-ir=compras]'); await w.click('[data-coberto]'); assert.equal(await w.locator('[data-filtro=coberto]').getAttribute('aria-pressed'), 'true'); assert((await nomesW()).includes('Tokyo Skytree')); await w.getByText('Entre 29/12 e 4/1').waitFor(); await fotoW('cobertos');
+  await w.goto(url); await w.locator('.pino').first().waitFor();
+  await w.click('[data-filtro=coberto]'); assert.equal(await w.locator('[data-filtro=coberto]').getAttribute('aria-pressed'), 'true'); assert((await nomesW()).includes('Tokyo Skytree')); await w.getByText('Entre 29/12 e 4/1').waitFor(); await fotoW('cobertos');
   const conhecidos = new Set(CIDADES.flatMap(c => c.lugares.map(l => l[0]))); assert.deepEqual((await w.evaluate(() => Object.keys(COBERTOS))).filter(n => !conhecidos.has(n)), [], 'lugar coberto que não está em data.js');
   // sem localização: serviços em volta do centro, e avisa
   await w.click('[data-filtro=perto]'); await w.getByText('Sem a sua localização').waitFor(); await w.locator('#lugares').getByText('ローソン').waitFor(); assert.equal(await w.locator('[data-servico=farmacia]').textContent(), 'FarmáciaLonge');
   await w.click('[data-filtro=saque]'); await w.locator('#lugares').getByText('De 1/1 às 21h a 2/1 às 7h, os caixas E-net param.').waitFor(); assert.match(await w.textContent('#lugares'), /De 31\/12 a 3\/1, fecha às 21h ou antes/); await w.click('#btn-taxas');
   await w.setViewportSize({ width: 340, height: 600 }); await w.waitForTimeout(300); await fotoW('pequeno-saque'); assert.equal(await w.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('#placa,#lista-caixa,#taxas,#taxas button')].some(x => x.scrollWidth > x.clientWidth)), false, 'a tabela de taxas não cabe'); await w.setViewportSize({ width: 390, height: 844 }); await w.click('[data-filtro=perto]'); await w.locator('#lugares').getByText('ローソン').waitFor();
-  await w.setViewportSize({ width: 340, height: 600 }); await w.waitForTimeout(300); await fotoW('pequeno-chuva'); assert.equal(await w.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('#placa,#lista-caixa')].some(x => x.scrollWidth > x.clientWidth)), false);
+  await w.setViewportSize({ width: 340, height: 600 }); await w.waitForTimeout(300); await fotoW('pequeno'); assert.equal(await w.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('#placa,#lista-caixa')].some(x => x.scrollWidth > x.clientWidth)), false);
   { const t = await w.locator('#placa').boundingBox(), l = await w.locator('#lista-caixa').boundingBox(); assert(l.y - t.y - t.height > 50, `sobra pouco mapa em tela pequena: ${l.y - t.y - t.height}`); } await w.setViewportSize({ width: 390, height: 844 });
-  // dia do roteiro: a previsão daquele dia; com poucos lugares prontos, completa com museus do mapa
-  await w.click('[data-ir=roteiro]'); await w.click('#dias [data-abrir]'); await clima('Sábado, 6° a 14° Chuva o dia todo (90%).'); await w.click('[data-coberto]'); await w.locator('#lugares').getByText('Nara National Museum').waitFor(); assert((await nomesW()).includes('Todai-ji'));
-  // à noite vale o dia seguinte; sem previsão, avisa e tenta de novo
-  await w.clock.setFixedTime('2026-12-30T13:00:00Z'); await irPara('toquio'); await clima('Amanhã, 4° a 12° Algumas nuvens.'); assert.equal(await w.locator('[data-coberto]').count(), 0);
-  semClima = true; await irPara('osaka'); await clima('Não consegui ver o clima agora.'); semClima = false; await w.click('[data-clima]'); await clima('Amanhã, 4° a 12°');
+  // com poucos lugares prontos, completa com museus do mapa
+  await w.click('[data-ir=roteiro]'); await w.click('#dias [data-abrir]'); await w.click('[data-filtro=coberto]'); await w.locator('#lugares').getByText('Nara National Museum').waitFor(); assert((await nomesW()).includes('Todai-ji'));
   // em outra cidade do Japão, "Perto de mim" conta a partir dela, e os outros filtros a partir do centro
   await cw.grantPermissions(['geolocation']); await cw.setGeolocation({ latitude: 34.6851, longitude: 135.8420 }); await irPara('toquio'); await w.click('[data-filtro=perto]'); await w.waitForFunction(() => /90 m/.test(document.querySelector('[data-servico=banheiro]').textContent)); assert(await w.locator('#aviso-local').isHidden());
   await w.click('[data-filtro=todos]'); await w.getByText('Você está a').waitFor(); await cw.close();
@@ -247,7 +237,7 @@ async function desenharCodigo(p, n, tipo) {
   const dados = { aqui: { cidade: 'shibuya' }, dias: [], compras: [{ id: 'a', item: 'Kit Kat', loja: 'Don Quijote', nota: '', ok: false }], cidades: [], extras: {}, vistos: {} };
   const abrir = async rota => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), g = await c.newPage(); g.on('pageerror', e => erros.push(e.message));
-    await c.route(/openfreemap/, mapaFalso); await c.route(/er-api|frankfurter/, cotacao); await c.route(/open-meteo/, tempo()); await c.route(/tile\.openstreetmap/, semMapa); await c.route(/overpass/, r => r.fulfill({ json: { elements: sozinho(new URLSearchParams(r.request().postData()).get('data')) ? banheiros3d : [{ lat: 35.6595, lon: 139.6980, tags: { name: 'Don Quijote' } }] } })); if (rota) await c.route(rota, semMapa);
+    await c.route(/openfreemap/, mapaFalso); await c.route(/er-api|frankfurter/, cotacao); await c.route(/tile\.openstreetmap/, semMapa); await c.route(/overpass/, r => r.fulfill({ json: { elements: sozinho(new URLSearchParams(r.request().postData()).get('data')) ? banheiros3d : [{ lat: 35.6595, lon: 139.6980, tags: { name: 'Don Quijote' } }] } })); if (rota) await c.route(rota, semMapa);
     await g.addInitScript(d => { localStorage.viagem ||= d; }, JSON.stringify(dados)); await g.goto(url); return g;
   };
   const banheiros3d = [[.0008, .0006], [-.0011, -.0009], [.0016, -.0013], [-.0006, .0017], [.0004, -.0021]].map(([a, o]) => ({ lat: 35.6595 + a, lon: 139.6980 + o, tags: { amenity: 'toilets' } }));
