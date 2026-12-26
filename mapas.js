@@ -122,6 +122,7 @@ function andamentoMapa() {
 function desenharSemRede() {
   const m = mapasLidos()[atual.id];
   avisar('#sem-rede', navigator.onLine ? '' : m ? `Sem internet. O mapa de ${atual.nome} está guardado neste celular.` : `Sem internet, e o mapa de ${atual.nome} não foi guardado. A lista e as distâncias funcionam.`);
+  $('#sem-rede').classList.toggle('fala', !m);   // com o quadro recolhido, só aparece se faltar o mapa
 }
 function pedirGuardar(id) {
   erroMapa[id] = navigator.onLine ? '' : 'Conecte o celular à internet para guardar o mapa.';

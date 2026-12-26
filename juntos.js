@@ -91,7 +91,7 @@ async function avisarNoGrupo(p) {
   catch { avisar('#msg-encontros', 'Não consegui copiar a mensagem neste celular.'); }
 }
 function verNoMapa(p) {
-  $('#encontros').close(); irPara('mapa'); mexeu = true;
+  $('#encontros').close(); irPara('mapa'); mexeu = true; abrirQuadro('fechado');
   mapa?.[metros({ lat: mapa.getCenter().lat, lon: mapa.getCenter().lng }, p) > 5000 ? 'jumpTo' : 'easeTo']({ center: [p.lon, p.lat], zoom: Math.max(mapa.getZoom(), 16) });
 }
 
@@ -132,17 +132,15 @@ function guardarEncontro(e) {
 }
 
 // ---------- marcar no mapa: ela arrasta o mapa e o ponto fica no meio ----------
-let miraAmpliou = false;
 const mirando = () => $('#aba-mapa').classList.contains('mirando');
 function posicionarMira() { if (!mirando()) return; const p = mapa.project(mapa.getCenter()); $('#mira').style.transform = `translate(${p.x}px,${p.y}px)`; }
 function mirar() {
-  $('#encontro').close(); irPara('mapa'); $('#aba-mapa').classList.add('mirando');
-  miraAmpliou = !$('#aba-mapa').classList.contains('cheio'); if (miraAmpliou) alternarTamanho();
+  $('#encontro').close(); irPara('mapa'); $('#aba-mapa').classList.add('mirando'); medir();
   mexeu = true; mapa.easeTo({ ...PLANO, zoom: Math.max(mapa.getZoom(), 16), ...(alvo ? { center: [alvo.lon, alvo.lat] } : {}) }); posicionarMira(); $('#btn-mira').focus();
 }
 function terminarMira() {
   if (!mirando()) return;
-  $('#aba-mapa').classList.remove('mirando'); if (miraAmpliou && $('#aba-mapa').classList.contains('cheio')) alternarTamanho();
+  $('#aba-mapa').classList.remove('mirando'); medir();
   if (em3d) mapa.easeTo(INCLINADO);
 }
 

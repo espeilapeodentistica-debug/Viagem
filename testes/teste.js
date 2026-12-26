@@ -60,8 +60,8 @@ async function desenharCodigo(p, n, tipo) {
   assert.equal(await p.locator('[data-cidade]').count(), CIDADES.length);
   // bairro: lugares próprios, e a visita vale também na cidade
   await p.click('[data-cidade=arashiyama]'); await p.waitForTimeout(500); await foto('bairro'); assert(await p.getByText('Ponte Togetsukyo').count());
-  const bambu = p.locator('#lugares>li', { hasText: 'Bosque de bambu de Arashiyama' }); await bambu.locator('[data-visto]').click();
-  await p.click('[data-trocar]'); await p.click('[data-cidade=quioto]'); assert.match(await bambu.getAttribute('class'), /visto/); await bambu.locator('[data-visto]').click();
+  const bambu = p.locator('#lugares>li', { hasText: 'Bosque de bambu de Arashiyama' }); await p.click('#btn-tamanho'); await bambu.locator('[data-visto]').click();
+  await p.click('[data-trocar]'); await p.click('[data-cidade=quioto]'); assert.match(await bambu.getAttribute('class'), /visto/); await p.click('#btn-tamanho'); await bambu.locator('[data-visto]').click();
   await p.click('[data-trocar]'); await p.click('[data-cidade=osaka]'); assert.equal(await cid(), 'Osaka'); await p.reload(); assert.equal(await cid(), 'Osaka'); assert.equal(await p.locator('#escolha[open]').count(), 0);
   // filtro sem acento, em inglês, cidade fora da lista, sem resultado, nome que já existe na lista
   await p.click('[data-trocar]'); await p.fill('#q-cidade', 'toq'); assert.equal(await p.locator('[data-cidade]').count(), 1);
@@ -106,13 +106,13 @@ async function desenharCodigo(p, n, tipo) {
   await p.click('#btn-setores'); assert.match(await p.locator('[data-setor=diferentes]').textContent(), /2 itens1 em Tóquio/); assert.match(await p.locator('[data-setor=papelaria]').textContent(), /1 item$/); await foto('setores');
   // loja do setor que não está na lista: abre no mapa e some ao trocar o filtro
   await p.click('[data-setor=skincare]'); await p.locator('#compras').getByText('Nenhum item').waitFor(); await p.locator('[data-loja="Matsumoto Kiyoshi"] [data-mapa-loja]').click(); assert.match(await p.locator('#lugares li.ativo').textContent(), /銀座店.*Loja ·/);
-  await p.click('[data-filtro=loja]'); assert.equal(await p.locator('#lugares', { hasText: '銀座店' }).count(), 0);
+  await p.click('#btn-fechar-lugar'); await p.click('[data-filtro=loja]'); assert.equal(await p.locator('#lugares', { hasText: '銀座店' }).count(), 0);
   await p.click('[data-ir=compras]'); await p.click('#novo-item summary'); await p.selectOption('#c-setor', 'papelaria'); await p.fill('#c-item', 'Item de outro setor'); await p.click('#form-compra [type=submit]'); assert.equal(await p.textContent('#setor-nome'), 'Papelaria'); assert.equal(await p.locator('#compras li').count(), 2);
   await p.locator('#compras li', { hasText: 'outro setor' }).locator('[data-apagar]').click();
   await p.click('[data-ir=compras]'); assert(await p.locator('#setores').isVisible(), 'tocar em Compras de novo volta aos setores'); await setor('diferentes');
   // mapa e localização
   await p.click('[data-ver-loja]'); assert.match(await p.locator('#lugares li.ativo').textContent(), /Asakusa/);
-  await p.click('[data-filtro=todos]'); await p.click('#btn-local'); await p.locator('.eu').waitFor(); await p.waitForTimeout(800);
+  await p.click('#btn-fechar-lugar'); await p.click('[data-filtro=todos]'); await p.click('#btn-local'); await p.locator('.eu').waitFor(); await p.waitForTimeout(800);
   const nomes = await p.locator('#lugares h3').allTextContents();
   assert(nomes.indexOf('Senso-ji') < nomes.indexOf('Tokyo Tower')); assert.match(nomes[0], /Quijote/); assert(await p.locator('#aviso-local').isHidden());
   assert.deepEqual(await p.locator('.pino').evaluateAll(bs => bs.map(b => [parseInt(b.textContent), b.ariaLabel])), (await p.locator('#lugares h3').allTextContents()).map((n, i) => [i + 1, n]), 'número do pino diferente da lista');
@@ -252,7 +252,7 @@ async function desenharCodigo(p, n, tipo) {
   };
   const banheiros3d = [[.0008, .0006], [-.0011, -.0009], [.0016, -.0013], [-.0006, .0017], [.0004, -.0021]].map(([a, o]) => ({ lat: 35.6595 + a, lon: 139.6980 + o, tags: { amenity: 'toilets' } }));
   const loja = '35.6595,139.698', pintado = (g, k, v = true) => g.waitForFunction(([k, v]) => predios?.estado?.predios > 100 && predios.topos.has(k) === v, [k, v]);
-  const g = await abrir(); await pintado(g, loja); assert(await g.evaluate(() => ['Shibuya 109', 'Cruzamento de Shibuya', 'Shibuya Sky', 'Shibuya Parco'].every(n => { const l = lugaresFixos().find(l => l.nome === n); return predios.topos.has(`${l.lat},${l.lon}`); })), 'um lugar do mapa ficou sem prédio pintado'); await g.click('#btn-tamanho'); await g.waitForTimeout(1500); if (fotos) await g.screenshot({ path: path.join(fotos, '3d.png') });
+  const g = await abrir(); await pintado(g, loja); assert(await g.evaluate(() => ['Shibuya 109', 'Cruzamento de Shibuya', 'Shibuya Sky', 'Shibuya Parco'].every(n => { const l = lugaresFixos().find(l => l.nome === n); return predios.topos.has(`${l.lat},${l.lon}`); })), 'um lugar do mapa ficou sem prédio pintado'); await g.waitForTimeout(1500); if (fotos) await g.screenshot({ path: path.join(fotos, '3d.png') });
   const semIcones = v => g.evaluate(async v => { mapa.setLayoutProperty('banheiros', 'visibility', v ? 'none' : 'visible'); await new Promise(ok => setTimeout(ok, 300)); }, v);   // o mini ícone do banheiro também tem vinho
   const vinho = async () => { await semIcones(true); const s = (await g.locator('#mapa canvas').screenshot({ style: 'body *{visibility:hidden!important}#mapa canvas{visibility:visible!important}' })).toString('base64'); await semIcones(false); return g.evaluate(async s => { const i = new Image(); i.src = `data:image/png;base64,${s}`; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k] > 70 && d[k + 1] < d[k] * .5 && d[k + 2] < d[k] * .6) n++; return n; }, s); };
   assert(await vinho() > 250, 'o prédio da loja não apareceu');

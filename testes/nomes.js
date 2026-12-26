@@ -27,10 +27,10 @@ const fotos = process.env.FOTOS;
   const p = await abrir(), cartao = nome => p.locator('#lugares li', { has: p.locator('h3', { hasText: new RegExp(`^${nome}$`) }) });
   assert.equal(await cartao('Senso-ji').locator('.original').textContent(), '浅草寺 Templo de Asakusa'); assert.equal(await cartao('Parque Ueno').locator('.original').textContent(), '上野恩賜公園');
   assert.equal(await p.locator('.pino .jp').count(), await p.locator('#lugares .original').count());
-  await cartao('Omoide Yokocho').scrollIntoViewIfNeeded(); await foto(p, 'nomes-lista');
+  await p.click('#btn-tamanho'); await cartao('Omoide Yokocho').scrollIntoViewIfNeeded(); await foto(p, 'nomes-lista');
   await cartao('Senso-ji').locator('[data-nome]').click();
   assert.deepEqual(await p.locator('#mostrar p').allTextContents(), ['浅草寺', 'Senso-ji', 'Templo de Asakusa', 'ここへ行きたいです。 Quero ir a este lugar.']); await foto(p, 'nome-grande'); await p.locator('#mostrar button').click();
-  await p.click('#btn-tamanho'); await p.evaluate(() => { escolhido = 'toquio|Senso-ji'; desenharLugares(); }); await foto(p, 'nomes-mapa'); await p.click('#btn-tamanho');
+  await p.evaluate(() => escolher('toquio|Senso-ji')); await foto(p, 'nomes-mapa'); await p.click('#btn-tamanho');
   // lugar achado na busca guarda o nome da placa, e ele passa pela limpeza de quem recebe da família
   await p.fill('#novo-lugar', 'Kappabashi'); await p.click('#form-lugar button'); assert.equal(await p.locator('#achados-lugar .jp').textContent(), '合羽橋道具街'); await p.click('[data-i="0"]');
   assert.equal(await cartao('Kappabashi').locator('.original').textContent(), '合羽橋道具街'); assert.equal(await p.evaluate(() => limparLugar(S.extras.toquio[0]).jp), '合羽橋道具街');
@@ -51,7 +51,7 @@ const fotos = process.env.FOTOS;
 
   // sem internet: os nomes continuam lá
   const s = await abrir({ sw: 'allow' }); await s.evaluate(() => navigator.serviceWorker.ready); await s.waitForFunction(async () => { for (const k of await caches.keys()) if (await (await caches.open(k)).match('nomes.js')) return true; });
-  await s.context().setOffline(true); await s.reload(); await s.locator('#lugares .original').first().waitFor();
+  await s.context().setOffline(true); await s.reload(); await s.click('#btn-tamanho'); await s.locator('#lugares .original').first().waitFor();
 
   assert.deepEqual(erros, []); await b.close(); srv.fechar(); console.log('Tudo certo');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -26,6 +26,7 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
 
   // corações: o toque não move a lista na hora; no próximo desenho o favorito sobe, nos dois celulares
   const longe = semFamilia.at(-1), outro = semFamilia.at(-2);
+  for (const p of [a, c]) await p.click('#btn-tamanho');
   await a.lugar(longe).locator('[data-amar]').click(); assert.deepEqual(await a.ordem(), semFamilia); assert.equal(await a.lugar(longe).locator('.querem').textContent(), 'Você quer ir'); await a.foto('coracao');
   await sinc(a, c); assert.equal((await c.ordem())[0], longe); assert.equal(await c.lugar(longe).locator('.querem').textContent(), 'Ana quer ir'); assert.equal(await c.lugar(longe).locator('[data-amar]').getAttribute('aria-pressed'), 'false');
   await c.lugar(outro).locator('[data-amar]').click(); await c.lugar(longe).locator('[data-amar]').click(); await sinc(c, a); assert.deepEqual((await a.ordem()).slice(0, 2), [longe, outro]);

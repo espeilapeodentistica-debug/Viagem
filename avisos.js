@@ -178,5 +178,5 @@ addEventListener('DOMContentLoaded', () => {   // depois do app.js e do familia.
 function mostrarFilial(loja, f) {
   irPara('mapa'); mexeu = true;
   if (lojaPerto(loja).itens?.slice(0, 3).some(i => i.lat === f.lat && i.lon === f.lon)) { filtro = 'todos'; if (!semRepetir([...lojasPedidas(), ...lojasDaFamilia()]).some(x => mesmaLoja(x, loja))) lojaVista = loja; return escolher(`loja|${f.lat},${f.lon}`, true); }
-  mapa?.easeTo({ center: [f.lon, f.lat], zoom: Math.max(mapa.getZoom(), 17) });
+  abrirQuadro('fechado'); mapa?.easeTo({ center: [f.lon, f.lat], zoom: Math.max(mapa.getZoom(), 17) });
 }

@@ -36,7 +36,7 @@ let eu = null;                    // { lat, lon }
 let filtro = 'todos', escolhido = null, aoRedor = [], msgAoRedor = '';
 
 function trocar(novaCidade, novoDia) {
-  atual = novaCidade; dia = novoDia; escolhido = null; lojaVista = null; aoRedor = []; msgAoRedor = '';
+  atual = novaCidade; dia = novoDia; escolhido = null; lojaVista = null; aoRedor = []; msgAoRedor = ''; abrirQuadro('fechado');
   S.aqui = { cidade: atual.id, dia: dia?.id }; salvar();
   $('#achados-lugar').innerHTML = '';
   if (/^(vivo:|perto|saque|coberto)/.test(filtro)) filtro = 'todos';
@@ -194,6 +194,7 @@ function desenharLugares() {
     ${l.dica ? `<p>${esc(l.dica)}</p>` : ''}${linhaCoracao(l, quer.get(l.chave))}
     <div class="acoes"><a href="${esc(comoChegar(l))}" target="_blank" rel="noopener">Como chegar</a>${['loja', 'live'].includes(l.tipo) ? '' : `<button type="button" data-visto>${S.vistos[l.chave] ? 'Desmarcar visita' : S.familia ? 'Já visitamos' : 'Já visitei'}</button>`}${l.jp ? '<button type="button" data-nome>Japonês</button>' : ''}${S.familia && escolhido === l.chave ? '<button type="button" data-encontro-aqui>Encontro aqui</button>' : ''}${l.meu ? '<button type="button" data-tirar>Remover</button>' : ''}</div></li>`).join('') || `<li class="vazio">${esc(vazio)}</li>`;
   desenharPinos(ls); destacar(ls);
+  if (quadro === 'lugar' && !$('#lugares .ativo')) abrirQuadro('fechado');   // o lugar do cartão saiu da lista
 }
 const plural = n => `${n} ${n === 1 ? 'item' : 'itens'}`;
 const temAqui = c => !c.ok && c.loja && lojaPerto(c.loja).estado === 'tem';
@@ -301,10 +302,25 @@ function subirPinos() {
 let margens = { top: 0, bottom: 0, left: 0, right: 0 };
 function medir() {
   const topo = $('#placa').getBoundingClientRect().bottom; document.documentElement.style.setProperty('--topo', `${topo}px`);
-  if (!mapa || $('#aba-mapa').hidden) return;
-  const cheio = $('#aba-mapa').classList.contains('cheio'), lado = innerWidth >= 800, p = $('#lista-caixa').getBoundingClientRect(), base = cheio || lado ? $('nav').getBoundingClientRect().top : p.top;
-  margens = { top: topo, bottom: innerHeight - base + 56, left: lado && !cheio ? p.right : 0, right: 0 };
-  mapa.resize(); mapa.setPadding(margens);
+  if ($('#aba-mapa').hidden) return;
+  const p = $('#lista-caixa').getBoundingClientRect(), lado = innerWidth >= 800; document.documentElement.style.setProperty('--quadro', `${p.height}px`);
+  if (!mapa) return;
+  const base = lado || !p.height ? $('nav').getBoundingClientRect().top : p.top, antes = JSON.stringify(margens);
+  const fila = $('#botoes-familia').offsetHeight;   // os botões da família ficam em uma segunda fila
+  margens = { top: topo, bottom: innerHeight - base + 56 + (fila && fila + 8), left: lado ? p.right : 0, right: 0 };
+  mapa.resize(); if (JSON.stringify(margens) !== antes) mapa.setPadding(margens);   // setPadding interrompe o mapa que está andando até um lugar
+}
+// O quadro dos lugares começa recolhido, para o mapa aparecer: 'fechado' mostra só os filtros; 'lugar', o cartão do lugar escolhido; 'lista', todos.
+let quadro = 'fechado';
+function abrirQuadro(como) {
+  if (como === 'lugar' && !$('#lugares .ativo')) como = 'fechado';
+  quadro = $('#aba-mapa').dataset.quadro = como; const aberta = como === 'lista', b = $('#btn-tamanho');
+  b.innerHTML = aberta ? `${icone('ampliar')}Fechar<span class="so-voz"> a lista</span>` : `${icone('ver-lista')}Ver lista`; b.setAttribute('aria-expanded', aberta);
+  $('#aviso-local').classList.remove('fala'); $('#lista-caixa').scrollTop = 0; medir();
+}
+function alternarLista() {
+  abrirQuadro(quadro === 'lista' ? 'fechado' : 'lista');
+  if (quadro === 'lista') $('#lugares .ativo')?.scrollIntoView({ block: 'center' });
 }
 function centralizar() {
   if (!mapa) return;
@@ -325,18 +341,10 @@ function alternar3d() {
 }
 function mostrarBotao3d() { $('#btn-3d').innerHTML = em3d ? `${icone('ver-2d')}Ver em 2D` : `${icone('ver-3d')}Ver em 3D`; }
 function escolher(chave, doMapa) {
-  escolhido = chave;
-  if (doMapa && $('#aba-mapa').classList.contains('cheio')) alternarTamanho();
-  desenharLugares();
+  escolhido = chave; desenharLugares(); abrirQuadro('lugar');
   const l = lugaresVisiveis().find(x => x.chave === chave);
   if (l && mapa) mapa.easeTo({ center: [l.lon, l.lat], zoom: Math.max(mapa.getZoom(), em3d ? 17.2 : 14.500) });
-  if (doMapa) [...document.querySelectorAll('#lugares>li')].find(li => li.dataset.chave === chave)?.scrollIntoView({ block: 'nearest' });
-  else $('#lista-caixa').scrollTop = Math.max(0, $('#lista-caixa').scrollTop);
-}
-function alternarTamanho() {
-  const cheio = $('#aba-mapa').classList.toggle('cheio');
-  $('#btn-tamanho').innerHTML = cheio ? `${icone('ver-lista')}Ver lista` : `${icone('ampliar')}Ampliar`; $('#btn-tamanho').setAttribute('aria-pressed', cheio);
-  medir();
+  if (doMapa) $('#lugares .ativo')?.scrollIntoView({ block: 'nearest' });   // em tela larga, a lista fica sempre aberta ao lado
 }
 
 // ---------- localização ----------
@@ -356,7 +364,7 @@ function localizar() {
   }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
 }
 function avisarDistancia() {
-  avisar('#aviso-local', daquiMesmo() ? '' : `Você está a ${textoDist(metros(eu, atual))} de ${atual.nome}. As distâncias abaixo são a partir do centro da cidade.`);
+  avisar('#aviso-local', daquiMesmo() ? '' : `Você está a ${textoDist(metros(eu, atual))} de ${atual.nome}. As distâncias da lista são a partir do centro da cidade.`);
 }
 function posicao(p) {
   eu = p; gravar('viagem-local', 1); $('#btn-local span').textContent = 'Onde estou';
@@ -389,8 +397,7 @@ $('#placa').onclick = e => {
   if (d) { const x = S.dias.find(y => y.id === d.dataset.dia); return trocar(cidade(x.cidade), x); }
   if (e.target.closest('[data-clima]')) return atualizarClima(true);
   if (e.target.closest('[data-coberto]')) {
-    irPara('mapa'); if ($('#aba-mapa').classList.contains('cheio')) alternarTamanho();
-    abrirCobertos(); $('#lista-caixa').scrollTop = 0; return $('[data-filtro=coberto]').scrollIntoView({ block: 'nearest', inline: 'center' });
+    irPara('mapa'); abrirQuadro('lista'); abrirCobertos(); return $('[data-filtro=coberto]').scrollIntoView({ block: 'nearest', inline: 'center' });
   }
   if (!e.target.closest('[data-trocar]')) return;
   abrirEscolha();
@@ -419,7 +426,7 @@ function abrirEscolha(primeira = false) {
   $('#escolha').showModal(); $('#escolha').scrollTop = 0;
 }
 function escolherCidade(c) {
-  $('#escolha').close(); irPara('mapa'); $('#lista-caixa').scrollTop = 0;
+  $('#escolha').close(); irPara('mapa');
   trocar(c, S.dias.find(d => d.data === hoje() && d.cidade === c.id));
 }
 $('#q-cidade').oninput = () => { buscaCidade++; avisar('#msg-cidade', ''); listarCidades(); };
@@ -439,11 +446,20 @@ $('#escolha-lista').onclick = e => {
 };
 $('#japao').onclick = e => { const b = e.target.closest('[data-ponto]'); if (b) escolherCidade(cidade(b.dataset.ponto)); };
 $('#btn-fechar').onclick = () => $('#escolha').close();
-$('#btn-local').onclick = localizar;
-$('#btn-tamanho').onclick = alternarTamanho;
+$('#btn-local').onclick = () => { if (quadro === 'lugar') abrirQuadro('fechado'); $('#aviso-local').classList.add('fala'); localizar(); };   // fala: o aviso aparece também com o quadro recolhido
+$('#btn-tamanho').onclick = $('#btn-puxar').onclick = alternarLista;
+$('#btn-fechar-lugar').onclick = () => { abrirQuadro('fechado'); $('#btn-tamanho').focus({ preventScroll: true }); };
+mapa?.on('click', () => { if (!$('#aba-mapa').classList.contains('mirando')) abrirQuadro('fechado'); });
+// Arrastar o quadro para cima abre a lista; para baixo, recolhe. Com a lista aberta, só pela alça, porque o resto rola.
+let puxada = null;
+$('#lista-caixa').addEventListener('touchstart', e => { puxada = e.touches.length === 1 && !trajeto && (quadro !== 'lista' || e.target.closest('#btn-puxar,#filtros')) ? e.touches[0] : null; }, { passive: true });
+$('#lista-caixa').addEventListener('touchend', e => {
+  if (!puxada) return; const f = e.changedTouches[0], x = f.clientX - puxada.clientX, y = f.clientY - puxada.clientY; puxada = null;
+  if (Math.abs(y) > 30 && Math.abs(y) > Math.abs(x)) abrirQuadro(y < 0 ? 'lista' : 'fechado');
+}, { passive: true });
 $('#btn-3d').onclick = alternar3d;
 $('#filtros').onclick = e => {
-  const b = e.target.closest('[data-filtro]'); if (!b) return; const f = b.dataset.filtro;
+  const b = e.target.closest('[data-filtro]'); if (!b) return; const f = b.dataset.filtro; abrirQuadro('lista');
   if (f === 'perto' || f === 'saque') abrirPerto(f); else if (f === 'coberto') abrirCobertos(); else if (f.startsWith('vivo:')) buscarAoRedor(f.slice(5));
   else { filtro = f; escolhido = null; lojaVista = null; desenharLugares(); }
   if (eu) avisarDistancia();
@@ -585,8 +601,8 @@ $('#btn-colar').onclick = () => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { desenharPlaca(); desenharRoteiro(); atualizarClima(); } });
 
 $('#d-data').value = hoje();
-mostrarBotao3d(); desenhar(); medir(); centralizar();
-new ResizeObserver(medir).observe($('#placa')); addEventListener('resize', medir); verificarLojas(); atualizarClima();
+mostrarBotao3d(); desenhar(); abrirQuadro(mapa ? 'fechado' : 'lista'); centralizar();
+{ const r = new ResizeObserver(medir); r.observe($('#placa')); r.observe($('#lista-caixa')); r.observe($('#botoes-familia')); } addEventListener('resize', medir); verificarLojas(); atualizarClima();
 if (ler('viagem-local', 0)) localizar();
 if (primeiraVez) abrirEscolha(true);
 navigator.storage?.persist?.();
