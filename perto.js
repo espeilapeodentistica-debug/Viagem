@@ -51,7 +51,7 @@ async function buscarPerto() {
   } catch { if (minha !== rodadaPerto) return; perto.estado = 'erro'; }
   desenharLugares(); if (filtro === 'saque' && primeira && perto.de) enquadrarSaque();
 }
-const servicoPerto = k => (perto.achados[k] || []).map(l => ({ ...l, m: metros(pontoPerto(), l) })).sort((a, b) => a.m - b.m).slice(0, 15);
+const servicoPerto = k => (perto.achados[k] || []).filter(aMostra).map(l => ({ ...l, m: metros(pontoPerto(), l) })).sort((a, b) => a.m - b.m).slice(0, 15);
 const maisPerto = k => { const ls = servicoPerto(k); return ls.find(l => !l.reserva) || ls[0]; };
 // Sem escolher um serviço, a lista traz o mais próximo de cada um.
 function lugaresPerto() {

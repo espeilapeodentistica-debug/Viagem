@@ -4,7 +4,7 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 // ---------- dados guardados no aparelho ----------
-const VAZIO = { aqui: null, dias: [], compras: [], cidades: [], extras: {}, vistos: {}, familia: null };
+const VAZIO = { aqui: null, dias: [], compras: [], cidades: [], extras: {}, vistos: {}, fora: {}, familia: null };
 const ler = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k)) || padrao; } catch { return padrao; } };
 const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 let S = { ...VAZIO, ...ler('viagem', {}) };
@@ -19,6 +19,7 @@ const noMapa = p => Number.isFinite(p?.lat) && Number.isFinite(p?.lon) && Math.a
 const limparDia = d => /^\d{4}-\d\d-\d\d$/.test(d?.data) && d.cidade ? { data: d.data, cidade: textoDe(d.cidade, 61), nota: textoDe(d.nota) } : null;
 const limparCidade = c => c?.nome && noMapa(c) ? { nome: textoDe(c.nome, 200), jp: textoDe(c.jp, 200), cor: /^#[0-9a-f]{6}$/i.test(c.cor) ? c.cor : '#3f51b5', lat: c.lat, lon: c.lon, raio: c.raio > 0 && c.raio <= 50000 ? c.raio : 8000 } : null;
 const limparLugar = l => noMapa(l) ? { tipo: ['ver', 'comer', 'comprar'].includes(l.tipo) ? l.tipo : 'ver', lat: l.lat, lon: l.lon, dica: textoDe(l.dica), ...(l.jp ? { jp: textoDe(l.jp, 200) } : {}), ...(l.por ? { por: textoDe(l.por, 40) } : {}) } : null;
+const limparExcluido = (v, id) => id.includes('|') && v?.nome ? { nome: textoDe(v.nome, 200), cid: textoDe(v.cid, 61), ...(v.por ? { por: textoDe(v.por, 40) } : {}) } : null;
 
 // ---------- cidades e datas ----------
 const cidades = () => [...CIDADES, ...S.cidades];
@@ -139,20 +140,37 @@ const VIVOS = {
   comida: ['Restaurantes', 'nwr[amenity~"^(restaurant|cafe|fast_food)$"][name]', 600],
   estacao: ['Estações', 'nwr[railway=station][name]', 2500],
 };
-function lugaresFixos() {
+const lugaresFixos = () => todosFixos().filter(aMostra);
+function todosFixos() {   // com os excluídos
   return [...atual.lugares.map(([nome, tipo, lat, lon, dica]) => ({ nome, tipo, lat, lon, dica })), ...(S.extras[atual.id] || []).map(e => ({ ...e, meu: true, dica: [e.dica, e.por && `Adicionado por ${e.por === S.familia?.nome ? 'você' : e.por}.`].filter(Boolean).join(' ') }))]
     .map(l => ({ ...l, chave: `${l.meu ? atual.id : atual.base || atual.id}|${l.nome}` }));   // a visita vale na cidade e no bairro
 }
 function lugaresLojas() {
   return semRepetir([...lojasPedidas(), ...lojasDaFamilia(), ...(lojaVista ? [lojaVista] : [])]).flatMap(loja => {
     const r = lojaPerto(loja), quer = quemQuer(loja);   // avisos.js
-    return (r.itens || []).slice(0, 3).map(i => ({ nome: i.nome, jp: i.jp || lojaOriginal(loja), tipo: 'loja', lat: i.lat, lon: i.lon, dica: quer.texto, rotulo: quer.meus.length ? '' : quer.outros.length ? 'Da lista da família' : 'Loja', chave: `loja|${i.lat},${i.lon}` }));
+    return (r.itens || []).slice(0, 3).map(i => ({ nome: i.nome, jp: i.jp || lojaOriginal(loja), tipo: 'loja', lat: i.lat, lon: i.lon, dica: quer.texto, rotulo: quer.meus.length ? '' : quer.outros.length ? 'Da lista da família' : 'Loja', chave: `loja|${i.lat},${i.lon}` })).filter(aMostra);
   });
 }
 function lugaresVisiveis() {
   const l = filtro === 'perto' ? lugaresPerto() : filtro === 'saque' ? lugaresSaque() : filtro === 'coberto' ? lugaresCobertos() : filtro.startsWith('vivo:') ? aoRedor : filtro === 'loja' ? lugaresLojas() : filtro === 'todos' ? [...lugaresFixos(), ...lugaresLojas()] : lugaresFixos().filter(x => x.tipo === filtro);
   const amor = amorPor();   // corações da família: juntos.js
-  return l.map(x => ({ m: metros(origem(), x), amor: amor(x), ...comOriginal(x) })).sort((a, b) => b.amor - a.amor || a.m - b.m);
+  return l.filter(aMostra).map(x => ({ m: metros(origem(), x), amor: amor(x), ...comOriginal(x) })).sort((a, b) => b.amor - a.amor || a.m - b.m);
+}
+// ---------- lugares excluídos do mapa ----------
+// S.fora: chave do lugar → { nome, cid, por }. O lugar não se apaga, só deixa de aparecer, e a família divide isso (familia.js).
+// O que ela pede para ver, como a loja de um item, aparece enquanto está escolhido.
+const eDaLista = chave => chave.startsWith('loja|');   // loja da lista de compras, que é só dela: a exclusão fica no aparelho
+const aMostra = l => !S.fora[l.chave] || l.chave === escolhido;
+const excluidosDaqui = () => Object.entries(S.fora).filter(([, v]) => v.cid === (atual.base || atual.id)).sort((a, b) => a[1].nome.localeCompare(b[1].nome, 'pt'));   // o bairro mostra os da cidade toda
+function excluirDoMapa(l) {
+  S.fora[l.chave] = { nome: l.nome, cid: atual.base || atual.id, ...(S.familia && !eDaLista(l.chave) ? { por: S.familia.nome } : {}) };
+  if (escolhido === l.chave) escolhido = null;
+  salvar(); desenharLugares(); desenharCarimbos(); avisarExcluido(l);   // carimbos.js
+}
+function trazerDeVolta(chave) { delete S.fora[chave]; salvar(); desenharLugares(); desenharCarimbos(); }
+function desenharExcluidos() {
+  const ls = excluidosDaqui(); $('#excluidos').hidden = !ls.length; $('#excluidos summary').textContent = `Excluídos do mapa (${ls.length})`;
+  $('#excluidos ul').innerHTML = ls.map(([k, v]) => `<li data-chave="${esc(k)}"><p><b>${esc(v.nome)}</b>${S.familia && v.por ? ` Excluído por ${v.por === S.familia.nome ? 'você' : esc(v.por)}.` : ''}</p><button type="button" aria-label="Trazer de volta: ${esc(v.nome)}">Trazer de volta</button></li>`).join('');
 }
 async function buscarAoRedor(tipo) {
   filtro = `vivo:${tipo}`; escolhido = null; aoRedor = []; msgAoRedor = 'Buscando no mapa…'; desenhar();
@@ -184,12 +202,12 @@ function desenharLugares() {
   $('#filtros').scrollLeft = rol;
   $('#cabeca-lista').innerHTML = noPerto() ? painelPerto() : filtro === 'coberto' ? painelCobertos() : '';
   const ls = lugaresVisiveis(), quer = coracoes();
-  const vazio = noPerto() ? vazioPerto() : filtro === 'coberto' ? vazioCobertos() : filtro.startsWith('vivo:') ? msgAoRedor : filtro === 'loja' ? (lojasPedidas().length || lojasDaFamilia().length ? 'Nenhuma loja da sua lista apareceu no mapa desta cidade até agora.' : 'Coloque itens com loja na aba Compras e as lojas aparecem aqui.') : 'Nada por aqui ainda. Use os filtros ao lado, como Mais atrações, ou adicione um lugar abaixo.';
+  const vazio = noPerto() ? vazioPerto() : filtro === 'coberto' ? vazioCobertos() : filtro.startsWith('vivo:') ? msgAoRedor : filtro === 'loja' ? (lojasPedidas().length || lojasDaFamilia().length ? 'Nenhuma loja da sua lista apareceu no mapa desta cidade até agora.' : 'Coloque itens com loja na aba Compras e as lojas aparecem aqui.') : todosFixos().some(x => S.fora[x.chave] && ['todos', x.tipo].includes(filtro)) ? 'Você excluiu os lugares daqui. Para trazer de volta, abra "Excluídos do mapa", abaixo.' : 'Nada por aqui ainda. Use os filtros ao lado, como Mais atrações, ou adicione um lugar abaixo.';
   $('#lugares').innerHTML = ls.map((l, i) => `<li data-chave="${esc(l.chave)}" class="${S.vistos[l.chave] ? 'visto ' : ''}${escolhido === l.chave ? 'ativo' : ''}">
     <button class="topo" type="button" data-lugar><span class="ponto ${l.tipo} ${l.nivel || ''}">${i + 1}</span><h3>${esc(l.nome)}</h3>${l.jp ? `<span class="original">${emOriginal(l.jp)}${l.traducao ? ` <span>${esc(l.traducao)}</span>` : ''}</span>` : ''}<span class="dist">${l.rotulo || TIPOS[l.tipo] ? `${l.rotulo || TIPOS[l.tipo]} · ` : ''}${textoDist(l.m)}</span></button>${botaoCoracao(l, quer.get(l.chave))}
     ${l.dica ? `<p>${esc(l.dica)}</p>` : ''}${linhaCoracao(l, quer.get(l.chave))}
-    <div class="acoes"><a href="${esc(comoChegar(l))}" target="_blank" rel="noopener">Como chegar</a>${['loja', 'live'].includes(l.tipo) ? '' : `<button type="button" data-visto>${S.vistos[l.chave] ? 'Desmarcar visita' : S.familia ? 'Já visitamos' : 'Já visitei'}</button>`}${l.jp ? '<button type="button" data-nome>Japonês</button>' : ''}${S.familia && escolhido === l.chave ? '<button type="button" data-encontro-aqui>Encontro aqui</button>' : ''}${l.meu ? '<button type="button" data-tirar>Remover</button>' : ''}</div></li>`).join('') || `<li class="vazio">${esc(vazio)}</li>`;
-  desenharPinos(ls); destacar(ls);
+    <div class="acoes"><a href="${esc(comoChegar(l))}" target="_blank" rel="noopener">Como chegar</a>${['loja', 'live'].includes(l.tipo) ? '' : `<button type="button" data-visto>${S.vistos[l.chave] ? 'Desmarcar visita' : S.familia ? 'Já visitamos' : 'Já visitei'}</button>`}${l.jp ? '<button type="button" data-nome>Japonês</button>' : ''}${S.familia && escolhido === l.chave ? '<button type="button" data-encontro-aqui>Encontro aqui</button>' : ''}${S.fora[l.chave] ? '<button type="button" data-voltar>Trazer de volta</button>' : `<button type="button" data-excluir>${icone('excluir')}<span class="so-voz">Excluir do mapa</span></button>`}</div></li>`).join('') || `<li class="vazio">${esc(vazio)}</li>`;
+  desenharExcluidos(); desenharPinos(ls); destacar(ls);
   if (quadro === 'lugar' && !$('#lugares .ativo')) abrirQuadro('fechado');   // o lugar do cartão saiu da lista
 }
 const plural = n => `${n} ${n === 1 ? 'item' : 'itens'}`;
@@ -460,8 +478,10 @@ $('#lugares').onclick = e => {
   if (e.target.closest('[data-lugar]')) return escolher(k);
   if (e.target.closest('[data-nome]')) { const l = lugaresVisiveis().find(x => x.chave === k); return l && mostrarGrande(l.jp, l.nome, l.traducao, true); }
   if (e.target.closest('[data-visto]')) marcarVisita(k, !S.vistos[k]);
-  if (e.target.closest('[data-tirar]')) { S.extras[atual.id] = S.extras[atual.id].filter(x => `${atual.id}|${x.nome}` !== k); salvar(); desenharLugares(); }
+  if (e.target.closest('[data-excluir]')) excluirDoMapa(lugaresVisiveis().find(x => x.chave === k));
+  if (e.target.closest('[data-voltar]')) trazerDeVolta(k);
 };
+$('#excluidos').onclick = e => { if (e.target.closest('button')) { trazerDeVolta(e.target.closest('[data-chave]').dataset.chave); $('#excluidos summary').focus(); } };
 let achados = [];
 $('#form-lugar').onsubmit = async e => {
   e.preventDefault(); const q = $('#novo-lugar').value.trim(); if (!q) return;
@@ -474,8 +494,9 @@ $('#form-lugar').onsubmit = async e => {
 $('#achados-lugar').onclick = e => {
   const b = e.target.closest('[data-i]'); if (!b) return; const a = achados[b.dataset.i];
   const nome = a.name || $('#novo-lugar').value.trim(), lista = S.extras[atual.id] ||= [];
-  if (!lugaresFixos().some(x => x.nome === nome)) lista.push({ nome, tipo: 'ver', lat: +a.lat, lon: +a.lon, ...(originalAchado(a) ? { jp: originalAchado(a) } : {}), ...(S.familia ? { dica: '', por: S.familia.nome } : { dica: 'Adicionado por você.' }) });
-  salvar(); $('#achados-lugar').innerHTML = ''; $('#form-lugar').reset(); filtro = 'todos'; escolher(lugaresFixos().find(x => x.nome === nome).chave, true);
+  if (!todosFixos().some(x => x.nome === nome)) lista.push({ nome, tipo: 'ver', lat: +a.lat, lon: +a.lon, ...(originalAchado(a) ? { jp: originalAchado(a) } : {}), ...(S.familia ? { dica: '', por: S.familia.nome } : { dica: 'Adicionado por você.' }) });
+  const { chave } = todosFixos().find(x => x.nome === nome); delete S.fora[chave];   // adicionar de novo traz de volta o que foi excluído
+  salvar(); $('#achados-lugar').innerHTML = ''; $('#form-lugar').reset(); filtro = 'todos'; escolher(chave, true);
 };
 // ---------- setores da lista de compras ----------
 function abrirSetor(id) {
@@ -560,7 +581,7 @@ function somarCopia(novo) {
   const igual = d => JSON.stringify(limparDia(d)), ja = new Set(S.dias.map(igual));
   S.cidades.push(...novo.cidades.filter(c => !cidade(c.id)));
   S.dias.push(...novo.dias.filter(d => !ja.has(igual(d)) && ja.add(igual(d))));
-  for (const [k, v] of Object.entries(novo.extras)) { const tem = S.extras[k] ||= []; tem.push(...v.filter(l => !tem.some(x => x.nome === l.nome))); }
+  for (const [k, v] of Object.entries(novo.extras)) { const tem = S.extras[k] ||= []; tem.push(...v.filter(l => !novo.fora[`${k}|${l.nome}`] && !tem.some(x => x.nome === l.nome))); }
   Object.assign(S.vistos, novo.vistos); somarCompras(novo.compras);
 }
 $('#btn-colar').onclick = () => {
@@ -577,6 +598,7 @@ $('#btn-colar').onclick = () => {
       dias: listaDe(n.dias).filter(limparDia).map(d => ({ id: novoId(), ...limparDia(d) })),
       cidades: listaDe(n.cidades).filter(c => idValido(String(c?.id)) && limparCidade(c)).map(c => ({ id: String(c.id), ...limparCidade(c), lugares: [] })),
       vistos: Object.fromEntries(Object.keys(n.vistos || {}).filter(k => k.includes('|')).map(k => [k, 1])),
+      fora: Object.fromEntries(Object.entries(n.fora || {}).map(([k, v]) => [k, limparExcluido(v, k)]).filter(([, v]) => v)),
     };
     for (const [k, v] of Object.entries(n.extras || {})) if (idValido(k)) novo.extras[k] = listaDe(v).filter(x => x?.nome && limparLugar(x)).map(x => ({ nome: String(x.nome), ...limparLugar(x) }));
     if (!novo.aqui && !novo.dias.length && !novo.compras.length && !Object.keys(novo.extras).length) throw 0;

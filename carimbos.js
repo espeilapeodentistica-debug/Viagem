@@ -9,7 +9,7 @@ const agora = () => { const d = new Date(); return [d.getHours(), d.getMinutes()
 // ---------- lugares ----------
 const cidadeMae = c => cidade(c?.base) || c;
 const LUGARES_PRONTOS = new Map(CIDADES.flatMap(c => c.lugares.map(([nome, tipo, lat, lon]) => { const id = c.base || c.id, chave = `${id}|${nome}`; return [chave, { chave, nome, tipo, lat, lon, cid: id }]; })));
-const lugaresTodos = () => [...LUGARES_PRONTOS.values(), ...Object.entries(S.extras).flatMap(([cid, ls]) => ls.map(l => ({ chave: `${cid}|${l.nome}`, nome: l.nome, tipo: l.tipo, lat: l.lat, lon: l.lon, cid })))];
+const lugaresTodos = () => [...LUGARES_PRONTOS.values(), ...Object.entries(S.extras).flatMap(([cid, ls]) => ls.map(l => ({ chave: `${cid}|${l.nome}`, nome: l.nome, tipo: l.tipo, lat: l.lat, lon: l.lon, cid })))].filter(l => !S.fora[l.chave]);
 function lugarDaChave(chave) {
   const i = chave.indexOf('|'), cid = chave.slice(0, i), nome = chave.slice(i + 1), l = LUGARES_PRONTOS.get(chave) || (S.extras[cid] || []).find(x => x.nome === nome);
   return { chave, nome, tipo: l?.tipo || 'ver', cid, ...(noMapa(l) ? { lat: l.lat, lon: l.lon } : {}) };   // sem ponto: lugar que saiu da lista
@@ -165,6 +165,10 @@ function festejar(chave) {
   $('#chegou').innerHTML = `${desenhoCarimbo(l, carimbadas[chave])}<p><strong>${esc(l.nome)}</strong> ${n === 1 ? 'Primeiro carimbo do caderno!' : `Carimbo número ${n}.`}</p><button type="button" data-ver-carimbo="${esc(chave)}">Ver</button>`;
   $('#chegou').hidden = false; $('#chegou .carimbo').classList.add('batendo'); sumir = setTimeout(esconderChegou, 7000);
 }
+function avisarExcluido(l) {   // app.js
+  clearTimeout(sumir); sugerido = null;
+  $('#chegou').innerHTML = `<p><strong>${esc(l.nome)}</strong> saiu do mapa${S.familia && !eDaLista(l.chave) ? ' da família' : ''}.</p><button type="button" data-desfazer="${esc(l.chave)}">Desfazer</button>`; $('#chegou').hidden = false; sumir = setTimeout(esconderChegou, 7000);
+}
 document.addEventListener('posicao', () => {
   if (!eu || !$('#chegou').hidden && !sugerido) return;
   if (recusados.data !== hoje()) recusados = { data: hoje(), chaves: [] };
@@ -175,6 +179,7 @@ document.addEventListener('posicao', () => {
 $('#chegou').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.carimbar) return marcarVisita(d.carimbar, true);
+  if (d.desfazer) { esconderChegou(); return trazerDeVolta(d.desfazer); }
   if (d.agoraNao) { recusados.chaves.push(d.agoraNao); gravar('viagem-agora-nao', recusados); return esconderChegou(); }
   esconderChegou(); irPara('roteiro'); abrirParte('carimbos'); abrirCarimbo(d.verCarimbo);
 };
