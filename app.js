@@ -24,6 +24,9 @@ const limparExcluido = (v, id) => id.includes('|') && v?.nome ? { nome: textoDe(
 // ---------- cidades e datas ----------
 const cidades = () => [...CIDADES, ...S.cidades];
 const cidade = id => cidades().find(c => c.id === id);
+// Cidade que não está na viagem sai da escolha e volta quando ela quiser. Fica em S.fora, como os lugares excluídos, com a chave "cidade|id".
+const chaveDaCidade = c => `cidade|${c.id}`, cidadeFora = c => S.fora[chaveDaCidade(c)];
+const cidadesNaEscolha = () => cidades().filter(c => !cidadeFora(c) || c === atual);   // a que está aberta continua, se foi outra pessoa que excluiu
 const hoje = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
 const dataBonita = iso => { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }); };
 const diasEmOrdem = () => S.dias.filter(d => cidade(d.cidade)).sort((a, b) => a.data.localeCompare(b.data));
@@ -87,7 +90,7 @@ async function buscarCidades(texto) {
 function cidadeAchada(a, texto) {
   const p = { lat: +a.lat, lon: +a.lon }, id = `x${a.osm_id}`;
   const c = cidade(id) || CIDADES.find(x => !x.base && metros(x, p) < 6000);   // já está na lista, com lugares prontos
-  if (c) return c;
+  if (c) { delete S.fora[chaveDaCidade(c)]; return c; }   // procurar de novo traz de volta a excluída
   const nova = { id, nome: a.name || texto, jp: originalAchado(a), cor: '#3f51b5', ...p, raio: 8000, lugares: [] };
   S.cidades.push(nova); salvar(); return nova;
 }
@@ -250,11 +253,12 @@ function desenharSetor(s) {
 }
 function desenharRoteiro() {
   const sel = $('#d-cidade'), antes = sel.value;
-  sel.innerHTML = cidades().map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('') + '<option value="outra">Outra cidade…</option>';
+  sel.innerHTML = cidadesNaEscolha().map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('') + '<option value="outra">Outra cidade…</option>';
   if (antes) sel.value = antes;
+  if (!sel.value) sel.selectedIndex = 0;   // a cidade marcada foi excluída
   $('#dias').innerHTML = diasEmOrdem().map(d => `<li data-id="${esc(d.id)}" class="${d.data === hoje() ? 'hoje' : ''}"><h3>${iconeCidade(d.cidade)}${esc(cidade(d.cidade).nome)}${emOriginal(cidade(d.cidade).jp)}</h3><p>${esc(dataBonita(d.data))}${d.nota ? `. ${esc(d.nota)}` : ''}</p><div class="acoes"><button type="button" data-abrir>Ver no mapa</button><button type="button" data-apagar>Apagar</button></div></li>`).join('') || '<li class="vazio">Nenhum dia anotado.</li>';
 }
-function desenhar() { desenharPlaca(); desenharLugares(); desenharCompras(); desenharRoteiro(); desenharMapas(); }
+function desenhar() { desenharPlaca(); desenharLugares(); desenharCompras(); desenharRoteiro(); desenharMapas(); if ($('#escolha').open && !$('#escolha-lista [data-achada]')) listarCidades(); }
 function avisar(sel, texto) { $(sel).textContent = texto; $(sel).hidden = !texto; }
 
 // ---------- mapa ----------
@@ -414,19 +418,41 @@ $('#placa').onclick = e => {
 // ---------- escolha da cidade ----------
 const OUTRO_NOME = { toquio: 'tokyo', quioto: 'kyoto', nagoia: 'nagoya', fuji: 'kawaguchiko' };
 const simples = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-let cidadesAchadas = [], buscaCidade = 0, primeiraVezAberta = false;
+let cidadesAchadas = [], buscaCidade = 0, primeiraVezAberta = false, excluindoCidades = false;
 const cidadesFiltradas = () => { const q = simples($('#q-cidade').value); return cidades().filter(c => [c.nome, c.jp, OUTRO_NOME[c.id] || ''].some(n => simples(n).includes(q))); };
 function listarCidades() {
-  const ls = cidadesFiltradas(), q = $('#q-cidade').value.trim();
-  const botao = c => `<button type="button" data-cidade="${esc(c.id)}" ${c === atual && !primeiraVezAberta ? 'aria-current="true"' : ''}>${iconeCidade(c.id)}${esc(c.nome)}<span>${emOriginal(c.jp)}${c.base ? ` ${esc(cidade(c.base).nome)}` : ''}</span></button>`;
-  const topo = DESTAQUES.map(cidade);
-  $('#japao').hidden = !!q;
-  if (!q) { desenharJapao(); $('#escolha-lista').innerHTML = `${topo.map(botao).join('')}<h3>Outras cidades</h3>${ls.filter(c => !topo.includes(c)).map(botao).join('')}`; return; }
+  const q = $('#q-cidade').value.trim(), visiveis = cidadesNaEscolha(), fora = cidades().filter(cidadeFora).length;
+  const botao = c => `<button type="button" data-cidade="${esc(c.id)}" ${c === atual && !primeiraVezAberta ? 'aria-current="true"' : ''}>${iconeCidade(c.id)}${esc(c.nome)}<span>${visiveis.includes(c) ? `${emOriginal(c.jp)}${c.base ? ` ${esc(cidade(c.base).nome)}` : ''}` : 'Excluída. Trazer de volta'}</span></button>`;
+  const emOrdem = (ls, linha) => { const topo = DESTAQUES.map(cidade).filter(c => ls.includes(c)), resto = ls.filter(c => !topo.includes(c)); return `${topo.map(linha).join('')}${resto.length ? `<h3>Outras cidades</h3>${resto.map(linha).join('')}` : ''}`; };
+  $('#btn-excluir-cidades').hidden = !!q || primeiraVezAberta || excluindoCidades; $('#dica-excluir').hidden = !excluindoCidades;
+  $('#japao').hidden = !!q || excluindoCidades;
+  if (excluindoCidades) { $('#dica-excluir').textContent = `Toque nas cidades que não estão na viagem. Para trazer de volta, toque de novo.${S.familia ? ' Vale para toda a família.' : ''}`; $('#escolha-lista').innerHTML = emOrdem(cidades(), linhaExcluir); return; }
+  if (!q) { desenharJapao(visiveis); $('#escolha-lista').innerHTML = `${emOrdem(visiveis, botao)}${fora ? `<button type="button" data-ver-fora>${fora === 1 ? '1 cidade excluída' : `${fora} cidades excluídas`}<span>Trazer de volta</span></button>` : ''}`; return; }
+  const ls = cidadesFiltradas();
   $('#escolha-lista').innerHTML = ls.map(botao).join('') || '<p class="vazio">Não está na lista pronta. Toque em Buscar para procurar no Japão inteiro.</p>';
 }
+// Na hora de excluir, todas aparecem no mesmo lugar, e o toque tira ou traz de volta.
+function linhaExcluir(c) {
+  const f = cidadeFora(c), nota = f ? `Excluída${S.familia && f.por ? ` por ${f.por === S.familia.nome ? 'você' : f.por}` : ''}` : [c.base && cidade(c.base).nome, S.dias.some(d => d.cidade === c.id) && 'No roteiro'].filter(Boolean).join('. ');
+  return `<button type="button" data-tirar="${esc(c.id)}" class="${f ? 'fora' : ''}">${iconeCidade(c.id)}<b>${esc(c.nome)}${nota ? `<small>${esc(nota)}</small>` : ''}</b><span>${f ? 'Trazer de volta' : `${icone('excluir')}<span class="so-voz">Excluir</span>`}</span></button>`;
+}
+function excluirCidade(c) {
+  if (cidadeFora(c)) delete S.fora[chaveDaCidade(c)]; else S.fora[chaveDaCidade(c)] = { nome: c.nome, cid: '', ...(S.familia ? { por: S.familia.nome } : {}) };
+  salvar(); listarCidades(); desenharRoteiro(); desenharMapas();
+  [...$('#escolha-lista').querySelectorAll('[data-tirar]')].find(b => b.dataset.tirar === c.id)?.focus({ preventScroll: true });
+}
+function modoExcluir(liga) {
+  excluindoCidades = liga; $('#escolha').classList.toggle('excluindo', liga);
+  $('#escolha-titulo').textContent = liga ? 'Que cidades ficam de fora?' : 'Onde você está passeando?'; $('#btn-fechar').textContent = liga ? 'Pronto' : 'Fechar';
+  if (!liga && cidadeFora(atual)) {   // ela excluiu a cidade aberta: o mapa vai para outra
+    const c = [diaPadrao()?.cidade, ...DESTAQUES].map(cidade).concat(cidades()).find(c => c && !cidadeFora(c));
+    if (c) trocar(c, S.dias.find(d => d.data === hoje() && d.cidade === c.id));
+  }
+  listarCidades(); $('#escolha').scrollTop = 0;
+}
 // Japão em relevo, com etiquetas ligadas a cada cidade.
-function desenharJapao() {
-  const M = MAPA_JAPAO, ps = ETIQUETAS.map(([id, nome, x, y]) => { const c = cidade(id); return { id, nome, x, y, cx: (c.lon - M.oeste) / (M.leste - M.oeste) * 100, cy: (M.norte - c.lat) / (M.norte - M.sul) * 100, aqui: !primeiraVezAberta && (c === atual || c.id === atual.base) }; });
+function desenharJapao(visiveis) {
+  const M = MAPA_JAPAO, ps = ETIQUETAS.filter(([id]) => visiveis.includes(cidade(id))).map(([id, nome, x, y]) => { const c = cidade(id); return { id, nome, x, y, cx: (c.lon - M.oeste) / (M.leste - M.oeste) * 100, cy: (M.norte - c.lat) / (M.norte - M.sul) * 100, aqui: !primeiraVezAberta && (c === atual || c.id === atual.base) }; });
   $('#japao').innerHTML = `<img src="japao.webp" alt="" width="1100" height="1205"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ps.map(p => `<path d="M${p.x} ${p.y}L${p.cx} ${p.cy}"/>`).join('')}</svg>${ps.map(p => `<i style="left:${p.cx}%;top:${p.cy}%"></i><button type="button" data-ponto="${p.id}" class="${p.aqui ? 'aqui' : ''}" style="left:${p.x}%;top:${p.y}%">${esc(p.nome)}</button>`).join('')}`;
 }
 function abrirEscolha(primeira = false) {
@@ -434,6 +460,7 @@ function abrirEscolha(primeira = false) {
   $('#escolha').showModal(); $('#escolha').scrollTop = 0;
 }
 function escolherCidade(c) {
+  if (c !== atual) delete S.fora[chaveDaCidade(c)];   // escolher uma excluída, pela busca, traz de volta
   $('#escolha').close(); irPara('mapa');
   trocar(c, S.dias.find(d => d.data === hoje() && d.cidade === c.id));
 }
@@ -450,10 +477,14 @@ $('#form-cidade').onsubmit = async e => {
 };
 $('#escolha-lista').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tirar) return excluirCidade(cidade(b.dataset.tirar));
+  if ('verFora' in b.dataset) return modoExcluir(true);
   escolherCidade(b.dataset.cidade ? cidade(b.dataset.cidade) : cidadeAchada(cidadesAchadas[b.dataset.achada], $('#q-cidade').value.trim()));
 };
 $('#japao').onclick = e => { const b = e.target.closest('[data-ponto]'); if (b) escolherCidade(cidade(b.dataset.ponto)); };
-$('#btn-fechar').onclick = () => $('#escolha').close();
+$('#btn-fechar').onclick = () => { if (excluindoCidades) modoExcluir(false); else $('#escolha').close(); };
+$('#btn-excluir-cidades').onclick = () => modoExcluir(true);
+$('#escolha').addEventListener('close', () => { if (excluindoCidades) modoExcluir(false); });   // fechou pelo gesto de voltar
 $('#btn-local').onclick = () => { if (quadro === 'lugar') abrirQuadro('fechado'); $('#aviso-local').classList.add('fala'); localizar(); };   // fala: o aviso aparece também com o quadro recolhido
 $('#btn-tamanho').onclick = $('#btn-puxar').onclick = alternarLista;
 $('#btn-fechar-lugar').onclick = () => { abrirQuadro('fechado'); $('#btn-tamanho').focus({ preventScroll: true }); };
