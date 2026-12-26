@@ -1,5 +1,5 @@
 'use strict';
-// Aba "Na loja": conversor de ienes para reais e guia rápido. Usa as funções de app.js e o conteúdo de guia.js. Funciona sem internet.
+// Parte "Na loja" da aba Compras: conversor de ienes para reais e guia rápido. Usa as funções de app.js e o conteúdo de guia.js. Funciona sem internet.
 
 // ---------- conversor ----------
 const COTACAO_INICIAL = { taxa: 0.034877, dia: '2026-12-25' };   // reais por 1 iene; só vale até a primeira atualização

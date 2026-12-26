@@ -18,7 +18,7 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
     p.abrir = () => p.click('[data-trocar]'); p.cid = () => p.evaluate(() => atual.id); p.fora = () => p.evaluate(() => Object.keys(S.fora).sort());
     p.lista = () => p.locator('#escolha-lista [data-cidade]').evaluateAll(bs => bs.map(x => x.dataset.cidade)); p.etiquetas = () => p.locator('#japao [data-ponto]').evaluateAll(bs => bs.map(x => x.dataset.ponto));
     p.tocar = id => p.click(`#escolha-lista [data-tirar="${id}"]`); p.linha = id => p.locator(`#escolha-lista [data-tirar="${id}"]`).textContent(); p.opcoes = s => p.locator(`${s} option`).evaluateAll(os => os.map(o => o.value));
-    await p.goto(srv.url); await p.locator('.pino').first().waitFor(); return p;
+    await p.goto(srv.url); await p.evaluate(() => irPara('mapa')); await p.locator('.pino').first().waitFor(); return p;
   };
   const sinc = async (...ps) => { for (const p of ps) await p.evaluate(async () => { clearTimeout(relogio); await sincronizar(); await conversa; }); };
   const entrar = async (p, nome, codigo) => { await p.evaluate(c => abrirEntrada(!c, c || ''), codigo); await p.fill('#f-nome', nome); await p.click('#form-familia button'); await p.locator('#entrar').waitFor({ state: 'hidden' }); await sinc(p); };
@@ -34,7 +34,7 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
   await p.click('#btn-fechar'); assert.deepEqual(await p.lista(), todas.filter(c => !['sapporo', 'fukuoka'].includes(c))); assert.deepEqual(await p.etiquetas(), noJapao.filter(c => !['sapporo', 'fukuoka'].includes(c))); assert.match(await p.textContent('[data-ver-fora]'), /2 cidades excluídas/); await p.foto('c3-sem-sapporo'); await p.locator('[data-ver-fora]').scrollIntoViewIfNeeded(); await p.foto('c5-fim');
   await p.click('#btn-fechar'); assert.equal(await p.locator('#escolha[open]').count(), 0); assert.equal(await p.cid(), 'toquio');
   assert(!(await p.opcoes('#d-cidade')).includes('sapporo')); assert.equal(await p.inputValue('#d-cidade'), 'toquio'); assert(!(await p.opcoes('#outro-mapa')).includes('sapporo'));
-  await p.reload(); await p.locator('.pino').first().waitFor(); assert.deepEqual(await p.fora(), ['cidade|fukuoka', 'cidade|sapporo']);
+  await p.reload(); await p.evaluate(() => irPara('mapa')); await p.locator('.pino').first().waitFor(); assert.deepEqual(await p.fora(), ['cidade|fukuoka', 'cidade|sapporo']);
 
   // o fim da lista traz de volta; escrever o nome também
   await p.abrir(); await p.click('[data-ver-fora]'); await p.tocar('fukuoka'); await p.click('#btn-fechar'); assert.match(await p.textContent('[data-ver-fora]'), /1 cidade excluída/);

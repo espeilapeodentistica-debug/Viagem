@@ -1,5 +1,5 @@
 'use strict';
-// Leitor de código de barras da aba "Na loja". A leitura acontece no aparelho; a imagem da câmera não sai dele.
+// Leitor de código de barras, na parte "Na loja" da aba Compras. A leitura acontece no aparelho; a imagem da câmera não sai dele.
 // Só o número do código vai para o Open Food Facts (que inclui o Open Beauty Facts) e para o site que ela abrir.
 
 const SITES = [

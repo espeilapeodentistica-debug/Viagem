@@ -62,7 +62,7 @@ function aparecer(sim) {
   if (!sim) return guardarMeu('onde', null);
   salvar(); if (vigia == null || !eu) { avisar('#msg-pessoas', 'Procurando você…'); localizar(); } else mandarOnde();
 }
-// A mesma caixa fica em Roteiro, em "Viagem em família", e na lista da família no mapa.
+// A mesma caixa fica em Viagem, Roteiro, em "Viagem em família", e na lista da família no mapa.
 function desenharMinhaFoto() {
   const f = S.familia, tela = retrato(f.eu, f.nome), tem = !!fotoDe(f.eu);
   for (const c of document.querySelectorAll('.minha-foto')) {

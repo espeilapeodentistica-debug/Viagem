@@ -3,6 +3,8 @@
 // Área de 32 x 32: [traço principal, traço de cor, cor]. "@x,y,r" é um círculo. Cor: vinho se vazio, b = marrom claro, a = azul.
 const ICONES = {
   // abas
+  hoje: ['M3 22h26M8 22a8 8 0 0 1 16 0M10 27h12', 'M16 4v5.500M6 9.500l4 4M26 9.500l-4 4'],
+  viagem: ['M8 28V13a8 8 0 0 1 16 0v15zM12.500 5.500V3h7v2.500M8 17H4.500v8H8M24 17h3.500v8H24', 'M12 19h8v5.500h-8zM12.500 12.500h7'],
   mapa: ['M12 6L4 9v18l8-3 8 3 8-3v-7M12 6v18M12 6l3 1.200M20 20.500V27', 'M22 17s-5-4.500-5-8.500a5 5 0 0 1 10 0C27 12.500 22 17 22 17z@22,8.5,1'],
   compras: ['M4 13h24M6 13l2.500 14h15L26 13M10.500 13L14 5M21.500 13L18 5', 'M12 17.500v5M16 17.500v5M20 17.500v5'],
   loja: ['M6 17v11h20V17M6 5h20l3 7H3z', 'M3 12a3.250 3.250 0 0 0 6.500 0a3.250 3.250 0 0 0 6.500 0a3.250 3.250 0 0 0 6.500 0a3.250 3.250 0 0 0 6.500 0M13 28v-7h6v7'],
@@ -163,7 +165,7 @@ function icone(nome) {
 }
 const iconeCidade = id => icone(ICONES[id] ? id : 'cidade');
 if (typeof document !== 'undefined') for (const [onde, nome] of [
-  ['[data-ir=mapa]', 'mapa'], ['[data-ir=compras]', 'compras'], ['[data-ir=loja]', 'loja'], ['[data-ir=roteiro]', 'roteiro'], ['#btn-local', 'local'], ['#btn-tamanho', 'ver-lista'],
+  ['[data-ir=hoje]', 'hoje'], ['[data-ir=mapa]', 'mapa'], ['[data-ir=compras]', 'compras'], ['[data-ir=roteiro]', 'viagem'], ['#aba-compras [data-lado=compras]', 'minha-lista'], ['#aba-loja [data-lado=compras]', 'minha-lista'], ['#aba-compras [data-lado=loja]', 'loja'], ['#aba-loja [data-lado=loja]', 'loja'], ['#btn-local', 'local'], ['#btn-tamanho', 'ver-lista'],
   ['#setor > .subtitulo', 'lista-setor'], ['#novo-item summary', 'novo-item'], ['[for=v-iene]', 'iene'], ['[for=v-real]', 'real'], ['#btn-codigo', 'codigo'], ['[for=q-guia]', 'busca'],
   ['#codigo .botao', 'foto'], ['#btn-na-lista', 'na-lista'], ['#btn-outro', 'outro-codigo'], ['#form-dia [type=submit]', 'dia'], ['#btn-copiar', 'copiar'], ['#btn-colar', 'colar'],
   ['#btn-nova-reserva', 'nova-reserva'], ['#copia-reservas summary', 'copia-reservas'], ['#btn-guardar-copia', 'guardar-copia'], ['#copia-reservas .botao', 'recuperar-copia'], ['#form-reserva .botao', 'anexar'], ['#btn-enviar', 'enviar'], ['#btn-tenho-codigo', 'entrar'], ['#btn-excluir-cidades', 'excluir'], ['#btn-falta', 'falta'], ['#btn-encontro', 'encontro'], ['#btn-gente', 'gente'], ['#btn-life360', 'life360'],

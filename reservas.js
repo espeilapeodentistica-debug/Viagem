@@ -14,8 +14,9 @@ for (const [t, [, desenho]] of Object.entries(TIPOS_RESERVA)) ICONES[`reserva: $
 const iconeReserva = t => icone(`reserva: ${t}`);
 const temFamilia = () => typeof familia !== 'undefined' && familia.ativa();
 
-// ---------- partes da aba Roteiro ----------
-const PARTES_ROTEIRO = [['dias', 'Dias'], ['reservas', 'Reservas'], ['mala', 'Mala'], ['diario', 'Diário'], ['carimbos', 'Carimbos']];
+// ---------- partes da aba Viagem ----------
+// O roteiro continua com o nome "dias" por dentro: é o que os celulares já guardaram em "viagem-parte".
+const PARTES_ROTEIRO = [['dias', 'Roteiro'], ['reservas', 'Reservas'], ['mala', 'Mala'], ['diario', 'Diário'], ['carimbos', 'Carimbos']];
 function abrirParte(id) {
   $('#aba-roteiro').dataset.parte = id; gravar('viagem-parte', id);
   $('#partes-roteiro').innerHTML = PARTES_ROTEIRO.map(([k, n]) => `<button type="button" data-parte="${k}" aria-pressed="${k === id}">${icone(k)}${n}</button>`).join('');

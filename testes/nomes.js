@@ -19,7 +19,7 @@ const fotos = process.env.FOTOS;
     await c.route(/^https:/, r => /nominatim/.test(r.request().url()) ? r.fulfill({ json: [{ osm_id: 9, name: 'Kappabashi', namedetails: { name: '合羽橋道具街', 'name:en': 'Kappabashi' }, lat: '35.7140', lon: '139.7880', display_name: 'Kappabashi, Taito, Tóquio' }] })  : /planet$/.test(r.request().url()) ? r.fulfill({ json: { tilejson: '3.0.0', tiles: ['https://tiles.openfreemap.org/teste/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 14 } })
       : /teste\//.test(r.request().url()) ? r.fulfill({ body: /\/14\//.test(r.request().url()) ? bloco : Buffer.alloc(0), contentType: 'application/x-protobuf' }) : r.abort());
     await c.addInitScript(d => { try { localStorage.viagem ||= d; } catch { /* página de erro do navegador */ } }, JSON.stringify({ aqui: { cidade: 'toquio' }, dias: [{ id: 'a', data: '2027-01-02', cidade: 'quioto', nota: '' }], compras: [{ id: 'k', item: 'Caneta', loja: 'Loft', nota: 'azul' }], ...dados }));
-    const p = await c.newPage(); p.on('pageerror', e => erros.push(e.message)); await p.goto(srv.url); return p;
+    const p = await c.newPage(); p.on('pageerror', e => erros.push(e.message)); await p.goto(srv.url); await p.evaluate(() => irPara('mapa')); return p;
   };
   const foto = (p, n) => fotos && p.screenshot({ path: path.join(fotos, `${n}.png`) });
 
@@ -37,8 +37,8 @@ const fotos = process.env.FOTOS;
   await p.click('#placa .nome'); assert.match(await p.locator('[data-cidade=higashiyama]').textContent(), /東山 Quioto/); await p.locator('#escolha-lista').scrollIntoViewIfNeeded(); await foto(p, 'nomes-cidades'); await p.click('#btn-fechar');
   await p.click('[data-ir=roteiro]'); assert.equal(await p.locator('#dias h3 .jp').textContent(), '京都');
   await p.click('[data-ir=compras]'); await p.click('[data-setor=papelaria]'); assert.equal(await p.locator('#compras p').first().textContent(), 'Loft ロフト. azul'); await foto(p, 'nomes-compras');
-  // a frase da aba Na loja não leva o pedido para chegar a um lugar
-  await p.click('[data-ir=loja]'); await p.locator('#guia [data-jp]').first().click(); assert.equal(await p.locator('#mostrar-ir').isHidden(), true); await p.locator('#mostrar button').click();
+  // a frase de Na loja não leva o pedido para chegar a um lugar
+  await p.click('[data-ir=compras]'); await p.click('#aba-compras [data-lado=loja]'); await p.locator('#guia [data-jp]').first().click(); assert.equal(await p.locator('#mostrar-ir').isHidden(), true); await p.locator('#mostrar button').click();
   // rótulos do mapa: duas linhas quando há os dois nomes, uma quando só há um
   const rotulo = props => p.evaluate(ps => { const l = mapa.style._layers['nome-estacao'] || null; if (!l) return null; const f = l.layout.get('text-field'); return f.evaluate({ properties: ps, type: 'Point' }, {}).toString(); }, props);
   await p.waitForFunction(() => mapa.style?._layers?.['nome-estacao']);
@@ -51,7 +51,7 @@ const fotos = process.env.FOTOS;
 
   // sem internet: os nomes continuam lá
   const s = await abrir({ sw: 'allow' }); await s.evaluate(() => navigator.serviceWorker.ready); await s.waitForFunction(async () => { for (const k of await caches.keys()) if (await (await caches.open(k)).match('nomes.js')) return true; });
-  await s.context().setOffline(true); await s.reload(); await s.click('#btn-tamanho'); await s.locator('#lugares .original').first().waitFor();
+  await s.context().setOffline(true); await s.reload(); await s.click('[data-ir=mapa]'); await s.click('#btn-tamanho'); await s.locator('#lugares .original').first().waitFor();
 
   assert.deepEqual(erros, []); await b.close(); srv.fechar(); console.log('Tudo certo');
 })().catch(e => { console.error(e); process.exit(1); });

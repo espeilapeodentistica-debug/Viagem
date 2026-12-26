@@ -87,7 +87,7 @@ async function celulares() {
     }, srv.aparelho(nome).inscricao);
     const p = await c.newPage(); p.on('pageerror', e => erros.push(`${nome}: ${e.message}`)); p.foto = n => fotos && p.screenshot({ path: path.join(fotos, `${n}.png`) });
     p.andar = async (latitude, longitude) => { await c.setGeolocation({ latitude, longitude }); await p.waitForFunction(l => eu?.lat === l, latitude); };
-    await p.goto(srv.url); return p;
+    await p.goto(srv.url); await p.evaluate(() => irPara('mapa')); return p;
   };
   const sinc = async (...ps) => { for (const p of ps) await p.evaluate(async () => { clearTimeout(relogio); await sincronizar(); await conversa; }); await srv.sossegar(); };
   const entrar = async (p, nome, codigo) => { await p.evaluate(c => abrirEntrada(!c, c || ''), codigo); await p.fill('#f-nome', nome); await p.click('#form-familia button'); await p.locator('#entrar').waitFor({ state: 'hidden' }); await sinc(p); };

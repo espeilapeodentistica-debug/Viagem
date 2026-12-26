@@ -20,7 +20,7 @@
 <header id="placa" aria-live="polite"></header>
 
 <main>
-  <section id="aba-mapa" aria-label="Mapa" data-quadro="fechado">
+  <section id="aba-mapa" class="fundo" aria-label="Mapa" data-quadro="fechado" inert>
     <div id="mapa-caixa">
       <div id="mapa"></div>
       <div id="mira" aria-hidden="true"></div>
@@ -63,7 +63,25 @@
     </div>
   </section>
 
-  <section id="aba-compras" aria-label="Compras" hidden>
+  <section id="aba-hoje" aria-label="Hoje">
+    <button id="hoje-janela" type="button"><span class="so-voz">Abrir o mapa</span></button>
+    <div id="hoje-folha">
+      <p id="hoje-data" class="subtitulo"></p>
+      <h2 id="hoje-titulo"></h2>
+      <p id="hoje-resumo" class="resumo" hidden></p>
+      <p id="hoje-outra" class="aviso" hidden></p>
+      <ul id="atalhos" aria-label="Atalhos"></ul>
+      <div id="hoje-programa"></div>
+      <div id="hoje-lugares"></div>
+      <ul id="hoje-mais"></ul>
+    </div>
+  </section>
+
+  <section id="aba-compras" aria-label="Compras: minha lista" hidden>
+    <div class="fichas duas" role="group" aria-label="Partes de Compras">
+      <button type="button" data-lado="compras" aria-pressed="true">Minha lista</button>
+      <button type="button" data-lado="loja" aria-pressed="false">Na loja</button>
+    </div>
     <div id="setores">
       <p id="resumo-compras" class="resumo"></p>
       <p id="so-minha" class="explica" hidden>Só você vê esta lista.</p>
@@ -100,7 +118,11 @@
     </div>
   </section>
 
-  <section id="aba-loja" aria-label="Na loja" hidden>
+  <section id="aba-loja" aria-label="Compras: na loja" hidden>
+    <div class="fichas duas" role="group" aria-label="Partes de Compras">
+      <button type="button" data-lado="compras" aria-pressed="false">Minha lista</button>
+      <button type="button" data-lado="loja" aria-pressed="true">Na loja</button>
+    </div>
     <div id="conversor">
       <div class="valores">
         <label for="v-iene">Ienes (¥)</label><label for="v-real">Reais (R$)</label>
@@ -126,9 +148,9 @@
     <p id="fontes"></p>
   </section>
 
-  <section id="aba-roteiro" aria-label="Roteiro" hidden>
-    <div id="partes-roteiro" class="fichas" role="group" aria-label="Partes do roteiro"></div>
-    <p class="explica">Opcional. Para usar o mapa, basta tocar no nome da cidade, no alto da tela. Aqui você pode anotar os dias, se quiser planejar.</p>
+  <section id="aba-roteiro" aria-label="Viagem" hidden>
+    <div id="partes-roteiro" class="fichas" role="group" aria-label="Partes da viagem"></div>
+    <p class="explica">Opcional. Para usar o mapa, basta tocar no nome da cidade, no alto da tela. Aqui você pode anotar os dias, se quiser planejar. O dia de hoje aparece na aba Hoje.</p>
     <div id="familia-caixa"></div>
     <form id="form-dia">
       <label for="d-data">Dia</label>
@@ -200,10 +222,10 @@
 </main>
 
 <nav aria-label="Seções">
-  <button type="button" data-ir="mapa" aria-current="page">Mapa</button>
+  <button type="button" data-ir="hoje" aria-current="page">Hoje</button>
+  <button type="button" data-ir="mapa">Mapa</button>
   <button type="button" data-ir="compras">Compras<span id="selo" hidden></span></button>
-  <button type="button" data-ir="loja">Na loja</button>
-  <button type="button" data-ir="roteiro">Roteiro</button>
+  <button type="button" data-ir="roteiro">Viagem</button>
 </nav>
 
 <dialog id="escolha" aria-labelledby="escolha-titulo">
@@ -440,5 +462,6 @@
 <script src="mala.js"></script>
 <script src="carimbos.js"></script>
 <script src="diario.js"></script>
+<script src="hoje.js"></script>
 </body>
 </html>
