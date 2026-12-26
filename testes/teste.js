@@ -145,7 +145,7 @@ async function desenharCodigo(p, n, tipo) {
   await p.click('[data-filtro=todos]'); assert.equal(await p.textContent('#cabeca-lista'), '');
   // lugar próprio; texto externo não vira HTML
   await p.fill('#novo-lugar', 'Kappabashi'); await p.click('#form-lugar button'); await p.click('[data-i="0"]');
-  assert.equal(await p.locator('#lugares h3 b').count(), 0); assert.equal(await p.locator('[data-tirar]').count(), 1);
+  assert.equal(await p.locator('#lugares h3 b').count(), 0); assert.equal(await p.evaluate(() => lugaresVisiveis().filter(l => l.meu).length), 1);
   // trocar de dia, falha de internet, cidade sem lugares prontos
   falhar = true; await abrirDia('Quioto'); assert.equal(await p.locator('.cid').textContent(), 'Quioto');
   await p.click('[data-ir=compras]'); await p.locator('#compras').getByText('Não consegui verificar').waitFor();

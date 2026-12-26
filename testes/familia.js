@@ -47,7 +47,7 @@ const fotos = process.env.FOTOS;
   for (const p of [a, c]) await p.evaluate(() => { irPara('mapa'); trocar(cidade('toquio')); abrirQuadro('lista'); });
   await c.fill('#novo-lugar', 'Kappabashi'); await c.click('#form-lugar button'); await c.click('[data-i="0"]'); await sinc(c, a); const k = a.locator('#lugares>li', { hasText: 'Kappabashi|1' }); assert.match(await k.textContent(), /Adicionado por Bia/);
   await k.locator('[data-visto]').click(); await sinc(a, c); assert.match(await c.locator('#lugares>li', { hasText: 'Kappabashi|1' }).getAttribute('class'), /visto/); assert.match(await c.locator('#lugares>li', { hasText: 'Tokyo Tower' }).textContent(), /Já visitamos/);
-  await k.locator('[data-tirar]').click(); await sinc(a, c); assert.equal(await c.locator('#lugares>li', { hasText: 'Kappabashi|1' }).count(), 0);
+  await k.locator('[data-excluir]').click(); await sinc(a, c); assert.equal(await c.locator('#lugares>li', { hasText: 'Kappabashi|1' }).count(), 0);
 
   // o mesmo dia anotado antes de entrar não vira dois; o que o terceiro celular já tinha entra na viagem; mesmo nome é a mesma pessoa
   const d = await celular({ aqui: { cidade: 'nara' }, dias: [{ id: 'z1', data: '2027-01-04', cidade: 'nara', nota: 'da Ana' }, { id: 'z2', data: '2027-01-08', cidade: 'quioto', nota: 'do Caio' }], compras: [], cidades: [], extras: {}, vistos: { 'nara|Todai-ji': 1 } }, `#entrar=${codigo.replace('-', '')}`);

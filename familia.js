@@ -37,6 +37,7 @@ const DIVIDIDO = {
     },
   },
   visto: { limpar: (v, id) => id.includes('|') ? 1 : null, aplicar(id, v) { if (v) S.vistos[id] = 1; else delete S.vistos[id]; } },
+  fora: { limpar: (v, id) => eDaLista(id) ? null : limparExcluido(v, id), aplicar(id, v) { if (v) { S.fora[id] = v; if (escolhido === id) escolhido = null; } else delete S.fora[id]; } },   // lugares excluídos do mapa; some também de quem estava com ele aberto
   pessoa: { limpar: (v, id) => idValido(id) && textoDe(v, 40).trim() || null, aplicar(id, v) { if (v) S.familia.pessoas[id] = v; else delete S.familia.pessoas[id]; } },
 };
 function registros() {
@@ -46,6 +47,7 @@ function registros() {
   for (const d of S.dias) por('dia', d.id, d);
   for (const [c, ls] of Object.entries(S.extras)) for (const l of ls) por('extra', `${c}|${l.nome}`, l);
   for (const k of Object.keys(S.vistos)) por('visto', k, 1);
+  for (const [k, v] of Object.entries(S.fora)) por('fora', k, v);
   return Object.assign(r, S.familia.itens);
 }
 // O que falta enviar, em porções que o servidor aceita.
@@ -164,6 +166,7 @@ $('#form-familia').onsubmit = async e => {
   botao.disabled = true; avisar('#msg-familia', criando ? 'Criando…' : 'Entrando…');
   try {
     const r = await pedir({ codigo, criar: criando, desde: 0, mudancas: [] });
+    if (!criando) { for (const [c, ls] of Object.entries(S.extras)) S.extras[c] = ls.filter(l => !S.fora[`${c}|${l.nome}`]); S.fora = Object.fromEntries(Object.entries(S.fora).filter(([k]) => eDaLista(k))); }   // o que ela excluiu sozinha não some do mapa dos outros
     S.familia = { codigo, eu: '', nome, n: 0, base: {}, pessoas: {}, itens: {} };
     for (const ls of Object.values(S.extras)) for (const l of ls) if (l.dica === 'Adicionado por você.') Object.assign(l, { dica: '', por: nome });
     receber(r, registros(), []);
@@ -198,6 +201,10 @@ $('#btn-sair').onclick = () => {
   S.familia = null; salvar(); $('#sair').close(); desenhar(); desenharFamilia(); mudouFamilia();
 };
 
+// A versão anterior do app guardou sem entender os lugares que a família excluiu: agora eles valem.
+{ const guardados = Object.keys(S.familia?.itens || {}).filter(k => k.startsWith('fora:'));
+  for (const k of guardados) { const id = k.slice(5), v = limparExcluido(JSON.parse(S.familia.itens[k]), id); delete S.familia.itens[k]; if (v) S.fora[id] = v; }
+  if (guardados.length) { salvar(); desenhar(); } }
 desenharFamilia(); sincronizar();
 // Link do convite: o código sai do endereço assim que é lido.
 const convite = lerCodigo(location.hash.match(/^#entrar=(.+)/)?.[1] || '');

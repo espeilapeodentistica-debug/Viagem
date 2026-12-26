@@ -409,3 +409,10 @@ nav .ic{width:27px;height:27px}nav button[aria-current],.fichas button[aria-pres
 #lista-pessoas{display:grid;gap:12px}#lista-pessoas li{display:grid;grid-template-columns:48px 1fr;align-items:start;gap:0 14px;padding:0;overflow-wrap:anywhere}#lista-pessoas .vazio{display:block}#lista-pessoas h3{margin:0}
 .rosto{display:block;width:48px;height:48px;border-radius:50%;overflow:hidden;background:var(--azul);color:var(--tinta)}
 #eu-no-mapa{padding-top:12px;border-top:1px solid var(--linha)}#eu-no-mapa>p{font-size:15px}#eu-no-mapa .minha-foto{margin-top:14px}.minha-foto{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.minha-foto label.botao{flex:1;margin:0;padding:0 14px}.minha-foto .aviso{flex:1 1 100%}
+/* lugares excluídos do mapa; a lixeira fica embaixo do número, para os botões caberem em uma linha */
+#lugares .acoes{position:relative}#lugares [data-excluir]{position:absolute;left:-50px;bottom:0;justify-content:center;width:44px}
+#excluidos{margin:8px 20px 0;border-top:1px solid var(--linha)}
+#excluidos summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;color:var(--cinza);font-weight:600;list-style:none;cursor:pointer}#excluidos summary::-webkit-details-marker{display:none}
+#excluidos summary::after{content:"";width:9px;height:9px;margin:-5px 4px 0 0;border:solid var(--cinza);border-width:0 2px 2px 0;transform:rotate(45deg)}#excluidos[open] summary::after{margin-top:5px;transform:rotate(-135deg)}
+#excluidos li{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px}#excluidos p{margin:0;min-width:0;overflow-wrap:anywhere}#excluidos b{display:block;color:var(--tinta)}
+#excluidos button{flex:none;min-height:44px;padding:0;border:0;background:none;color:var(--link);font-weight:600}
