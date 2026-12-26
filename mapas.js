@@ -99,7 +99,7 @@ async function apagarMapa(c) {
 // ---------- tela ----------
 const megas = n => `${Math.max(1, Math.round(n / 1e6))}\u00a0MB`;
 // As cidades do roteiro; sem roteiro, as de destaque.
-const cidadesDosMapas = () => [...new Set([...(S.dias.length ? diasEmOrdem().map(d => d.cidade) : DESTAQUES), atual.id, ...Object.keys(mapasLidos()), ...filaMapas, ...(guardandoMapa ? [guardandoMapa.id] : [])])].map(cidade).filter(Boolean);
+const cidadesDosMapas = () => [...new Set([...(S.dias.length ? diasEmOrdem().map(d => d.cidade) : DESTAQUES.filter(id => !cidadeFora({ id }))), atual.id, ...Object.keys(mapasLidos()), ...filaMapas, ...(guardandoMapa ? [guardandoMapa.id] : [])])].map(cidade).filter(Boolean);
 function linhaMapa(c) {
   const m = mapasLidos()[c.id], indo = guardandoMapa?.id === c.id, espera = filaMapas.includes(c.id);
   const texto = indo ? 'Guardando…' : espera ? 'Na fila' : !m ? 'Ainda não guardado' : m.falta ? `Só uma parte${m.bytes ? `, ${megas(m.bytes)}` : ''}` : `Guardado, ${megas(m.bytes)}`;
@@ -108,7 +108,7 @@ function linhaMapa(c) {
 }
 let telaMapas = '';
 function desenharMapas() {
-  const ls = cidadesDosMapas(), resto = cidades().filter(c => !ls.includes(c));
+  const ls = cidadesDosMapas(), resto = cidadesNaEscolha().filter(c => !ls.includes(c));
   const tela = `<h2>${icone('sem-internet')}Usar sem internet</h2><p>O roteiro, as frases, as listas e as reservas já abrem sem sinal. O mapa precisa ser guardado antes, cidade por cidade, de preferência no Wi-Fi.</p>
     <ul>${ls.map(linhaMapa).join('')}</ul>
     ${resto.length ? `<label for="outro-mapa">Guardar o mapa de outra cidade</label><select id="outro-mapa"><option value="">Escolha a cidade</option>${resto.map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('')}</select>` : ''}`;
