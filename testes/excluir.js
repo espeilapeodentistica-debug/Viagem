@@ -20,7 +20,7 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
     p.lugar = t => p.locator('#lugares>li', { has: p.getByRole('heading', { name: t, exact: true }) }); p.nomes = () => p.locator('#lugares h3').allTextContents(); p.estado = () => p.getAttribute('#aba-mapa', 'data-quadro');
     p.excluir = async t => { await p.lugar(t).locator('[data-excluir]').click(); await p.locator('#chegou').getByText('saiu do mapa').waitFor(); };
     p.fora = () => p.locator('#excluidos li b').allTextContents(); p.pino = t => p.locator(`.pino[aria-label="${t}"]`).count();
-    await p.goto(srv.url); await p.locator('.pino').first().waitFor(); return p;
+    await p.goto(srv.url); await p.evaluate(() => irPara('mapa')); await p.locator('.pino').first().waitFor(); return p;
   };
   const sinc = async (...ps) => { for (const p of ps) await p.evaluate(async () => { clearTimeout(relogio); await sincronizar(); await conversa; }); };
   const entrar = async (p, nome, codigo) => { await p.evaluate(c => abrirEntrada(!c, c || ''), codigo); await p.fill('#f-nome', nome); await p.click('#form-familia button'); await p.locator('#entrar').waitFor({ state: 'hidden' }); await sinc(p); };
@@ -35,7 +35,7 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
   await p.click('#btn-tamanho'); await p.excluir('Ginza'); await p.excluir('Akihabara'); assert.equal(await p.estado(), 'lista');
   await p.click('#excluidos summary'); assert.deepEqual(await p.fora(), ['Akihabara', 'Ginza']); assert.equal(await p.locator('#excluidos summary').textContent(), 'Excluídos do mapa (2)'); await p.locator('#form-lugar').scrollIntoViewIfNeeded(); await p.evaluate(() => esconderChegou()); await p.foto('3-excluidos');
   assert(await p.evaluate(() => [...document.querySelectorAll('#excluidos button')].every(x => { const r = x.getBoundingClientRect(); return r.right <= innerWidth && r.height >= 44; })));
-  await p.reload(); await p.locator('.pino').first().waitFor(); assert.equal((await p.nomes()).length, todos.length - 2);
+  await p.reload(); await p.evaluate(() => irPara('mapa')); await p.locator('.pino').first().waitFor(); assert.equal((await p.nomes()).length, todos.length - 2);
   assert(!(await p.evaluate(() => lugaresTodos().map(l => l.nome))).includes('Ginza'), 'o caderno e a sugestão de carimbo ainda contam com o lugar');
   await p.evaluate(() => trocar(cidade('quioto'))); assert.equal(await p.locator('#excluidos li').count(), 0); await p.evaluate(() => trocar(cidade('toquio')));
   await p.click('#btn-tamanho'); await p.click('#excluidos summary'); await p.locator('#excluidos li', { hasText: 'Ginza' }).locator('button').click(); assert.deepEqual(await p.fora(), ['Akihabara']); assert.equal(await p.pino('Ginza'), 1);
@@ -72,7 +72,7 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
   // sem internet, vai depois
   await c.context().setOffline(true); await c.excluir('Ginza'); await c.context().setOffline(false); await sinc(c, p); assert(!(await p.nomes()).includes('Ginza'));
   // celular que recebeu a exclusão com a versão anterior do app passa a usá-la
-  await c.evaluate(() => { S.familia.itens['fora:toquio|Ginza'] = S.familia.base['fora:toquio|Ginza']; delete S.fora['toquio|Ginza']; gravar('viagem', S); }); await c.reload(); await c.locator('.pino').first().waitFor(); await sinc(c, p);
+  await c.evaluate(() => { S.familia.itens['fora:toquio|Ginza'] = S.familia.base['fora:toquio|Ginza']; delete S.fora['toquio|Ginza']; gravar('viagem', S); }); await c.reload(); await c.evaluate(() => irPara('mapa')); await c.locator('.pino').first().waitFor(); await sinc(c, p);
   for (const x of [c, p]) { assert(!(await x.nomes()).includes('Ginza')); } assert.equal(await c.evaluate(() => Object.keys(S.familia.itens).filter(k => k.startsWith('fora:')).length), 0);
 
   assert.deepEqual(erros, []); await b.close(); srv.fechar?.(); console.log('Tudo certo'); process.exit(0);

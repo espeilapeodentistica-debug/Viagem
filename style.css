@@ -423,3 +423,56 @@ nav .ic{width:27px;height:27px}nav button[aria-current],.fichas button[aria-pres
 #excluidos summary::after{content:"";width:9px;height:9px;margin:-5px 4px 0 0;border:solid var(--cinza);border-width:0 2px 2px 0;transform:rotate(45deg)}#excluidos[open] summary::after{margin-top:5px;transform:rotate(-135deg)}
 #excluidos li{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px}#excluidos p{margin:0;min-width:0;overflow-wrap:anywhere}#excluidos b{display:block;color:var(--tinta)}
 #excluidos button{flex:none;min-height:44px;padding:0;border:0;background:none;color:var(--link);font-weight:600}
+
+/* ---------- aba Hoje ---------- */
+/* o mapa fica atrás, suave, e aparece só no alto; a folha creme sobe por cima dele */
+#aba-mapa.fundo{isolation:isolate}
+.fundo .maplibregl-canvas{opacity:.6}
+.fundo #botoes-mapa,.fundo #lista-caixa,.fundo #mira,.fundo #mira-caixa,.fundo .sem-mapa,.fundo .maplibregl-control-container,.fundo .maplibregl-marker:not(.marco,.eu){display:none!important}
+#aba-mapa:not(.fundo) .marco{display:none}
+.marco{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:var(--papel);color:var(--tinta);box-shadow:0 4px 12px #4a2e2740}
+#aba-hoje{display:flex;flex-direction:column;padding:0;-webkit-mask:linear-gradient(#0000,#000 14px);mask:linear-gradient(#0000,#000 14px)}
+#aba-hoje[hidden]{display:none}
+#hoje-janela{flex:none;height:clamp(110px,24vh,220px);padding:0;border:0;background:none}
+#hoje-folha{flex:1 0 auto;padding:44px 14px calc(var(--nav) + 20px);background:linear-gradient(#f7f4ed00,#f7f4eddb 34px,var(--fundo) 74px)}
+.sem-janela #hoje-janela{height:0}
+#aba-hoje .subtitulo{padding:22px 6px 10px}
+#hoje-folha>#hoje-data{margin:0;padding:0 6px;color:var(--cinza);font-weight:600}
+#hoje-titulo{margin:0;padding:0 6px;font:600 31px/1.2 var(--titulo);overflow-wrap:anywhere}
+#hoje-resumo{padding:6px 6px 0}
+#hoje-outra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px}
+#hoje-outra[hidden]{display:none}
+#hoje-outra button{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--acao);color:var(--papel);font-weight:700}
+#atalhos{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 0;padding:0}
+#atalhos button{display:grid;justify-items:center;align-content:start;gap:7px;width:100%;height:100%;min-height:88px;padding:13px 2px 9px;border:0;border-radius:22px;background:var(--papel);box-shadow:0 4px 16px #4a2e2712;font-size:13px;font-weight:600;line-height:1.2}
+#atalhos span{max-width:100%;overflow-wrap:break-word}
+#atalhos .ic{width:28px;height:28px}
+.trilha{list-style:none;margin:0;padding:0;isolation:isolate}
+.trilha li{position:relative}
+.trilha li+li::before{content:"";position:absolute;z-index:-1;left:27px;top:-30px;height:60px;border-left:2px dashed var(--borda)}   /* a linha que liga um passeio ao outro */
+.trilha button,#hoje-mais button{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:8px 6px;border:0;background:none;text-align:left}
+.trilha .marca-tipo{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--papel);box-shadow:0 4px 12px #4a2e271f}
+.trilha .lavanda{background:var(--lavanda)}.trilha .azul{background:var(--azul)}.trilha .moca{background:var(--moca)}.trilha .amarelo{background:var(--amarelo)}
+.trilha .destaque,.trilha .cinza{background:var(--destaque);color:var(--papel);--i:var(--azul)}.trilha .cinza{background:var(--cinza)}
+#aba-hoje .corpo{flex:1;min-width:0;padding:0;border:0}
+#aba-hoje .corpo b{font-size:17px;line-height:1.25}
+#aba-hoje .corpo strong{font:700 13px/1.3 var(--mono);color:var(--destaque)}
+.quadrinho{flex:none;display:grid;place-items:center;width:64px;height:60px;border-radius:18px;color:var(--acao)}
+.trilha .quadrinho.azul{background:#a5bcd699}.trilha .quadrinho.moca{background:#beb09480}
+.figura{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
+.figura .cheio{fill:currentColor;stroke:none}.figura .furo{stroke:var(--papel)}
+#hoje-lugares .pilula{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin:12px auto 0;padding:0 24px;border:0;border-radius:24px;background:var(--acao);color:var(--papel);--i:var(--azul);font-weight:700;box-shadow:0 4px 16px #4a2e2726}
+#hoje-lugares>p{margin:0;padding:10px 6px 0;text-align:center}
+#hoje-mais{list-style:none;display:grid;gap:10px;margin:22px 0 0;padding:0}
+#hoje-mais button{padding:10px 18px;border-radius:24px;background:var(--papel);box-shadow:0 4px 16px #4a2e2712}
+#hoje-mais .ic{width:28px;height:28px}
+/* o convite para carimbar fica em cima da barra: no fim da página, sobra espaço para ele */
+body:has(#chegou:not([hidden])) main>section:not(#aba-mapa,#aba-hoje),body:has(#chegou:not([hidden])) #hoje-folha{padding-bottom:calc(var(--nav) + 160px)}
+/* as cinco partes de Viagem cabem na tela, sem arrastar */
+#partes-roteiro{display:grid;grid-template-columns:repeat(5,auto);gap:6px;overflow:visible}
+#partes-roteiro button{flex-direction:column;gap:4px;min-height:62px;padding:7px 2px 6px;border-radius:22px;font-size:13px;line-height:1.2}
+/* as duas metades de Compras */
+.fichas.duas{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 12px;padding:4px;border-radius:28px;background:var(--papel);box-shadow:0 4px 16px #4a2e2712}
+.fichas.duas button{min-height:48px;padding:0 8px;border-radius:24px;background:none}
+.fichas.duas button[aria-pressed=true]{background:var(--acao)}
+@media(min-width:800px){#hoje-janela{height:0}#aba-hoje{background:var(--fundo)}#hoje-folha{background:none;padding-top:14px}}

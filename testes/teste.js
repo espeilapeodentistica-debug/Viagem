@@ -53,7 +53,7 @@ async function desenharCodigo(p, n, tipo) {
   assert.deepEqual((await p.locator('[data-cidade]').evaluateAll(bs => bs.map(b => b.dataset.cidade))).slice(0, DESTAQUES.length), DESTAQUES);
   assert.equal(await p.locator('[data-cidade]').count(), CIDADES.length);
   // bairro: lugares próprios, e a visita vale também na cidade
-  await p.click('[data-cidade=arashiyama]'); await p.waitForTimeout(500); await foto('bairro'); assert(await p.getByText('Ponte Togetsukyo').count());
+  await p.click('[data-cidade=arashiyama]'); await p.click('[data-ir=mapa]'); await p.waitForTimeout(500); await foto('bairro'); assert(await p.getByText('Ponte Togetsukyo').count());
   const bambu = p.locator('#lugares>li', { hasText: 'Bosque de bambu de Arashiyama' }); await p.click('#btn-tamanho'); await bambu.locator('[data-visto]').click();
   await p.click('[data-trocar]'); await p.click('[data-cidade=quioto]'); assert.match(await bambu.getAttribute('class'), /visto/); await p.click('#btn-tamanho'); await bambu.locator('[data-visto]').click();
   await p.click('[data-trocar]'); await p.click('[data-cidade=osaka]'); assert.equal(await cid(), 'Osaka'); await p.reload(); assert.equal(await cid(), 'Osaka'); assert.equal(await p.locator('#escolha[open]').count(), 0);
@@ -169,11 +169,11 @@ async function desenharCodigo(p, n, tipo) {
   await p.evaluate(() => { const v = JSON.parse(localStorage.viagem); v.compras = [{ id: 'v1', item: 'Protetor solar', loja: 'Daiso', nota: '', ok: false }, { id: 'v2', item: 'Batom', loja: '', nota: '', ok: true }]; localStorage.viagem = JSON.stringify(v); }); await p.reload();
   await setor('skincare'); assert.match(await p.textContent('#compras li'), /Protetor solar/); await p.click('#btn-setores'); assert.match(await p.textContent('[data-setor=maquiagem]'), /Tudo comprado/);
   // na loja: conversor nos dois sentidos, cotação própria e sem internet
-  await p.click('[data-ir=loja]'); await p.getByText('1.000 ienes = R$ 40,00').waitFor();
+  await p.click('[data-ir=compras]'); await p.click('#aba-compras [data-lado=loja]'); await p.getByText('1.000 ienes = R$ 40,00').waitFor();
   await p.locator('#v-iene').pressSequentially('12500'); assert.equal(await p.inputValue('#v-iene'), '12.500'); assert.equal(await p.inputValue('#v-real'), '500,00'); assert.match(await p.textContent('#v-cartao'), /517,50/); await foto('loja');
   for (const [t, i] of [['1.234,50', '30.863'], ['12.50', '313'], ['1.000', '25.000'], ['', '']]) { await p.fill('#v-real', t); assert.equal(await p.inputValue('#v-iene'), i, t); }
   await p.click('#v-cotacao'); await p.fill('#v-taxa', '4'); await p.click('#form-cotacao button'); await p.getByText('Confira o valor').waitFor();
-  await p.fill('#v-taxa', '50'); await p.click('#form-cotacao button'); await p.reload(); await p.click('[data-ir=loja]'); await p.getByText('Cotação que você digitou').waitFor();
+  await p.fill('#v-taxa', '50'); await p.click('#form-cotacao button'); await p.reload(); await p.click('[data-ir=compras]'); await p.click('#aba-compras [data-lado=loja]'); await p.getByText('Cotação que você digitou').waitFor();
   await p.click('#v-cotacao'); semCambio = true; await p.click('#btn-cotacao-auto'); await p.getByText('Não consegui buscar a cotação').waitFor(); assert.match(await p.textContent('#v-cotacao'), /50,00/);
   semCambio = false; await p.click('#btn-cotacao-auto'); await p.getByText('1.000 ienes = R$ 40,00').waitFor(); await p.click('#v-cotacao');
   // guia: partes, busca e tela para mostrar ao vendedor
@@ -191,13 +191,13 @@ async function desenharCodigo(p, n, tipo) {
   await p.setInputFiles('#foto-codigo', { name: 'x.png', mimeType: 'image/png', buffer: await desenharCodigo(p, JAN, 'image/png') }); await p.getByText('<b>Melano CC</b>').waitFor(); await foto('produto');
   assert.equal(await p.locator('#p-sites a').first().getAttribute('href'), `https://www.cosme.com/products/list.php?name=${JAN}`);
   await p.click('#btn-na-lista'); assert.equal(await p.textContent('#setor-nome'), 'Skincare'); assert(await p.locator('#c-item').isVisible()); assert.equal(await p.inputValue('#c-item'), '<b>Melano CC</b>'); assert.equal(await p.inputValue('#c-nota'), `Código ${JAN}`);
-  ficha = { status: 0 }; await p.click('[data-ir=loja]'); await p.click('#btn-codigo'); await p.fill('#c-codigo', '4987241 168583'); await p.click('#form-codigo button'); await p.getByText('Veja o produto nos sites abaixo').waitFor();
+  ficha = { status: 0 }; await p.click('[data-ir=compras]'); await p.click('#aba-compras [data-lado=loja]'); await p.click('#btn-codigo'); await p.fill('#c-codigo', '4987241 168583'); await p.click('#form-codigo button'); await p.getByText('Veja o produto nos sites abaixo').waitFor();
   await p.click('#btn-outro'); await p.fill('#c-codigo', '2000000000008'); await p.click('#form-codigo button'); await p.getByText('Código próprio da loja').waitFor(); assert.equal(await p.locator('#p-sites a').count(), 0); await p.click('#btn-codigo-fechar');
   // câmera de mentira, com o código filmado
   const filme = path.join(require('os').tmpdir(), `codigo-${process.pid}.mjpeg`); fs.writeFileSync(filme, await desenharCodigo(p, JAN, 'image/jpeg'));
   const bc = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${filme}`] });
   const cc = await bc.newContext({ viewport: { width: 390, height: 844 }, permissions: ['camera'], serviceWorkers: 'block' }), k = await cc.newPage(); k.on('pageerror', e => erros.push(e.message));
-  await cc.route(/^https:/, r => r.abort()); await k.goto(url); await k.click('[data-cidade=toquio]'); await k.click('[data-ir=loja]'); await k.click('#btn-codigo');
+  await cc.route(/^https:/, r => r.abort()); await k.goto(url); await k.click('[data-cidade=toquio]'); await k.click('[data-ir=compras]'); await k.click('#aba-compras [data-lado=loja]'); await k.click('#btn-codigo');
   await k.waitForFunction(() => document.querySelector('#video').videoWidth > 0); if (fotos) await k.screenshot({ path: path.join(fotos, 'camera.png') });
   await k.getByText(`Código ${JAN}`).waitFor({ timeout: 15000 }); assert.equal(await k.evaluate(() => camera), null, 'câmera ficou ligada');
   await k.click('#btn-outro'); await k.click('#btn-codigo-fechar'); await k.waitForTimeout(800); assert.equal(await k.evaluate(() => camera), null); assert.equal(await k.locator('#codigo[open]').count(), 0);
@@ -211,7 +211,7 @@ async function desenharCodigo(p, n, tipo) {
   const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }), q = await c2.newPage(); await c2.route(/openfreemap/, mapaFalso); await c2.route(/er-api|frankfurter/, cotacao);
   await q.goto(url); await q.evaluate(() => navigator.serviceWorker.ready); await q.waitForTimeout(500); await c2.setOffline(true); await q.reload();
   assert.equal(await q.locator('.cid').textContent(), 'Tóquio');
-  await q.click('[data-cidade=toquio]'); await q.click('[data-ir=loja]'); await q.fill('#v-iene', '1000'); assert.equal(await q.inputValue('#v-real'), '40,00'); assert(await q.locator('#guia .cartao').count() > 30);
+  await q.click('[data-cidade=toquio]'); await q.click('[data-ir=compras]'); await q.click('#aba-compras [data-lado=loja]'); await q.fill('#v-iene', '1000'); assert.equal(await q.inputValue('#v-real'), '40,00'); assert(await q.locator('#guia .cartao').count() > 30);
   // lugares cobertos, com o celular no horário do Brasil e 9h30 de 30/12 no Japão
   const cw = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', serviceWorkers: 'block' }), w = await cw.newPage(); w.on('pageerror', e => erros.push(e.message)); cw.setDefaultTimeout(6000);
   await cw.route(/^https:/, r => r.abort()); await cw.route(/openfreemap/, mapaFalso);
@@ -219,7 +219,7 @@ async function desenharCodigo(p, n, tipo) {
   await w.clock.setFixedTime('2026-12-30T00:30:00Z'); await w.addInitScript(d => { localStorage.viagem ||= d; }, JSON.stringify({ aqui: { cidade: 'toquio' }, dias: [{ id: 'n', data: '2027-01-02', cidade: 'nara', nota: '' }], compras: [], cidades: [], extras: {}, vistos: {} }));
   const nomesW = () => w.locator('#lugares h3').allTextContents(), irPara = async c => { await w.click('[data-trocar]'); await w.click(`[data-cidade=${c}]`); };
   const fotoW = n => fotos && w.screenshot({ path: path.join(fotos, `${n}.png`) });
-  await w.goto(url); await w.locator('.pino').first().waitFor();
+  await w.goto(url); await w.click('[data-ir=mapa]'); await w.locator('.pino').first().waitFor();
   await w.click('[data-filtro=coberto]'); assert.equal(await w.locator('[data-filtro=coberto]').getAttribute('aria-pressed'), 'true'); assert((await nomesW()).includes('Tokyo Skytree')); await w.getByText('Entre 29/12 e 4/1').waitFor(); await fotoW('cobertos');
   const conhecidos = new Set(CIDADES.flatMap(c => c.lugares.map(l => l[0]))); assert.deepEqual((await w.evaluate(() => Object.keys(COBERTOS))).filter(n => !conhecidos.has(n)), [], 'lugar coberto que não está em data.js');
   // sem localização: serviços em volta do centro, e avisa
@@ -238,7 +238,7 @@ async function desenharCodigo(p, n, tipo) {
   const abrir = async rota => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), g = await c.newPage(); g.on('pageerror', e => erros.push(e.message));
     await c.route(/openfreemap/, mapaFalso); await c.route(/er-api|frankfurter/, cotacao); await c.route(/tile\.openstreetmap/, semMapa); await c.route(/overpass/, r => r.fulfill({ json: { elements: sozinho(new URLSearchParams(r.request().postData()).get('data')) ? banheiros3d : [{ lat: 35.6595, lon: 139.6980, tags: { name: 'Don Quijote' } }] } })); if (rota) await c.route(rota, semMapa);
-    await g.addInitScript(d => { localStorage.viagem ||= d; }, JSON.stringify(dados)); await g.goto(url); return g;
+    await g.addInitScript(d => { localStorage.viagem ||= d; }, JSON.stringify(dados)); await g.goto(url); await g.click('[data-ir=mapa]'); return g;
   };
   const banheiros3d = [[.0008, .0006], [-.0011, -.0009], [.0016, -.0013], [-.0006, .0017], [.0004, -.0021]].map(([a, o]) => ({ lat: 35.6595 + a, lon: 139.6980 + o, tags: { amenity: 'toilets' } }));
   const loja = '35.6595,139.698', pintado = (g, k, v = true) => g.waitForFunction(([k, v]) => predios?.estado?.predios > 100 && predios.topos.has(k) === v, [k, v]);
@@ -252,7 +252,7 @@ async function desenharCodigo(p, n, tipo) {
   await g.evaluate(async () => { const x = mapa.getCanvas().getContext('webgl2').getExtension('WEBGL_lose_context'); x.loseContext(); await new Promise(r => setTimeout(r, 300)); x.restoreContext(); }); await g.waitForTimeout(2500); assert(await vinho() > 250, 'o 3D não voltou');
   // comprado: apaga o destaque; 2D e 3D
   await g.click('[data-ir=compras]'); await g.click('[data-setor=diferentes]'); await g.click('#compras input'); await g.click('[data-ir=mapa]'); await pintado(g, loja, false); assert(await g.evaluate(() => predios.estado.acesos > 3), 'os lugares continuam pintados'); assert(await g.evaluate(() => predios.estado.carros > 0 && predios.estado.gente > 0));
-  await g.click('#btn-3d'); assert.equal(await g.evaluate(() => mapa.getPitch()), 0); await g.evaluate(() => mapa.jumpTo({ center: [139.698, 35.6595], zoom: 16 })); await g.waitForFunction(() => mapa.queryRenderedFeatures({ layers: ['banheiros-predios'] }).length >= 3 && mapa.queryRenderedFeatures({ layers: ['destaques'] }).length >= 3); await g.waitForTimeout(400); if (fotos) await g.screenshot({ path: path.join(fotos, '2d-banheiros.png') }); await g.reload(); assert.match(await g.locator('#btn-3d').textContent(), /3D/); await g.click('#btn-3d'); await g.waitForFunction(() => mapa.getPitch() > 40 && predios?.estado);
+  await g.click('#btn-3d'); assert.equal(await g.evaluate(() => mapa.getPitch()), 0); await g.evaluate(() => mapa.jumpTo({ center: [139.698, 35.6595], zoom: 16 })); await g.waitForFunction(() => mapa.queryRenderedFeatures({ layers: ['banheiros-predios'] }).length >= 3 && mapa.queryRenderedFeatures({ layers: ['destaques'] }).length >= 3); await g.waitForTimeout(400); if (fotos) await g.screenshot({ path: path.join(fotos, '2d-banheiros.png') }); await g.reload(); await g.click('[data-ir=mapa]'); assert.match(await g.locator('#btn-3d').textContent(), /3D/); await g.click('#btn-3d'); await g.waitForFunction(() => mapa.getPitch() > 40 && predios?.estado);
   // prédio que o mapa corta em pedaços ou desenha em partes: pinta tudo, e só ele; templo baixo fica com a altura real
   {
     const N = 2 ** 14, tx = Math.floor((139.698 + 180) / 360 * N), my = Math.asinh(Math.tan(35.6595 * Math.PI / 180)), ty = Math.floor((1 - my / Math.PI) / 2 * N);
@@ -262,7 +262,7 @@ async function desenharCodigo(p, n, tipo) {
     const outro = require('./bloco.js')([{ pts: cx(10, 10, 40, 30), props: pr(9) }, { pts: cx(45, 10, 40, 30), props: pr(9) }, { pts: cx(86, 10, 30, 30), props: pr(9) }, { pts: cx(120, 120, 60, 60), props: { ...pr(60), hide_3d: 1 } }, { pts: cx(120, 120, 28, 60), props: pr(20) }, { pts: cx(150, 120, 28, 60), props: pr(60) }]);
     const t = ll(q[0] + 30, q[1] + 25), u = ll(q[0] + 130, q[1] + 150), c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), h = await c.newPage(); h.on('pageerror', e => erros.push(e.message));
     await c.route(/^https/, semMapa); await c.route(/openfreemap/, r => /teste\/14/.test(r.request().url()) ? r.fulfill({ body: outro, contentType: 'application/x-protobuf' }) : mapaFalso(r));
-    await h.addInitScript(d => { localStorage.viagem ||= d; }, JSON.stringify({ ...dados, compras: [], extras: { shibuya: [{ nome: 'Templo', tipo: 'ver', ...t }, { nome: 'Torre', tipo: 'ver', ...u }] } })); await h.goto(url);
+    await h.addInitScript(d => { localStorage.viagem ||= d; }, JSON.stringify({ ...dados, compras: [], extras: { shibuya: [{ nome: 'Templo', tipo: 'ver', ...t }, { nome: 'Torre', tipo: 'ver', ...u }] } })); await h.goto(url); await h.click('[data-ir=mapa]');
     await h.waitForFunction(() => predios?.estado); const antes = await h.evaluate(([t, u]) => { mapa.jumpTo({ center: [t.lon, t.lat], zoom: 17 }); destacar([]); return [t, u]; }, [t, u]); await h.waitForFunction(() => predios.estado.acesos === 0);
     const pinta = async l => { await h.evaluate(l => destacar([{ tipo: 'ver', meu: true, ...l }]), l); await h.waitForFunction(l => predios.topos.has(`${l.lat},${l.lon}`), l); return h.evaluate(l => [predios.estado.acesos, predios.estado.ricos, predios.topos.get(`${l.lat},${l.lon}`).alto], l); };
     assert.deepEqual(await pinta(antes[0]), [2, 0, 9]); assert.deepEqual(await pinta(antes[1]), [2, 0, 60]); await c.close();

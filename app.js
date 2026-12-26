@@ -40,7 +40,7 @@ let eu = null;                    // { lat, lon }
 let filtro = 'todos', escolhido = null, aoRedor = [], msgAoRedor = '';
 
 function trocar(novaCidade, novoDia) {
-  atual = novaCidade; dia = novoDia; escolhido = null; lojaVista = null; aoRedor = []; msgAoRedor = ''; abrirQuadro('fechado');
+  atual = novaCidade; dia = novoDia; escolhido = null; lojaVista = null; vista = null; aoRedor = []; msgAoRedor = ''; abrirQuadro('fechado');
   S.aqui = { cidade: atual.id, dia: dia?.id }; salvar();
   $('#achados-lugar').innerHTML = '';
   if (/^(vivo:|perto|saque|coberto)/.test(filtro)) filtro = 'todos';
@@ -212,6 +212,7 @@ function desenharLugares() {
     <div class="acoes"><a href="${esc(comoChegar(l))}" target="_blank" rel="noopener">Como chegar</a>${['loja', 'live'].includes(l.tipo) ? '' : `<button type="button" data-visto>${S.vistos[l.chave] ? 'Desmarcar visita' : S.familia ? 'Já visitamos' : 'Já visitei'}</button>`}${l.jp ? '<button type="button" data-nome>Japonês</button>' : ''}${S.familia && escolhido === l.chave ? '<button type="button" data-encontro-aqui>Encontro aqui</button>' : ''}${S.fora[l.chave] ? '<button type="button" data-voltar>Trazer de volta</button>' : `<button type="button" data-excluir>${icone('excluir')}<span class="so-voz">Excluir do mapa</span></button>`}</div></li>`).join('') || `<li class="vazio">${esc(vazio)}</li>`;
   desenharExcluidos(); desenharPinos(ls); destacar(ls);
   if (quadro === 'lugar' && !$('#lugares .ativo')) abrirQuadro('fechado');   // o lugar do cartão saiu da lista
+  globalThis.desenharHoje?.();   // hoje.js
 }
 const plural = n => `${n} ${n === 1 ? 'item' : 'itens'}`;
 const temAqui = c => !c.ok && c.loja && lojaPerto(c.loja).estado === 'tem';
@@ -316,11 +317,18 @@ function subirPinos() {
     p.setLngLat(t ? t.centro : [l.lon, l.lat]).setOffset(t ? [0, -t.alto * porMetro * Math.sin(mapa.getPitch() * Math.PI / 180) - 24] : [0, 0]);
   }
 }
+// ---------- abas ----------
+// A barra tem quatro. "loja" é a outra metade de Compras, e "roteiro" é a aba Viagem: o nome antigo continua nos avisos já enviados.
+const ABAS = ['hoje', 'mapa', 'compras', 'loja', 'roteiro'], NA_BARRA = { loja: 'compras' };
+let abaAberta = 'hoje', vista = null, vistaDeHoje = true;   // vista: onde ela deixou o mapa. vistaDeHoje: a aba Hoje mexeu nele depois disso
+const mapaDeFundo = () => abaAberta === 'hoje';             // em Hoje o mapa fica atrás, suave, só no alto da tela
+
 // O mapa ocupa a tela toda; o centro dele fica na parte que os painéis deixam livre.
 let margens = { top: 0, bottom: 0, left: 0, right: 0 };
 function medir() {
   const topo = $('#placa').getBoundingClientRect().bottom; document.documentElement.style.setProperty('--topo', `${topo}px`);
   if ($('#aba-mapa').hidden) return;
+  if (mapaDeFundo()) return globalThis.medirHoje?.(topo);   // hoje.js
   const p = $('#lista-caixa').getBoundingClientRect(), lado = innerWidth >= 800; document.documentElement.style.setProperty('--quadro', `${p.height}px`);
   if (!mapa) return;
   const base = lado || !p.height ? $('nav').getBoundingClientRect().top : p.top, antes = JSON.stringify(margens);
@@ -343,6 +351,7 @@ function alternarLista() {
 function centralizar() {
   if (!mapa) return;
   mexeu = false;
+  if (mapaDeFundo()) return globalThis.enquadrarHoje?.();
   const o = em3d ? foco() : origem();
   mapa.jumpTo({ center: [o.lon, o.lat], zoom: em3d ? 16.2 : naCidade() ? 14 : atual.zoom || 11.500, padding: margens, ...(em3d ? INCLINADO : PLANO) });
 }
@@ -392,7 +401,7 @@ function posicao(p) {
     pinoEu.setLngLat([p.lon, p.lat]);
   }
   const dentro = daquiMesmo(); avisarDistancia();
-  if (irAteMim) { irAteMim = false; if (dentro) mapa?.easeTo({ center: [p.lon, p.lat], zoom: em3d ? 16.2 : 15 }); }
+  if (irAteMim) { irAteMim = false; if (dentro && !mapaDeFundo()) mapa?.easeTo({ center: [p.lon, p.lat], zoom: em3d ? 16.2 : 15 }); }
   if (!ultimoDesenho || metros(ultimoDesenho, p) > 25) { ultimoDesenho = p; desenharLugares(); desenharCompras(); }
   seguirPerto();
 }
@@ -405,11 +414,17 @@ function marcarVisita(chave, sim) {
 }
 function irPara(aba) {
   document.dispatchEvent(new CustomEvent('aba', { detail: aba }));
-  for (const a of ['mapa', 'compras', 'loja', 'roteiro']) $(`#aba-${a}`).hidden = a !== aba;
-  document.querySelectorAll('nav button').forEach(b => b.dataset.ir === aba ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  if (aba === 'mapa') medir();
+  if (abaAberta === 'mapa' && aba !== 'mapa' && mapa) vista = mexeu || escolhido ? { center: mapa.getCenter(), zoom: mapa.getZoom(), pitch: mapa.getPitch(), bearing: mapa.getBearing() } : null;
+  abaAberta = aba;
+  for (const a of ABAS) $(`#aba-${a}`).hidden = a !== aba && !(a === 'mapa' && mapaDeFundo());
+  $('#aba-mapa').inert = $('#aba-mapa').classList.toggle('fundo', mapaDeFundo());
+  document.querySelectorAll('nav button').forEach(b => b.dataset.ir === (NA_BARRA[aba] || aba) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  medir();
+  if (aba === 'hoje') { globalThis.desenharHoje?.(); globalThis.enquadrarHoje?.(); }
+  if (aba === 'mapa' && vistaDeHoje) { vistaDeHoje = false; if (vista) mapa?.jumpTo({ ...vista, padding: margens }); else centralizar(); }   // o mapa volta para onde ela deixou
 }
 $('nav').onclick = e => { const b = e.target.closest('[data-ir]'); if (!b) return; if (b.dataset.ir === 'compras' && !$('#aba-compras').hidden) abrirSetor(null); irPara(b.dataset.ir); };
+document.querySelectorAll('.duas').forEach(d => { d.onclick = e => { const lado = e.target.closest('[data-lado]')?.dataset.lado; if (!lado || lado === abaAberta) return; irPara(lado); $(`#aba-${lado} [data-lado=${lado}]`).focus(); }; });
 $('#placa').onclick = e => {
   if (!e.target.closest('[data-trocar]')) return;
   abrirEscolha();
@@ -461,7 +476,7 @@ function abrirEscolha(primeira = false) {
 }
 function escolherCidade(c) {
   if (c !== atual) delete S.fora[chaveDaCidade(c)];   // escolher uma excluída, pela busca, traz de volta
-  $('#escolha').close(); irPara('mapa');
+  $('#escolha').close(); if (!mapaDeFundo()) irPara('mapa');   // em Hoje, ela continua em Hoje, já na cidade nova
   trocar(c, S.dias.find(d => d.data === hoje() && d.cidade === c.id));
 }
 $('#q-cidade').oninput = () => { buscaCidade++; avisar('#msg-cidade', ''); listarCidades(); };
@@ -641,7 +656,7 @@ $('#btn-colar').onclick = () => {
   } catch { avisar('#msg-dados', 'Esse texto não parece ser uma cópia do app. Nada foi alterado.'); }
 };
 // Ao voltar para o app, atualiza o que depende da data ("Hoje"). A cidade só muda quando ela é escolhida.
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { desenharPlaca(); desenharRoteiro(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { desenharPlaca(); desenharRoteiro(); globalThis.desenharHoje?.(); } });
 
 $('#d-data').value = hoje();
 mostrarBotao3d(); desenhar(); abrirQuadro(mapa ? 'fechado' : 'lista'); centralizar();

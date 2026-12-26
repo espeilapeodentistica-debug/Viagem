@@ -15,7 +15,7 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
     p.arrastar = async (s, dy) => { const a = await p.caixa(s), x = a.x + a.width / 2, y = a.y + a.height / 2, ir = (type, d) => p.toque.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: y + d }] }); await ir('touchStart', 0); for (let i = 1; i <= 5; i++) await ir('touchMove', dy * i / 5); await ir('touchEnd'); await p.waitForTimeout(400); };
     // o mapa livre: do fim da placa até os botões
     p.livre = async () => { const t = await p.caixa('#placa'), f = await p.caixa('#btn-local'); return f.y - t.y - t.height; };
-    await p.goto(srv.url); await p.locator('.pino').first().waitFor(); return p;
+    await p.goto(srv.url); await p.evaluate(() => irPara('mapa')); await p.locator('.pino').first().waitFor(); return p;
   };
 
   // começa recolhido: só os filtros, e o mapa aparece

@@ -8,7 +8,7 @@ const fotos = process.env.FOTOS;
     c.setDefaultTimeout(6000); await c.route(/^https:/, r => /nominatim/.test(r.request().url()) ? r.fulfill({ json: /Matsumoto/.test(r.request().url()) ? [{ osm_id: 7, name: 'Matsumoto', lat: '36.238', lon: '137.972', display_name: 'Matsumoto, Nagano' }] : [{ osm_id: 9, name: 'Kappabashi|1', lat: '35.7142', lon: '139.7887', display_name: 'Kappabashi, Taito' }] }) : r.abort());
     if (dados) await c.addInitScript(d => { try { localStorage.viagem ||= d; } catch { /* página de erro do navegador, sem internet */ } }, JSON.stringify(dados));
     const p = await c.newPage(); p.on('pageerror', e => erros.push(e.message)); p.on('request', r => { if (/api\/viagem/.test(r.url())) corpos.push(r.postData()); });
-    p.tela = n => fotos && p.screenshot({ path: path.join(fotos, `${n}.png`) }); await p.goto(srv.url + hash); return p;
+    p.tela = n => fotos && p.screenshot({ path: path.join(fotos, `${n}.png`) }); await p.goto(srv.url + hash); await p.evaluate(() => irPara('mapa')); return p;
   };
   const sinc = async (...ps) => { for (const p of ps) { await p.evaluate(async () => { clearTimeout(relogio); await sincronizar(); await conversa; }); } };
   const dias = p => p.evaluate(() => S.dias.map(d => `${d.data} ${d.cidade} ${d.nota}`).sort());
