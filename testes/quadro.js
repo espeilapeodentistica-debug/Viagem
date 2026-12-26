@@ -61,13 +61,18 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
   // marcar um ponto no mapa esconde o quadro, e depois ele volta
   await p.evaluate(() => mirar()); assert.equal(await p.locator('#lista-caixa').isVisible(), false); await p.evaluate(() => terminarMira()); assert.equal(await p.locator('#lista-caixa').isVisible(), true); await encostam();
 
+  // com a viagem em família há uma segunda fila de botões, que também não pode subir na placa
+  await p.evaluate(() => { for (const b of $('#botoes-familia').children) b.hidden = false; }); await p.waitForTimeout(300);
+  for (const e of ['fechado', 'lista']) { await p.evaluate(x => abrirQuadro(x), e); await p.waitForTimeout(150); await p.foto(`7-familia-${e}`); const t = await p.caixa('#placa'), f = await p.caixa('#btn-gente'); assert(f.y > t.y + t.height, `os botões da família subiram na placa, ${e}`); }
+  await p.evaluate(() => verNoMapa({ lat: 35.6717, lon: 139.7650 })); assert.equal(await p.estado(), 'fechado', 'ver alguém no mapa recolhe a lista');
+
   // telas pequenas: tudo cabe, também com a lista aberta
   for (const [width, height] of [[320, 568], [375, 667]]) {
     await p.setViewportSize({ width, height }); await p.waitForTimeout(300);
     for (const e of ['fechado', 'lista']) {
       await p.evaluate(x => abrirQuadro(x), e); await p.waitForTimeout(150); await p.foto(`5-${width}-${e}`);
       assert(await p.evaluate(() => [...document.querySelectorAll('#botoes-mapa .flutua')].filter(x => x.offsetWidth).every(x => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && x.scrollWidth <= x.clientWidth; })), `botão fora da tela em ${width}, ${e}`);
-      assert(await p.livre() > 0, `os botões subiram na placa em ${width}, ${e}`);
+      assert(await p.livre() > 0, `os botões subiram na placa em ${width}, ${e}`); if (await p.locator('#btn-gente').isVisible()) { const t = await p.caixa('#placa'), f = await p.caixa('#btn-gente'); assert(f.y > t.y + t.height, `os botões da família subiram na placa em ${width}, ${e}`); }
     }
   }
   // em tela larga, a lista fica sempre aberta ao lado do mapa

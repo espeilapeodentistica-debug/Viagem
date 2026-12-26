@@ -40,6 +40,8 @@ main>section{top:calc(var(--topo) + 2px);overflow-y:auto;-webkit-overflow-scroll
 #btn-fechar-lugar{display:none;position:absolute;z-index:4;top:12px;right:6px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--cinza);font-size:26px;line-height:1}
 @media(max-width:799px){
 #lista-caixa{max-height:max(200px,min(46dvh,100dvh - var(--topo) - var(--nav) - 130px))}
+[data-quadro]:has(#botoes-familia>:not([hidden])) #lista-caixa{max-height:max(200px,min(46dvh,100dvh - var(--topo) - var(--nav) - 182px))}   /* duas filas de botões */
+@media(max-height:640px){[data-quadro=lista] #botoes-familia{display:none}}
 [data-quadro=lista] #lista-caixa{height:100dvh;padding-bottom:8px}
 [data-quadro=fechado] #lista-caixa>:not(#btn-puxar,#filtros,#caminho,.fala),[data-quadro=lugar] #lista-caixa>:not(#btn-puxar,#btn-fechar-lugar,#lugares,#caminho),[data-quadro=lugar] #lugares>li:not(.ativo){display:none}
 [data-quadro=fechado] #lista-caixa>.fala{margin:0 12px 12px}
@@ -353,7 +355,7 @@ dialog.inteira{width:100vw;max-width:none;height:100dvh;max-height:none;border-r
 .encontros:empty{display:none}.encontros{padding:0 12px 10px}
 .encontros button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 14px 6px 10px;border:0;border-radius:22px;background:var(--amarelo);text-align:left;line-height:1.25}
 .encontros span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.encontros em{flex:none;font:600 13px/1.2 var(--mono)}
-#btn-encontro{position:absolute;left:0;bottom:calc(100% + 8px)}#btn-encontro[hidden]{display:none}
+#botoes-familia{position:absolute;left:0;bottom:calc(100% + 8px);display:flex;gap:6px}#botoes-familia [hidden]{display:none}#btn-life360{color:inherit;text-decoration:none}
 .pino.encontro{width:42px;height:42px;background:var(--acao);color:var(--papel);--i:var(--azul);z-index:4}.pino.encontro span{display:block;background:#561019f0;color:var(--papel)}
 #lugares>li{position:relative}#lugares>li:has(.amar) .topo{padding-right:56px}
 .amar{position:absolute;top:8px;right:4px;display:flex;align-items:center;justify-content:center;gap:4px;min-width:52px;min-height:48px;padding:0 8px;border:0;border-radius:24px;background:none;color:var(--destaque)}
@@ -363,7 +365,7 @@ dialog.inteira{width:100vw;max-width:none;height:100dvh;max-height:none;border-r
 #lista-encontros{display:grid;gap:14px}#lista-encontros li+li{padding-top:14px;border-top:1px solid var(--linha)}#lista-encontros li{padding:0;overflow-wrap:anywhere}#lista-encontros .quando{color:var(--tinta)}#lista-encontros .grupo{min-height:46px;margin:10px 0 2px;padding:0 20px;border:0;border-radius:23px;background:var(--acao);color:var(--papel);font-weight:700}
 #encontro{overflow-y:auto}#encontro form{padding:0}#n-nome-caixa label{display:block;margin-bottom:4px}#n-fuso{margin-top:4px!important}#encontro .aviso{margin-top:10px}#encontro [type=submit]{margin-top:14px}
 #btn-encontro-fechar,#btn-encontros-fechar,#mira-caixa button{min-height:48px;padding:0 20px;border:1px solid var(--borda);border-radius:24px;background:var(--papel);font-weight:700}
-#mira,#mira-caixa{display:none}.mirando #mira,.mirando #mira-caixa{display:block}.mirando #botoes-mapa{display:none}body:has(.mirando) #chegou,.caminho #btn-encontro{display:none}.mirando .pino{pointer-events:none}.mirando .pino.encontro{visibility:hidden}
+#mira,#mira-caixa{display:none}.mirando #mira,.mirando #mira-caixa{display:block}.mirando #botoes-mapa{display:none}body:has(.mirando) #chegou,.caminho #botoes-familia,body:has(.mirando) #por-perto,.mirando .gente,.caminho .gente{display:none}.mirando .pino{pointer-events:none}.mirando .pino.encontro{visibility:hidden}
 #mira{position:absolute;z-index:2;left:0;top:0;pointer-events:none}
 #mira::before{content:"";position:absolute;left:-17px;top:-41px;width:34px;height:34px;border:3px solid var(--papel);border-radius:50% 50% 50% 0;background:var(--acao);transform:rotate(-45deg);box-shadow:-3px 3px 8px #4a2e2755}
 #mira::after{content:"";position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--tinta);box-shadow:0 0 0 2px var(--papel)}
@@ -386,7 +388,7 @@ nav .ic{width:27px;height:27px}nav button[aria-current],.fichas button[aria-pres
 #conversor summary{gap:10px}
 #escolha-lista button{justify-content:flex-start}#escolha-lista button span{margin-left:auto}#escolha-lista .ic{width:32px;height:32px;stroke-width:2}
 .com-ic{grid-template-columns:34px 1fr;column-gap:14px}.com-ic>.ic{grid-row:1/3;align-self:center;width:34px;height:34px;stroke-width:2}
-@media(max-width:420px){#botoes-mapa{gap:4px}.flutua{gap:5px;padding:0 9px 0 8px;font-size:13px}.flutua .ic{width:18px;height:18px}}@media(max-width:350px){#btn-local .ic,#btn-3d .ic,#btn-tamanho .ic{display:none}}
+@media(max-width:420px){#botoes-mapa,#botoes-familia{gap:4px}.flutua{gap:5px;padding:0 9px 0 8px;font-size:13px}.flutua .ic{width:18px;height:18px}}@media(max-width:350px){#botoes-mapa .ic{display:none}}
 #familia-caixa h2,#familia-caixa button,#btn-nova-reserva,#btn-enviar,#btn-tenho-codigo{display:flex;align-items:center;justify-content:center;gap:10px}#familia-caixa h2{justify-content:flex-start}#btn-tenho-codigo[hidden],#btn-nova-reserva[hidden]{display:none}
 #familia-caixa h2 .ic{width:32px;height:32px}#familia-caixa .principal,#btn-nova-reserva,#btn-enviar{--i:var(--azul)}
 #copia-reservas summary{gap:10px;justify-content:flex-start}#copia-reservas summary::after{margin-left:auto}
@@ -398,3 +400,21 @@ nav .ic{width:27px;height:27px}nav button[aria-current],.fichas button[aria-pres
 #dias h3 .jp{font-size:15px}#lojas-setor .jp,#achados-lugar .jp{display:block;font-size:15px}
 .pino>span>.jp{display:block;position:static;transform:none;max-width:none;padding:0;border-radius:0;background:none!important;box-shadow:none;color:inherit;font-weight:500}
 #mostrar-ir{font-size:18px;color:var(--cinza)}#mostrar-ir b{display:block;font-size:24px;color:var(--tinta)}
+/* avisos no celular, lojas por perto e listas da família (avisos.js) */
+#avisos-caixa{display:grid;gap:10px;padding:14px 16px;border-radius:18px;background:var(--fundo)}#avisos-caixa h3{display:flex;align-items:center;gap:8px;margin:0;font:700 17px/1.3 var(--texto)}#avisos-caixa h3 .ic{width:26px;height:26px}#avisos-caixa .aviso{padding:10px 14px}
+#avisos-convite,#quer-avisos{min-height:46px;padding:0 20px;border:1px solid var(--borda);border-radius:23px;background:var(--papel);font-weight:700}#avisos-convite[hidden],#quer-avisos[hidden]{display:none}#quer-avisos{margin-top:10px}
+#quer-caixa{margin:0 0 14px;padding:10px 16px 14px;border-radius:22px;background:var(--papel);box-shadow:0 4px 16px #4a2e2712}#quer-caixa p{margin:4px 0 0;color:var(--cinza);font-size:15px}#c-oculto-caixa[hidden]{display:none}
+#por-perto{position:fixed;z-index:6;left:12px;right:12px;top:calc(var(--topo) + 8px);max-width:460px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:12px 14px;border-radius:24px;background:var(--papel);box-shadow:var(--sombra),0 0 0 2px var(--azul)}#por-perto[hidden]{display:none}
+#por-perto p{flex:1 1 100%;margin:0;line-height:1.35;overflow-wrap:anywhere}#por-perto button{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--acao);color:var(--papel);font-weight:700}#por-perto [data-perto=fechar]{background:none;color:var(--link);padding:0 6px}
+/* onde está a família (onde.js) */
+.gente{position:relative;width:40px;height:40px;padding:0;border:3px solid var(--papel);border-radius:50%;background:var(--azul);color:var(--tinta);box-shadow:0 4px 12px #4a2e2766;cursor:pointer;z-index:5}
+.gente img,.rosto img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}.gente b,.rosto b{display:grid;place-items:center;width:100%;height:100%;font:700 17px/1 var(--texto)}
+.gente.antiga img,.gente.antiga b{opacity:.6;filter:grayscale(.7)}.gente.antiga{background:var(--papel)}
+.gente span{display:none;position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);max-width:170px;padding:6px 12px;border-radius:14px;background:var(--papel);font:700 14px/1.3 var(--texto);white-space:nowrap;box-shadow:0 2px 8px #4a2e2740}.gente em{display:block;font:500 13px/1.3 var(--texto);color:var(--cinza)}
+.gente.ativo{z-index:6;outline:4px solid #71102359}.gente.ativo span{display:block}
+.eu.com-foto{width:40px;height:40px;border:3px solid var(--tinta);background-size:cover;background-position:center}
+#pessoas{overflow-y:auto}#pessoas header{display:flex;align-items:center;justify-content:space-between;gap:12px}#pessoas p{margin:0;color:var(--cinza)}#pessoas .aviso{margin-top:10px;color:var(--tinta)}
+#btn-pessoas-fechar,[data-sem-foto]{min-height:48px;padding:0 20px;border:1px solid var(--borda);border-radius:24px;background:var(--papel);font-weight:700}.minha-foto [data-sem-foto]{border:0;padding:0 6px;background:none;color:var(--link)}[data-sem-foto][hidden]{display:none!important}
+#lista-pessoas{display:grid;gap:12px}#lista-pessoas li{display:grid;grid-template-columns:48px 1fr;align-items:start;gap:0 14px;padding:0;overflow-wrap:anywhere}#lista-pessoas .vazio{display:block}#lista-pessoas h3{margin:0}
+.rosto{display:block;width:48px;height:48px;border-radius:50%;overflow:hidden;background:var(--azul);color:var(--tinta)}
+#eu-no-mapa{padding-top:12px;border-top:1px solid var(--linha)}#eu-no-mapa>p{font-size:15px}#eu-no-mapa .minha-foto{margin-top:14px}.minha-foto{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.minha-foto label.botao{flex:1;margin:0;padding:0 14px}.minha-foto .aviso{flex:1 1 100%}

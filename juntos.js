@@ -91,7 +91,7 @@ async function avisarNoGrupo(p) {
   catch { avisar('#msg-encontros', 'Não consegui copiar a mensagem neste celular.'); }
 }
 function verNoMapa(p) {
-  $('#encontros').close(); irPara('mapa'); mexeu = true;
+  $('#encontros').close(); irPara('mapa'); mexeu = true; abrirQuadro('fechado');
   mapa?.[metros({ lat: mapa.getCenter().lat, lon: mapa.getCenter().lng }, p) > 5000 ? 'jumpTo' : 'easeTo']({ center: [p.lon, p.lat], zoom: Math.max(mapa.getZoom(), 16) });
 }
 
@@ -128,7 +128,7 @@ function guardarEncontro(e) {
   for (const p of itensDaFamilia('ponto')) if (!(instante(p.data, p.hora) > Date.now() - 24 * UMA_HORA)) familia.guardar('ponto', p.id, null);   // os antigos não se acumulam
   if (!familia.guardar('ponto', editando || novoId(), { nome: nome.slice(0, 80), lat: +alvo.lat.toFixed(6), lon: +alvo.lon.toFixed(6), data, hora, nota: $('#n-nota').value.trim().slice(0, 200) })) return avisar('#msg-encontro', 'Não consegui guardar. Tente de novo.');
   $('#encontro').close(); desenharEncontros();
-  abrirEncontros(navigator.onLine ? 'Pronto. Quem abrir o app vê o encontro. O app não toca aviso, então mande também no grupo.' : 'Guardado neste celular. A família só vê quando a internet voltar.');
+  abrirEncontros(navigator.onLine ? 'Pronto. Quem ligou os avisos recebe agora no celular. Para os outros, mande também no grupo.' : 'Guardado neste celular. A família só vê quando a internet voltar.');
 }
 
 // ---------- marcar no mapa: ela arrasta o mapa e o ponto fica no meio ----------

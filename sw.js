@@ -10,6 +10,7 @@ ARQUIVOS.push('juntos.js');
 ARQUIVOS.push('carimbos.js', 'diario.js');
 ARQUIVOS.push('nomes.js');
 ARQUIVOS.push('saque.js', 'banheiros.js');
+ARQUIVOS.push('avisos.js', 'onde.js');
 // Usa a internet; sem ela, ou se demorar mais de 3 segundos (sinal fraco), abre o que está guardado.
 // Depois da primeira demora, os outros arquivos não esperam de novo: senão a barra de abas aparece e não responde ao toque.
 let fraco = 0;
@@ -30,4 +31,22 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.hash === '#guardar') return;   // #guardar: mapas.js guarda por conta própria
   if (u.origin === location.origin) e.respondWith(redePrimeiro(e.request, APP));
   else if (u.host === 'tiles.openfreemap.org') e.respondWith(/\.pbf$|\/sprites\//.test(u.pathname) ? cachePrimeiro(e.request) : redePrimeiro(e.request, MAPA));
+});
+
+// ---------- avisos da viagem em família: servidor/avisos.js ----------
+// O celular exige que todo aviso recebido apareça. O do mesmo grupo toma o lugar do anterior; o iPhone não faz isso sozinho.
+self.addEventListener('push', e => e.waitUntil((async () => {
+  let d = {}; try { d = e.data.json(); } catch { }
+  const grupo = d.grupo || 'ohana';
+  for (const n of await registration.getNotifications({ tag: grupo })) n.close();
+  await registration.showNotification(d.titulo || 'OHANA', { body: d.corpo || 'Abra o app para ver o que mudou.', tag: grupo, renotify: true, icon: 'icons/icon-192.png', lang: 'pt-BR', data: { abre: d.abre || '' } });
+  for (const c of await clients.matchAll({ type: 'window' })) c.postMessage({ atualizar: true });
+})()));
+self.addEventListener('notificationclick', e => {
+  const abre = e.notification.data?.abre || ''; e.notification.close();
+  e.waitUntil((async () => {
+    const c = (await clients.matchAll({ type: 'window' }))[0];
+    if (!c) return clients.openWindow(`./${abre}`);
+    c.postMessage({ abrir: abre }); await c.focus().catch(() => clients.openWindow(`./${abre}`));
+  })());
 });
