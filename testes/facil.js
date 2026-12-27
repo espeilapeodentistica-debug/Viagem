@@ -61,7 +61,7 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
   assert.equal(await vera.evaluate(() => mapa.dragRotate.isEnabled() || mapa.touchPitch.isEnabled()), false);
 
   // letras: nada abaixo de 16 px nas telas do modo simples, e nenhuma letra de mão
-  const miudas = () => vera.evaluate(() => [...document.querySelectorAll('main *, nav *, dialog[open] *, #placa *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && e.getClientRects().length && !e.closest('.maplibregl-control-container, .so-voz, svg, .pino') && parseFloat(getComputedStyle(e).fontSize) < 16).map(e => `${e.closest('section, dialog, nav, header')?.id} ${e.className || e.id || e.tagName}: ${e.textContent.trim().slice(0, 30)}`));
+  const miudas = (p = vera) => p.evaluate(() => [...document.querySelectorAll('main *, nav *, dialog[open] *, #placa *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && e.getClientRects().length && !e.closest('.maplibregl-control-container, .so-voz, svg, .pino') && parseFloat(getComputedStyle(e).fontSize) < 16).map(e => `${e.closest('section, dialog, nav, header')?.id} ${e.className || e.id || e.tagName}: ${e.textContent.trim().slice(0, 30)}`));
   const pequenas = []; await vera.inicio(); for (const k of ['hoje', 'mapa', 'banheiro', 'familia']) { await vera.toque(k); pequenas.push(...await miudas()); if (k === 'familia') await vera.click('#btn-pessoas-fechar'); else await vera.inicio(); }
   assert.equal(pequenas.join('\n'), '');
   assert(!/mao|anuscrita/.test(await vera.evaluate(() => [...document.styleSheets].flatMap(s => [...s.cssRules]).map(r => r.cssText).join(''))));
@@ -69,7 +69,7 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
   // todo botão do início cabe na tela e é grande, do menor iPhone ao maior; em "Mais opções", a barra não cobre nenhum
   for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [844, 390]]) {
     await vera.setViewportSize({ width, height }); await vera.waitForTimeout(150);
-    const ruins = await vera.evaluate(() => [...document.querySelectorAll('#aba-inicio button')].filter(x => { x.scrollIntoView({ block: 'nearest' }); const r = x.getBoundingClientRect(), y = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.height < 56 || r.width < 250 || !x.contains(y) || x.scrollWidth > x.clientWidth; }).map(x => x.textContent));
+    const ruins = await vera.evaluate(() => [...document.querySelectorAll('#aba-inicio button:not([hidden])')].filter(x => { x.scrollIntoView({ block: 'nearest' }); const r = x.getBoundingClientRect(), y = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.height < 56 || r.width < 250 || !x.contains(y) || x.scrollWidth > x.clientWidth; }).map(x => x.textContent));
     assert.deepEqual(ruins, [], `${width}x${height}`); if (height >= 568) assert(await vera.evaluate(() => $('#aba-inicio').scrollHeight <= $('#aba-inicio').clientHeight), `sem rolar em ${width}x${height}`);
     if (width === 320) await vera.foto('inicio-320'); await vera.click('#btn-mais');
     const cobertos = await vera.evaluate(() => [...document.querySelectorAll('#aba-mais button')].filter(x => { x.scrollIntoView({ block: 'center' }); const r = x.getBoundingClientRect(); return r.height < 50 || !x.contains(document.elementFromPoint(r.left + r.width / 2, r.bottom - 4)); }).map(x => x.textContent));
@@ -97,6 +97,40 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
 
   // sem roteiro: a cidade é a de onde a pessoa está
   const eva = await abrir({ guardado: { 'viagem-modo': '"simples"', 'viagem-local': 1, viagem: { aqui: { cidade: 'toquio' } } }, onde: { latitude: 34.6851, longitude: 135.8048 } }); await eva.waitForFunction(() => atual.id === 'nara'); assert.deepEqual(await eva.tela(), ['simples', 'inicio']); await eva.toque('hoje'); assert.equal(await eva.textContent('#hoje-titulo'), 'Hoje em Nara');
+
+  // ---------- pôr o ícone na Tela de Início (instalar.js) ----------
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1', CHROME = IPHONE.replace('Version/26.0', 'CriOS/140.0'), passos = p => p.locator('#por-icone[open]'), linha = p => p.locator('#inicio-icone'), mais = p => p.locator('[data-ir-para=tela-inicio]');
+  for (const p of [vera, rui]) assert.deepEqual([await linha(p).isVisible(), await mais(p).count()], [false, 0], 'só no iPhone');
+  assert.equal(await vera.evaluate(async () => 'start_url' in await (await fetch('manifest.webmanifest')).json()), false, 'com start_url, o ícone não leva o convite');
+  // no Safari, os passos abrem sozinhos logo depois do nome, com o convite no endereço que o iPhone guarda no ícone
+  const mari = await abrir({ hash: link, userAgent: IPHONE }); assert.equal(await passos(mari).count(), 0); await mari.entrar('Mari'); await passos(mari).waitFor(); await mari.foto('icone-passos');
+  assert.deepEqual([await mari.locator('#icone-passos li').count(), await mari.textContent('#icone-codigo strong'), await mari.textContent('#icone-nome'), await mari.locator('#icone-outro').isVisible(), await mari.evaluate(() => location.hash)], [4, `${codigo.slice(0, 5)}-${codigo.slice(5)}`, 'Escreva o mesmo nome de antes: Mari.', false, link]);
+  assert.equal((await miudas(mari)).join('\n'), ''); await mari.click('[data-icone=codigo]'); await mari.getByText('Copiado').waitFor(); assert.equal(await mari.evaluate(() => navigator.clipboard.readText()), `${codigo.slice(0, 5)}-${codigo.slice(5)}`);
+  for (const [width, height] of [[320, 568], [375, 667], [430, 932]]) {
+    await mari.setViewportSize({ width, height }); await mari.evaluate(() => { $('#por-icone').scrollTop = 0; }); await mari.foto(`icone-passos-${width}`);
+    assert.deepEqual(await mari.evaluate(() => [...document.querySelectorAll('#por-icone :is(li,button,strong)')].filter(x => x.getClientRects().length).filter(x => { x.scrollIntoView({ block: 'nearest' }); const r = x.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || x.scrollWidth > x.clientWidth + 1 || (x.tagName === 'BUTTON' && r.height < 56); }).map(x => x.textContent.trim())), [], `passos em ${width}`);
+  }
+  // "Agora não" deixa o aviso no início, que continua cabendo sem rolar; os passos não abrem sozinhos de novo
+  await mari.click('#por-icone [data-icone=fechar]'); await mari.waitForFunction(() => !location.hash); assert.deepEqual([await mari.tela(), await mari.evaluate(() => location.hash), await linha(mari).isVisible()], [['simples', 'inicio'], '', true]);
+  for (const [width, height] of [[320, 568], [375, 553], [390, 664], [430, 932]]) {   // 553 e 664: o que sobra no Safari, com as barras dele
+    await mari.setViewportSize({ width, height }); await mari.waitForTimeout(150); await mari.foto(`icone-aviso-${width}`);
+    assert.deepEqual(await mari.evaluate(() => [[...document.querySelectorAll('#aba-inicio button')].filter(x => { const r = x.getBoundingClientRect(); return r.height < 56 || r.bottom > innerHeight || x.scrollWidth > x.clientWidth; }).map(x => x.textContent), $('#aba-inicio').scrollHeight <= $('#aba-inicio').clientHeight]), [[], true], `aviso em ${width}x${height}`);
+  }
+  await mari.setViewportSize({ width: 390, height: 844 }); assert.equal((await miudas(mari)).join('\n'), ''); await mari.reload(); assert.deepEqual([await mari.locator('dialog[open]').count(), await linha(mari).isVisible()], [0, true]);
+  await linha(mari).click(); await passos(mari).waitFor(); await mari.click('#por-icone [data-icone=pronto]'); assert.equal(await linha(mari).isVisible(), false); await mari.reload(); assert.equal(await linha(mari).isVisible(), false, 'quem já colocou não vê mais o aviso');
+  await mari.click('#btn-mais'); await mais(mari).click(); await passos(mari).waitFor(); await mari.goBack(); await mari.waitForFunction(() => !location.hash); assert.deepEqual([await passos(mari).count(), await mari.tela(), await mari.evaluate(() => location.hash)], [0, ['simples', 'inicio'], '']);
+  // o ícone que levou o convite: só falta o nome, e nada de ensinar de novo
+  const nina = await abrir({ hash: link, icone: true, userAgent: IPHONE }); assert.equal(await nina.locator('#f-codigo').isVisible(), false); await nina.entrar('Mari'); assert.deepEqual([await nina.tela(), await nina.locator('dialog[open]').count(), await linha(nina).isVisible()], [['simples', 'inicio'], 0, false]);
+  assert.equal(await nina.evaluate(() => Object.values(S.familia.pessoas).filter(n => n === 'Mari').length), 1, 'o mesmo nome é a mesma pessoa');
+  // fora do Safari: copia o convite para abrir lá
+  const gil = await abrir({ hash: link, userAgent: CHROME }); await gil.entrar('Gil'); await passos(gil).waitFor(); await gil.foto('icone-outro-navegador'); assert.deepEqual([await gil.locator('#icone-passos, #icone-codigo').locator('visible=true').count(), await gil.evaluate(() => location.hash)], [0, '']); assert.equal((await miudas(gil)).join('\n'), '');
+  await gil.click('[data-icone=endereco]'); await gil.getByText('Copiado').waitFor(); assert((await gil.evaluate(() => navigator.clipboard.readText())).endsWith(link));
+  // no app completo: um cartão em Hoje, depois da pergunta do modo simples, e o caminho em Viagem em família
+  const isa = await abrir({ guardado: { viagem }, userAgent: IPHONE }); assert.equal(await isa.locator('#hoje-icone').isVisible(), false, 'sem viagem em família, nada muda'); await isa.evaluate(() => abrirEntrada(false)); await isa.entrar('Isa', codigo); await passos(isa).waitFor(); await isa.click('#por-icone [data-icone=fechar]');
+  assert.deepEqual([await isa.tela(), await isa.locator('#hoje-facil').isVisible(), await isa.locator('#hoje-icone').isVisible()], [['completo', 'hoje'], true, false], 'um convite de cada vez');
+  await isa.click('#hoje-facil [data-modo=completo]'); assert(await isa.locator('#hoje-icone').isVisible()); await isa.foto('icone-completo'); await isa.click('#hoje-icone [data-icone=pronto]'); assert.equal(await isa.locator('#hoje-icone').isVisible(), false); await isa.reload(); assert.equal(await isa.locator('#hoje-icone').isVisible(), false);
+  await isa.click('[data-ir=roteiro]'); await isa.evaluate(() => { delete globalThis.PushManager; desenharAvisos(); }); await isa.foto('icone-avisos'); await isa.click('#avisos-caixa [data-icone=ver]');   // fora do ícone, o iPhone não tem PushManager
+  await passos(isa).waitFor(); await isa.click('#por-icone [data-icone=fechar]');
 
   assert.deepEqual(erros, []); console.log('ok'); await b.close(); srv.fechar?.(); process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });
