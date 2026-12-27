@@ -15,7 +15,7 @@ const fotos = process.env.FOTOS;
 
   const srv = await require('./servidor.js')(), b = await chromium.launch(), bloco = require('./bloco.js')(), erros = [];
   const abrir = async ({ sw = 'block', largura = 390, dados } = {}) => {
-    const c = await b.newContext({ viewport: { width: largura, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: sw }); c.setDefaultTimeout(8000);
+    const c = await b.newContext({ viewport: { width: largura, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: sw }); await require('./completo.js')(c); c.setDefaultTimeout(8000);
     await c.route(/^https:/, r => /nominatim/.test(r.request().url()) ? r.fulfill({ json: [{ osm_id: 9, name: 'Kappabashi', namedetails: { name: '合羽橋道具街', 'name:en': 'Kappabashi' }, lat: '35.7140', lon: '139.7880', display_name: 'Kappabashi, Taito, Tóquio' }] })  : /planet$/.test(r.request().url()) ? r.fulfill({ json: { tilejson: '3.0.0', tiles: ['https://tiles.openfreemap.org/teste/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 14 } })
       : /teste\//.test(r.request().url()) ? r.fulfill({ body: /\/14\//.test(r.request().url()) ? bloco : Buffer.alloc(0), contentType: 'application/x-protobuf' }) : r.abort());
     await c.addInitScript(d => { try { localStorage.viagem ||= d; } catch { /* página de erro do navegador */ } }, JSON.stringify({ aqui: { cidade: 'toquio' }, dias: [{ id: 'a', data: '2027-01-02', cidade: 'quioto', nota: '' }], compras: [{ id: 'k', item: 'Caneta', loja: 'Loft', nota: 'azul' }], ...dados }));

@@ -70,7 +70,7 @@ async function celulares() {
   const srv = await require('./servidor.js')(), b = await chromium.launch(), erros = [];
   const LOJA = { lat: 35.7112, lon: 139.7950 };   // 133 m do ponto de partida
   const celular = async (nome, mais = {}, viagem = {}) => {
-    const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', geolocation: { latitude: 35.7100, longitude: 139.7950 }, permissions: ['geolocation'], ...mais });
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', geolocation: { latitude: 35.7100, longitude: 139.7950 }, permissions: ['geolocation'], ...mais }); await require('./completo.js')(c);
     c.setDefaultTimeout(20000);
     await c.route(/^https:/, r => {
       const u = r.request().url(); if (/overpass/.test(u)) { const q = new URLSearchParams(r.request().postData()).get('data'); return r.fulfill({ json: { elements: /ダイソー|Daiso/i.test(q) ? [{ ...LOJA, tags: { name: 'ダイソー 浅草店', 'name:en': 'Daiso Asakusa' } }] : [] } }); }

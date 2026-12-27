@@ -5,7 +5,7 @@ const fotos = process.env.FOTOS;
 (async () => {
   const srv = await require('./servidor.js')(), b = await chromium.launch(), bloco = require('./bloco.js')(), erros = [];
   const rede = { versao: 'v1', pedidos: [], juntos: 0, maximo: 0, falharApos: Infinity, lojas: [], fora: false };
-  const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo' }); c.setDefaultTimeout(15000);
+  const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo' }); await require('./completo.js')(c); c.setDefaultTimeout(15000);
   await c.route(/^https:/, async r => {
     const u = r.request().url().replace(/#.*/, '');
     if (rede.fora) return r.abort('internetdisconnected');

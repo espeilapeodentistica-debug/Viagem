@@ -142,7 +142,7 @@ function desenharFamilia() {
   const f = S.familia, nomes = f && Object.entries(f.pessoas).map(([id, n]) => id === f.eu ? `${n} (você)` : n).sort((a, b) => a.localeCompare(b, 'pt'));
   const tela = f ? `<h2>${icone('familia')}Viagem em família</h2><p id="familia-pessoas">${esc(nomes.join(', '))}</p><div class="minha-foto"></div>
     <p class="codigo"><span>Código</span><b>${mostrarCodigo(f.codigo)}</b></p><button type="button" class="principal" data-familia="convidar">${icone('convidar')}Convidar</button>
-    <p id="msg-convite" class="aviso" role="status" hidden></p><p>Quem abre o convite começa no modo simples, com quatro botões grandes.</p><p>No mapa, marque o ponto de encontro e dê um coração nos passeios que você quer fazer. Os mais queridos aparecem primeiro.</p><div id="avisos-caixa"></div><p id="familia-situacao"></p><button type="button" data-familia="sair">${icone('sair')}Sair da viagem</button>`
+    <p id="msg-convite" class="aviso" role="status" hidden></p><p>No celular de quem recebe o convite, o app abre no modo simples, com cinco botões grandes.</p><p>No mapa, marque o ponto de encontro e dê um coração nos passeios que você quer fazer. Os mais queridos aparecem primeiro.</p><div id="avisos-caixa"></div><p id="familia-situacao"></p><button type="button" data-familia="sair">${icone('sair')}Sair da viagem</button>`
     : `<h2>${icone('familia')}Viagem em família</h2><p>O mapa e o roteiro ficam iguais no celular de todos. A lista de compras continua só sua.</p>
     <button type="button" class="principal" data-familia="criar">${icone('criar')}Criar a viagem da família</button><button type="button" data-familia="entrar">${icone('entrar')}Tenho um código</button>`;
   if (tela !== telaFamilia) $('#familia-caixa').innerHTML = telaFamilia = tela;   // só redesenha o que mudou, para não tirar o foco
@@ -177,9 +177,9 @@ $('#form-familia').onsubmit = async e => {
     const f = S.familia, ja = Object.entries(f.pessoas).find(([, n]) => simples(n) === simples(nome));
     f.eu = ja ? ja[0] : novoId(); f.nome = ja ? ja[1] : nome; f.pessoas[f.eu] = f.nome;
     salvar(); $('#entrar').close(); atualizado = Date.now(); falhou = '';
-    const p = diaPadrao(), convidada = !criando && $('#escolha').open && primeiraVezAberta;
+    const p = diaPadrao();
     if ($('#escolha').open && p) { $('#escolha').close(); trocar(cidade(p.cidade), p); } else desenhar();
-    desenharFamilia(); mudouFamilia(); sincronizar(); if (!criando) globalThis.aoEntrarNaFamilia?.(convidada);   // facil.js
+    desenharFamilia(); mudouFamilia(); sincronizar(); if (!criando) oferecerIcone();   // instalar.js
   } catch (erro) { avisar('#msg-familia', erro.message === '404' && !criando ? 'Não achei uma viagem com esse código. Confira com quem mandou.' : 'Não consegui falar com o servidor agora. Confira a internet e tente de novo.'); }
   botao.disabled = false;
 };

@@ -5,7 +5,7 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
   const srv = await require('./servidor.js')(), b = await chromium.launch(), erros = [];
   const dia = n => new Date(Date.now() + 9 * 36e5 + n * 864e5).toISOString().slice(0, 10);
   const abrir = async ({ guardado = {}, hash = '', tela = { width: 390, height: 844 }, ...mais } = {}) => {
-    const c = await b.newContext({ viewport: tela, deviceScaleFactor: fotos ? 2 : 1, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', ...mais }); c.setDefaultTimeout(8000);
+    const c = await b.newContext({ viewport: tela, deviceScaleFactor: fotos ? 2 : 1, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', ...mais }); await require('./completo.js')(c); c.setDefaultTimeout(8000);
     await c.route(/^https:/, r => { const u = r.request().url(); return /planet$/.test(u) ? r.fulfill({ json: { tilejson: '3.0.0', tiles: ['https://tiles.openfreemap.org/teste/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 14 } }) : /\.pbf$/.test(u) ? r.fulfill({ body: bloco, contentType: 'application/x-protobuf' }) : r.abort(); });
     await c.addInitScript(g => { try { for (const [k, v] of Object.entries(g)) localStorage[k] ??= typeof v === 'string' ? v : JSON.stringify(v); } catch { /* página de erro do navegador */ } }, guardado);
     const p = await c.newPage(); p.on('pageerror', e => erros.push(e.message)); p.foto = n => fotos && p.screenshot({ path: path.join(fotos, `${n}.png`) });

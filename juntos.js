@@ -70,10 +70,11 @@ function desenharEncontros() {
 
 // ---------- lista dos encontros marcados ----------
 function listarEncontros() {
+  $('#btn-marcar').hidden = !S.familia;
   const ps = encontros(), foco = document.activeElement?.closest('#lista-encontros [data-fazer]'), qual = foco && [foco.closest('li').dataset.id, foco.dataset.fazer];
   const tela = ps.map(p => {
     const onde = [cidadeDoPonto(p), eu && metros(eu, p) < 100000 && `a ${textoDist(metros(eu, p))} de você`].filter(Boolean).join(', ');
-    return `<li data-id="${esc(p.id)}"><h3>${esc(p.nome)}</h3><p class="quando"><b>${diaDoEncontro(p)}, às ${p.hora}</b> ${faltaPara(p.t)}${foraDoFuso() ? ' (horário do Japão)' : ''}</p>${p.nota ? `<p>${esc(p.nota)}</p>` : ''}<p>${esc([onde, `Marcado por ${p.por === S.familia.nome ? 'você' : p.por}`].filter(Boolean).join('. '))}.</p>
+    return `<li data-id="${esc(p.id)}"${p.por === S.familia?.nome ? ' class="meu"' : ''}><h3>${esc(p.nome)}</h3><p class="quando"><b>${diaDoEncontro(p)}, às ${p.hora}</b> ${faltaPara(p.t)}${foraDoFuso() ? ' (horário do Japão)' : ''}</p>${p.nota ? `<p>${esc(p.nota)}</p>` : ''}<p>${esc([onde, `Marcado por ${p.por === S.familia.nome ? 'você' : p.por}`].filter(Boolean).join('. '))}.</p>
       <button type="button" class="grupo" data-fazer="avisar">Avisar no grupo</button>
       <div class="acoes"><a href="${esc(comoChegar({ ...p, meu: true }))}" target="_blank" rel="noopener">Como chegar</a><button type="button" data-fazer="ver">Ver no mapa</button><button type="button" data-fazer="mudar">Mudar</button><button type="button" data-fazer="tirar">${tirando === p.id ? 'Toque de novo para cancelar' : 'Cancelar encontro'}</button></div></li>`;
   }).join('') || '<li class="vazio">Nenhum encontro marcado.</li>', l = $('#lista-encontros');
@@ -117,8 +118,11 @@ function escolherAlvo(v) {
   $('#n-nome').value = '';
   if (v !== 'eu') { const l = lugaresDoForm[v]; alvo = { nome: l.nome, lat: l.lat, lon: l.lon }; return mostrarAlvo(); }
   alvo = null; avisar('#msg-encontro', 'Procurando você…');
-  navigator.geolocation.getCurrentPosition(g => { if ($('#n-lugar').value !== 'eu') return; alvo = { lat: g.coords.latitude, lon: g.coords.longitude }; avisar('#msg-encontro', ''); mostrarAlvo(); },
-    () => { if ($('#n-lugar').value !== 'eu') return; mostrarAlvo(); avisar('#msg-encontro', 'Não consegui achar sua localização. Escolha um lugar da lista ou marque no mapa.'); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 });
+  const usar = p => { alvo = { lat: p.lat, lon: p.lon }; avisar('#msg-encontro', ''); mostrarAlvo(); }, aqui = () => vigia != null && eu;   // parada, a pessoa não gera posição nova: vale a que o mapa já acompanha
+  navigator.geolocation.getCurrentPosition(g => { if ($('#n-lugar').value === 'eu') usar({ lat: g.coords.latitude, lon: g.coords.longitude }); }, () => {
+    if ($('#n-lugar').value !== 'eu') return; if (aqui()) return usar(eu);
+    mostrarAlvo(); avisar('#msg-encontro', 'Não consegui achar sua localização. Escolha um lugar da lista ou marque no mapa.');
+  }, { enableHighAccuracy: true, timeout: aqui() ? 3000 : 20000, maximumAge: 30000 });
 }
 function guardarEncontro(e) {
   e.preventDefault(); const nome = alvo?.nome || $('#n-nome').value.trim(), data = $('#n-data').value, hora = $('#n-hora').value, t = instante(data, hora);
@@ -151,7 +155,7 @@ addEventListener('DOMContentLoaded', () => {   // depois do app.js
     if (e.target.closest('[data-encontro-aqui]')) { const l = lugaresVisiveis().find(x => x.chave === li.dataset.chave); abrirEncontro(null, { nome: l.nome, lat: l.lat, lon: l.lon }); }
   });
   $('#placa').addEventListener('click', e => { if (e.target.closest('[data-encontros]')) abrirEncontros(); });
-  $('#btn-encontro').onclick = () => abrirEncontro();
+  $('#btn-encontro').onclick = $('#btn-marcar').onclick = () => abrirEncontro();
   $('#btn-encontros-fechar').onclick = () => $('#encontros').close();
   $('#btn-encontro-fechar').onclick = () => $('#encontro').close();
   $('#n-lugar').onchange = e => escolherAlvo(e.target.value);

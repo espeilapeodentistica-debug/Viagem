@@ -33,7 +33,7 @@ const diasEmOrdem = () => S.dias.filter(d => cidade(d.cidade)).sort((a, b) => a.
 const diaPadrao = () => { const ds = diasEmOrdem(); return ds.find(d => d.data === hoje()) || ds.find(d => d.data > hoje()) || ds.at(-1); };
 
 // O app abre na última cidade escolhida (S.aqui). O roteiro é opcional e só serve de ponto de partida se nada foi escolhido.
-const primeiraVez = !cidade(S.aqui?.cidade) && !diaPadrao();
+const semCidade = () => !cidade(S.aqui?.cidade) && !diaPadrao();   // facil.js: no app completo, abre a escolha
 let dia = cidade(S.aqui?.cidade) ? S.dias.find(d => d.id === S.aqui.dia && d.cidade === S.aqui.cidade) : diaPadrao(); // dia do roteiro em exibição (pode não haver)
 let atual = cidade(S.aqui?.cidade) || cidade(dia?.cidade) || CIDADES[0];
 let eu = null;                    // { lat, lon }
@@ -662,6 +662,5 @@ $('#d-data').value = hoje();
 mostrarBotao3d(); desenhar(); abrirQuadro(mapa ? 'fechado' : 'lista'); centralizar();
 { const r = new ResizeObserver(medir); r.observe($('#placa')); r.observe($('#lista-caixa')); r.observe($('#botoes-familia')); } addEventListener('resize', medir); verificarLojas();
 if (ler('viagem-local', 0)) localizar();
-if (primeiraVez) abrirEscolha(true);
 navigator.storage?.persist?.();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

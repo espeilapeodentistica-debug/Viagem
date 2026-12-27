@@ -70,11 +70,6 @@
       <h2 id="hoje-titulo"></h2>
       <p id="hoje-resumo" class="resumo" hidden></p>
       <p id="hoje-outra" class="aviso" hidden></p>
-      <div id="hoje-facil" class="oferta" hidden>
-        <p><b>Prefere uma tela mais simples?</b> São quatro botões grandes e letras maiores. Dá para voltar quando quiser.</p>
-        <button type="button" class="principal" data-modo="simples">Usar a tela simples</button>
-        <button type="button" data-modo="completo">Agora não</button>
-      </div>
       <div id="hoje-icone" class="oferta" hidden>
         <p><b>Ponha o app na tela do iPhone</b> Ele fica junto dos outros aplicativos, abre com um toque e pode mandar avisos.</p>
         <button type="button" class="principal" data-icone="ver">Ver como</button>
@@ -90,7 +85,8 @@
   <section id="aba-inicio" aria-label="Início" hidden>
     <h2 id="inicio-titulo"></h2>
     <p id="inicio-data"></p>
-    <button id="inicio-icone" type="button" data-icone="ver" hidden>Ponha o app na tela do iPhone</button>
+    <button id="inicio-entrar" class="inicio-linha" type="button" hidden>Entrar na viagem da família</button>
+    <button id="inicio-icone" class="inicio-linha" type="button" data-icone="ver" hidden>Ponha o app na tela do iPhone</button>
     <ul id="inicio-botoes"></ul>
     <button id="btn-mais" type="button">Mais opções</button>
   </section>
@@ -181,7 +177,7 @@
     <div id="familia-caixa"></div>
     <div id="facil-caixa">
       <h2>Modo simples</h2>
-      <p>Uma tela inicial com quatro botões grandes e letras maiores. Vale só para este celular.</p>
+      <p>Uma tela inicial com cinco botões grandes e letras maiores. Vale só para este celular.</p>
       <button type="button" data-modo="simples">Usar o modo simples</button>
     </div>
     <form id="form-dia">
@@ -325,6 +321,7 @@
   <header><h2 id="encontros-titulo" tabindex="-1" autofocus>Ponto de encontro</h2><button id="btn-encontros-fechar" type="button">Fechar</button></header>
   <p id="msg-encontros" class="aviso" role="status" hidden></p>
   <button id="avisos-convite" type="button" data-avisos="ir" hidden>Receber avisos neste celular</button>
+  <button id="btn-marcar" type="button" hidden>Marcar um encontro</button>
   <ul id="lista-encontros"></ul>
 </dialog>
 

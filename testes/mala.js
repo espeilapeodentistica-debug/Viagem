@@ -8,7 +8,7 @@ const srv = http.createServer((q, r) => { if (fora) return r.destroy(); const f 
   await new Promise(r => srv.listen(0, r));
   const url = `http://localhost:${srv.address().port}/`, b = await chromium.launch(), erros = [];
   process.on('exit', c => c && erros.length && console.error('erros na página:', erros));
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' }); await require('./completo.js')(ctx);
   ctx.setDefaultTimeout(8000); await ctx.route(u => u.hostname !== 'localhost', r => r.abort());
   const p = await ctx.newPage(); p.on('pageerror', e => erros.push(e.message));
   const foto = n => fotos && p.screenshot({ path: path.join(fotos, `mala-${n}.png`) });

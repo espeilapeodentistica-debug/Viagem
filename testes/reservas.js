@@ -14,7 +14,7 @@ const PRINT = `<body style="margin:0;font:600 26px sans-serif;background:#fff;te
   const png = path.join(tmp, 'ingresso.png'), pdf = path.join(tmp, 'passagem.pdf'), ruim = path.join(tmp, 'ruim.pdf'); await arte.screenshot({ path: png });
   await arte.setContent('<h1>Passagem de exemplo</h1><p>東京 → 京都</p><div style="break-before:page"></div><h1>Página dois</h1>'); await arte.pdf({ path: pdf, format: 'A4' }); await arte.close(); fs.writeFileSync(ruim, '%PDF-1.4 quebrado');
   const novo = async (sw = 'block') => {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: sw, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] });
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: sw, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] }); await require('./completo.js')(ctx);
     ctx.setDefaultTimeout(8000); await ctx.route(u => u.hostname !== 'localhost', r => r.abort());
     const p = await ctx.newPage(); p.on('pageerror', e => erros.push(e.message)); return [ctx, p];
   };

@@ -4,7 +4,7 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
 (async () => {
   const srv = await require('./servidor.js')(), b = await chromium.launch(), erros = [];
   const abrir = async (mais = {}) => {
-    const c = await b.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', ...mais }); c.setDefaultTimeout(8000);
+    const c = await b.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', ...mais }); await require('./completo.js')(c); c.setDefaultTimeout(8000);
     await c.route(/^https:/, r => { const u = r.request().url(); return /planet$/.test(u) ? r.fulfill({ json: { tilejson: '3.0.0', attribution: '© OpenStreetMap', tiles: ['https://tiles.openfreemap.org/teste/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 14 } }) : /teste\/14\//.test(u) ? r.fulfill({ body: bloco, contentType: 'application/x-protobuf' })
       : r.abort(); });
     await c.addInitScript(d => { try { localStorage.viagem ||= d; } catch { /* página de erro do navegador */ } }, JSON.stringify({ aqui: { cidade: 'toquio' } }));
