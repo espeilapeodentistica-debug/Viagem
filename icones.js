@@ -3,6 +3,8 @@
 // Área de 32 x 32: [traço principal, traço de cor, cor]. "@x,y,r" é um círculo. Cor: vinho se vazio, b = marrom claro, a = azul.
 const ICONES = {
   // abas
+  inicio: ['M4 15.500L16 5l12 10.500M7.500 13v15h17V13', 'M13 28v-8.500h6V28'],
+  facil: ['M5 5h9v9H5zM18 5h9v9h-9zM5 18h9v9H5z', 'M18 18h9v9h-9z', 'b'],
   hoje: ['M3 22h26M8 22a8 8 0 0 1 16 0M10 27h12', 'M16 4v5.500M6 9.500l4 4M26 9.500l-4 4'],
   viagem: ['M8 28V13a8 8 0 0 1 16 0v15zM12.500 5.500V3h7v2.500M8 17H4.500v8H8M24 17h3.500v8H24', 'M12 19h8v5.500h-8zM12.500 12.500h7'],
   mapa: ['M12 6L4 9v18l8-3 8 3 8-3v-7M12 6v18M12 6l3 1.200M20 20.500V27', 'M22 17s-5-4.500-5-8.500a5 5 0 0 1 10 0C27 12.500 22 17 22 17z@22,8.5,1'],

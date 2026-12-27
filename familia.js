@@ -6,7 +6,8 @@
 const LETRAS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';   // sem 0, 1, I e O, que se confundem
 const novoCodigo = () => [...crypto.getRandomValues(new Uint8Array(10))].map(n => LETRAS[n & 31]).join('');
 const mostrarCodigo = c => `${c.slice(0, 5)}-${c.slice(5)}`;
-const lerCodigo = t => { const c = t.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/[1I]/g, 'L'); return /^[2-9A-HJ-NP-Z]{10}$/.test(c) ? c : ''; };
+// Aceita também a mensagem inteira do convite, colada no campo.
+const lerCodigo = t => { const c = (t.match(/#entrar=([\w-]+)/)?.[1] || t.match(/\b[\w]{5}-[\w]{5}\b/)?.[0] || t).toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/[1I]/g, 'L'); return /^[2-9A-HJ-NP-Z]{10}$/.test(c) ? c : ''; };
 const mudouFamilia = () => document.dispatchEvent(new Event('familia-mudou'));
 
 // ---------- registros ----------
@@ -141,7 +142,7 @@ function desenharFamilia() {
   const f = S.familia, nomes = f && Object.entries(f.pessoas).map(([id, n]) => id === f.eu ? `${n} (você)` : n).sort((a, b) => a.localeCompare(b, 'pt'));
   const tela = f ? `<h2>${icone('familia')}Viagem em família</h2><p id="familia-pessoas">${esc(nomes.join(', '))}</p><div class="minha-foto"></div>
     <p class="codigo"><span>Código</span><b>${mostrarCodigo(f.codigo)}</b></p><button type="button" class="principal" data-familia="convidar">${icone('convidar')}Convidar</button>
-    <p id="msg-convite" class="aviso" role="status" hidden></p><p>No mapa, marque o ponto de encontro e dê um coração nos passeios que você quer fazer. Os mais queridos aparecem primeiro.</p><div id="avisos-caixa"></div><p id="familia-situacao"></p><button type="button" data-familia="sair">${icone('sair')}Sair da viagem</button>`
+    <p id="msg-convite" class="aviso" role="status" hidden></p><p>Quem abre o convite começa no modo simples, com quatro botões grandes.</p><p>No mapa, marque o ponto de encontro e dê um coração nos passeios que você quer fazer. Os mais queridos aparecem primeiro.</p><div id="avisos-caixa"></div><p id="familia-situacao"></p><button type="button" data-familia="sair">${icone('sair')}Sair da viagem</button>`
     : `<h2>${icone('familia')}Viagem em família</h2><p>O mapa e o roteiro ficam iguais no celular de todos. A lista de compras continua só sua.</p>
     <button type="button" class="principal" data-familia="criar">${icone('criar')}Criar a viagem da família</button><button type="button" data-familia="entrar">${icone('entrar')}Tenho um código</button>`;
   if (tela !== telaFamilia) $('#familia-caixa').innerHTML = telaFamilia = tela;   // só redesenha o que mudou, para não tirar o foco
@@ -155,8 +156,10 @@ let criando = false;
 function abrirEntrada(criar, codigo = '') {
   criando = criar; avisar('#msg-familia', '');
   $('#entrar-titulo').textContent = criar ? 'Criar a viagem da família' : 'Entrar na viagem da família';
-  $('#f-explica').textContent = criar ? 'O roteiro e os lugares deste celular passam para a viagem. Quem tiver o código pode ver e mudar o roteiro, então mande só para a família.' : 'O roteiro e os lugares que já estão neste celular são somados aos da família. Sua lista de compras continua só sua.';
-  $('#f-com-codigo').hidden = criar; $('#f-codigo').required = !criar; $('#f-codigo').value = codigo; $('#form-familia button').textContent = criar ? 'Criar' : 'Entrar';
+  const usado = S.dias.length || Object.keys(S.extras).length;   // já há algo neste celular
+  $('#f-explica').textContent = !criar && !usado ? 'Escreva seu nome e toque em Entrar. O mapa e o roteiro da família aparecem aqui. Sua lista de compras é só sua.' : criar ? 'O roteiro e os lugares deste celular passam para a viagem. Quem tiver o código pode ver e mudar o roteiro, então mande só para a família.' : 'O roteiro e os lugares que já estão neste celular são somados aos da família. Sua lista de compras continua só sua.';
+  $('#f-com-codigo').hidden = criar || !!codigo;   // pelo link, o código já veio: falta só o nome
+  $('#f-codigo').required = !criar; $('#f-codigo').value = codigo; $('#form-familia button').textContent = criar ? 'Criar' : 'Entrar';
   $('#entrar').showModal();
 }
 $('#form-familia').onsubmit = async e => {
@@ -174,15 +177,15 @@ $('#form-familia').onsubmit = async e => {
     const f = S.familia, ja = Object.entries(f.pessoas).find(([, n]) => simples(n) === simples(nome));
     f.eu = ja ? ja[0] : novoId(); f.nome = ja ? ja[1] : nome; f.pessoas[f.eu] = f.nome;
     salvar(); $('#entrar').close(); atualizado = Date.now(); falhou = '';
-    const p = diaPadrao();
+    const p = diaPadrao(), convidada = !criando && $('#escolha').open && primeiraVezAberta;
     if ($('#escolha').open && p) { $('#escolha').close(); trocar(cidade(p.cidade), p); } else desenhar();
-    desenharFamilia(); mudouFamilia(); sincronizar();
+    desenharFamilia(); mudouFamilia(); sincronizar(); if (convidada) globalThis.aoEntrarConvidada?.();   // facil.js
   } catch (erro) { avisar('#msg-familia', erro.message === '404' && !criando ? 'Não achei uma viagem com esse código. Confira com quem mandou.' : 'Não consegui falar com o servidor agora. Confira a internet e tente de novo.'); }
   botao.disabled = false;
 };
 async function convidar() {
   const c = S.familia.codigo, link = `${location.origin}${location.pathname}#entrar=${c}`;
-  const text = `OHANA, o app da nossa viagem ao Japão, com o mapa e o roteiro da família: ${link}\nCódigo: ${mostrarCodigo(c)}\nNo iPhone: abra o link no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Depois abra pelo ícone, digite o código e ligue os avisos em Viagem, Roteiro.`;
+  const text = `OHANA, o app da nossa viagem ao Japão.\nToque aqui, escreva seu nome e pronto: ${link}\nPara abrir de novo, toque neste mesmo link.\n\nSe quiser o ícone no iPhone, que também traz os avisos: abra o link no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Na primeira vez, o ícone pede este código: ${mostrarCodigo(c)}`;
   try { if (navigator.share) return await navigator.share({ text }); } catch (e) { if (e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text); avisar('#msg-convite', 'Convite copiado. Cole na conversa da família.'); }
   catch { avisar('#msg-convite', 'Mande o código acima para a família.'); }
