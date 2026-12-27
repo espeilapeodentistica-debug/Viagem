@@ -179,13 +179,13 @@ $('#form-familia').onsubmit = async e => {
     salvar(); $('#entrar').close(); atualizado = Date.now(); falhou = '';
     const p = diaPadrao(), convidada = !criando && $('#escolha').open && primeiraVezAberta;
     if ($('#escolha').open && p) { $('#escolha').close(); trocar(cidade(p.cidade), p); } else desenhar();
-    desenharFamilia(); mudouFamilia(); sincronizar(); if (convidada) globalThis.aoEntrarConvidada?.();   // facil.js
+    desenharFamilia(); mudouFamilia(); sincronizar(); if (!criando) globalThis.aoEntrarNaFamilia?.(convidada);   // facil.js
   } catch (erro) { avisar('#msg-familia', erro.message === '404' && !criando ? 'Não achei uma viagem com esse código. Confira com quem mandou.' : 'Não consegui falar com o servidor agora. Confira a internet e tente de novo.'); }
   botao.disabled = false;
 };
 async function convidar() {
   const c = S.familia.codigo, link = `${location.origin}${location.pathname}#entrar=${c}`;
-  const text = `OHANA, o app da nossa viagem ao Japão.\nToque aqui, escreva seu nome e pronto: ${link}\nPara abrir de novo, toque neste mesmo link.\n\nSe quiser o ícone no iPhone, que também traz os avisos: abra o link no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Na primeira vez, o ícone pede este código: ${mostrarCodigo(c)}`;
+  const text = `OHANA, o app da nossa viagem ao Japão.\nToque aqui, escreva seu nome e pronto: ${link}\nPara abrir de novo, toque neste mesmo link.\n\nPara ter o app na tela do iPhone, abra o link no Safari: ele mostra os passos. Se pedir o código da família, é este: ${mostrarCodigo(c)}`;
   try { if (navigator.share) return await navigator.share({ text }); } catch (e) { if (e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text); avisar('#msg-convite', 'Convite copiado. Cole na conversa da família.'); }
   catch { avisar('#msg-convite', 'Mande o código acima para a família.'); }

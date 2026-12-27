@@ -491,6 +491,9 @@ main>section#aba-inicio{top:0;display:flex;flex-direction:column;padding:calc(en
 [data-ir-para]{display:flex;align-items:center;gap:18px;width:100%;height:100%;min-height:84px;padding:10px 20px;border:0;border-radius:26px;font-size:23px;font-weight:700;line-height:1.2;text-align:left;box-shadow:var(--sombra)}
 [data-ir-para]>span{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--papel)}[data-ir-para] .ic{width:38px;height:38px}
 [data-ir-para=hoje]{background:var(--amarelo)}[data-ir-para=mapa]{background:var(--azul)}#inicio-botoes [data-ir-para=banheiro]{background:var(--lavanda)}#inicio-botoes [data-ir-para=familia]{background:#dcd3bf}
+#inicio-icone{flex:none;display:flex;align-items:center;gap:14px;min-height:60px;margin:0 0 14px;padding:8px 18px;border:2px solid var(--destaque);border-radius:26px;background:var(--papel);font-size:18px;font-weight:700;line-height:1.2;text-align:left}#inicio-icone[hidden]{display:none}#inicio-icone .ic{flex:none;width:34px;height:34px}
+#inicio-icone:not([hidden])~#inicio-botoes [data-ir-para]{min-height:64px;padding-block:4px}
+@media(max-height:640px){#inicio-icone:not([hidden])~#inicio-botoes{gap:8px}#inicio-icone:not([hidden])~#inicio-botoes [data-ir-para]{min-height:58px}#inicio-icone:not([hidden])~#inicio-botoes span{width:48px;height:48px}#inicio-icone:not([hidden])~#inicio-botoes .ic{width:32px;height:32px}}
 #btn-mais{flex:none;min-height:58px;margin-top:16px;border:2px solid var(--acao);border-radius:29px;background:var(--papel);color:var(--acao);font-size:20px;font-weight:700}
 #aba-mais h2{margin-bottom:16px}#mais-botoes [data-ir-para]{min-height:66px;padding:8px 16px;gap:14px;background:var(--papel);font-size:20px;box-shadow:0 4px 16px #4a2e2712}
 #mais-botoes [data-ir-para]>span{width:44px;height:44px;background:var(--fundo)}#mais-botoes .ic{width:28px;height:28px}
@@ -503,7 +506,18 @@ main>section#aba-inicio{top:0;display:flex;flex-direction:column;padding:calc(en
 .facil #placa em{font-size:16px}.facil #placa .cid{font-size:21px}.facil #placa .nome{min-height:46px;border-radius:23px;padding:0 18px}
 .facil #hoje-lugares .pilula{min-height:56px;border:2px solid var(--acao);background:var(--papel);color:var(--acao);box-shadow:none;--i:var(--destaque)}
 .facil .flutua{min-height:56px;padding:0 18px 0 14px;border-radius:28px;font-size:18px}
-.facil :is(#atalhos,#hoje-janela,#hoje-facil,#hoje-mais,#facil-caixa,#btn-3d,#botoes-familia,#filtros,#form-lugar,#excluidos,[data-excluir],[data-encontro-aqui],[data-fazer=mudar],[data-fazer=tirar]){display:none}
+.facil :is(#atalhos,#hoje-janela,#hoje-facil,#hoje-icone,#hoje-mais,#facil-caixa,#btn-3d,#botoes-familia,#filtros,#form-lugar,#excluidos,[data-excluir],[data-encontro-aqui],[data-fazer=mudar],[data-fazer=tirar]){display:none}
 @media(max-width:799px){.facil [data-quadro=fechado] #lista-caixa:not(:has(>.fala:not([hidden]),>#caminho:not([hidden]))){display:none}}
 .facil[data-de=banheiro] #servicos,.facil #lugares [data-visto],.facil #lugares .amar{display:none}
 .facil #hoje-folha{padding-top:14px;background:var(--fundo)}.facil #aba-hoje{-webkit-mask:none;mask:none}.facil #aba-hoje .corpo b{font-size:20px}.facil #aba-hoje .corpo strong{font-size:18px}
+
+/* ---------- passos para pôr o ícone na Tela de Início do iPhone (instalar.js) ---------- */
+#por-icone{gap:14px;font-size:18px;line-height:1.35}#por-icone h2{font-size:28px}#por-icone p{margin:0}#por-icone b{font-weight:700}
+#icone-passos{list-style:none;counter-reset:passo;margin:0;padding:0;display:grid;gap:10px}#icone-passos[hidden]{display:none}
+#icone-passos li{counter-increment:passo;display:grid;grid-template-columns:36px 1fr auto;gap:8px 12px;align-items:center;padding:14px;border-radius:24px;background:var(--fundo)}
+#icone-passos li::before{content:counter(passo);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--acao);color:var(--papel);font-size:20px;font-weight:700}
+#icone-passos b{font-size:21px;line-height:1.2}#icone-passos p{grid-column:1/-1}#icone-passos img{border-radius:14px}
+#icone-passos span{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:var(--papel);--i:currentColor}#icone-passos .ic{width:38px;height:38px}
+#icone-codigo,#icone-outro{display:grid;gap:10px;padding:16px;border-radius:24px;box-shadow:0 0 0 2px var(--azul)}#icone-codigo[hidden],#icone-outro[hidden]{display:none}
+#icone-codigo strong{font:600 24px/1.2 var(--mono);white-space:nowrap}
+#por-icone button{flex:none;min-height:56px;padding:0 20px;border:1px solid var(--borda);border-radius:28px;background:var(--papel);font-size:19px;font-weight:700}#por-icone .principal{border:0;background:var(--acao);color:var(--papel)}

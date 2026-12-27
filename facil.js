@@ -23,6 +23,7 @@ const MAIS = [
   ['mala', 'Minha mala', () => abrirViagem('mala')],
   ['diario', 'Meu diário', () => abrirViagem('diario')],
   ['cidade', 'Escolher outra cidade', () => abrirEscolha()],
+  ...(podePorIcone() ? [['tela-inicio', 'Pôr o app na tela do iPhone', () => abrirPassosIcone()]] : []),
 ];
 const atalho = k => ATALHOS.find(([a]) => a === k)[2]();
 const comFamilia = f => S.familia ? f() : abrirEntrada(false);
@@ -70,11 +71,11 @@ function usarModo(modo) {
 }
 document.addEventListener('click', e => { const m = e.target.closest('[data-modo]')?.dataset.modo; if (m) usarModo(m); });
 // Quem já estava na viagem antes do modo simples: uma pergunta em Hoje, até a pessoa responder.
-function mostrarOferta() { $('#hoje-facil').hidden = noSimples() || !S.familia || !!ler(MODO, ''); }
-// familia.js: entrou com o código logo na primeira vez que abriu o app, então também foi convidada.
-globalThis.aoEntrarConvidada = () => { if (!ler(MODO, '')) usarModo('simples'); };
+function mostrarOferta() { $('#hoje-facil').hidden = noSimples() || !S.familia || !!ler(MODO, ''); avisarIcone(); }
+// familia.js: `convidada` entrou com o código logo na primeira vez que abriu o app. Depois de entrar, os passos do ícone (instalar.js).
+globalThis.aoEntrarNaFamilia = convidada => { if (convidada && !ler(MODO, '')) usarModo('simples'); oferecerIcone(); };
 
 if (ler(MODO, '') === 'simples' || (convite && !ler(MODO, ''))) usarModo('simples');
-// O ícone do iPhone não recebe o que foi feito no Safari: na primeira vez, pede logo o código do convite.
+// O ícone do iPhone não recebe o que foi feito no Safari. Se ele também não trouxe o convite no endereço (instalar.js), pede logo o código.
 else if (primeiraVez && !S.familia && !convite && peloIcone()) abrirEntrada(false);
 mostrarOferta();

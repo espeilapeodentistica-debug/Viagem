@@ -157,6 +157,7 @@ const ICONES = {
   caminho: ['@7,25,3@25,7,3', 'M10 25h9a4.500 4.500 0 0 0 0-9h-6a4.500 4.500 0 0 1 0-9h9'],
   carimbar: ['M5 5h22v22H5z', 'M16 9v14M10 13h12M11 18h10'],
   'no-mapa': ['M4 8l8-3 8 3 8-3v19l-8 3-8-3-8 3z', 'M11 12l5 5M16 12l-5 5M20 20.500h4'],
+  'tela-inicio': ['M10 5h12a5 5 0 0 1 5 5v12a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5V10a5 5 0 0 1 5-5z', 'M16 11v10M11 16h10'],
   'copia-diario': ['M4 6h20v20H4zM10 6v20', 'M20 13.500h8v5h-8z'],
   falta: ['M7 4h18M7 28h18M9 4c0 7 5 8 5 12s-5 5-5 12M23 4c0 7-5 8-5 12s5 5 5 12', 'M12.500 9.500h7M12.500 25c1-2 2-3 3.500-3s2.500 1 3.500 3z'],
 };
@@ -173,5 +174,6 @@ if (typeof document !== 'undefined') for (const [onde, nome] of [
   ['#btn-nova-reserva', 'nova-reserva'], ['#copia-reservas summary', 'copia-reservas'], ['#btn-guardar-copia', 'guardar-copia'], ['#copia-reservas .botao', 'recuperar-copia'], ['#form-reserva .botao', 'anexar'], ['#btn-enviar', 'enviar'], ['#btn-tenho-codigo', 'entrar'], ['#btn-excluir-cidades', 'excluir'], ['#btn-falta', 'falta'], ['#btn-encontro', 'encontro'], ['#btn-gente', 'gente'], ['#btn-life360', 'life360'],
   ['#btn-novo-registro', 'escrever'], ['#btn-carimbo-diario', 'escrever'], ['#form-registro .botao', 'fotos'], ['#btn-carimbar', 'carimbar'], ['#btn-carimbo-mapa', 'no-mapa'],
   ['#copia-diario summary', 'copia-diario'], ['#btn-copia-diario', 'guardar-copia'], ['#copia-diario .botao', 'recuperar-copia'], ['#btn-foto-enviar', 'enviar'],
+  ['#inicio-icone', 'tela-inicio'], ['#desenho-compartilhar', 'enviar'], ['#desenho-adicionar', 'tela-inicio'],
 ]) document.querySelector(onde)?.insertAdjacentHTML('afterbegin', icone(nome));
 if (typeof module !== 'undefined') module.exports = { ICONES };
