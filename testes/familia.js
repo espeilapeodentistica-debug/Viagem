@@ -6,6 +6,7 @@ const fotos = process.env.FOTOS;
   const celular = async (dados, hash = '') => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] });
     c.setDefaultTimeout(6000); await c.route(/^https:/, r => /nominatim/.test(r.request().url()) ? r.fulfill({ json: /Matsumoto/.test(r.request().url()) ? [{ osm_id: 7, name: 'Matsumoto', lat: '36.238', lon: '137.972', display_name: 'Matsumoto, Nagano' }] : [{ osm_id: 9, name: 'Kappabashi|1', lat: '35.7142', lon: '139.7887', display_name: 'Kappabashi, Taito' }] }) : r.abort());
+    await c.addInitScript(() => { try { localStorage['viagem-modo'] ||= '"completo"'; } catch { /* idem */ } });   // aqui, o app completo; o modo simples fica em testes/facil.js
     if (dados) await c.addInitScript(d => { try { localStorage.viagem ||= d; } catch { /* página de erro do navegador, sem internet */ } }, JSON.stringify(dados));
     const p = await c.newPage(); p.on('pageerror', e => erros.push(e.message)); p.on('request', r => { if (/api\/viagem/.test(r.url())) corpos.push(r.postData()); });
     p.tela = n => fotos && p.screenshot({ path: path.join(fotos, `${n}.png`) }); await p.goto(srv.url + hash); await p.evaluate(() => irPara('mapa')); return p;

@@ -70,10 +70,31 @@
       <h2 id="hoje-titulo"></h2>
       <p id="hoje-resumo" class="resumo" hidden></p>
       <p id="hoje-outra" class="aviso" hidden></p>
+      <div id="hoje-facil" class="oferta" hidden>
+        <p><b>Prefere uma tela mais simples?</b> São quatro botões grandes e letras maiores. Dá para voltar quando quiser.</p>
+        <button type="button" class="principal" data-modo="simples">Usar a tela simples</button>
+        <button type="button" data-modo="completo">Agora não</button>
+      </div>
       <ul id="atalhos" aria-label="Atalhos"></ul>
       <div id="hoje-programa"></div>
       <div id="hoje-lugares"></div>
       <ul id="hoje-mais"></ul>
+    </div>
+  </section>
+
+  <section id="aba-inicio" aria-label="Início" hidden>
+    <h2 id="inicio-titulo"></h2>
+    <p id="inicio-data"></p>
+    <ul id="inicio-botoes"></ul>
+    <button id="btn-mais" type="button">Mais opções</button>
+  </section>
+
+  <section id="aba-mais" aria-label="Mais opções" hidden>
+    <h2>Mais opções</h2>
+    <ul id="mais-botoes"></ul>
+    <div class="oferta">
+      <p><b>App completo</b> Mostra todas as telas e botões. Para voltar, toque em Viagem, depois em Roteiro, e em “Usar o modo simples”.</p>
+      <button type="button" data-modo="completo">Usar o app completo</button>
     </div>
   </section>
 
@@ -152,6 +173,11 @@
     <div id="partes-roteiro" class="fichas" role="group" aria-label="Partes da viagem"></div>
     <p class="explica">Opcional. Para usar o mapa, basta tocar no nome da cidade, no alto da tela. Aqui você pode anotar os dias, se quiser planejar. O dia de hoje aparece na aba Hoje.</p>
     <div id="familia-caixa"></div>
+    <div id="facil-caixa">
+      <h2>Modo simples</h2>
+      <p>Uma tela inicial com quatro botões grandes e letras maiores. Vale só para este celular.</p>
+      <button type="button" data-modo="simples">Usar o modo simples</button>
+    </div>
     <form id="form-dia">
       <label for="d-data">Dia</label>
       <input id="d-data" type="date" required>
@@ -257,7 +283,8 @@
     <input id="f-nome" maxlength="40" autocomplete="given-name" required>
     <div id="f-com-codigo">
       <label for="f-codigo">Código da família</label>
-      <input id="f-codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX">
+      <input id="f-codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX" aria-describedby="f-onde">
+      <p id="f-onde">Está na mensagem do convite. São 10 letras e números.</p>
     </div>
     <p id="f-explica"></p>
     <button type="submit"></button>
@@ -463,5 +490,6 @@
 <script src="carimbos.js"></script>
 <script src="diario.js"></script>
 <script src="hoje.js"></script>
+<script src="facil.js"></script>
 </body>
 </html>

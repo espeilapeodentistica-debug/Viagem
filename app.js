@@ -319,7 +319,7 @@ function subirPinos() {
 }
 // ---------- abas ----------
 // A barra tem quatro. "loja" é a outra metade de Compras, e "roteiro" é a aba Viagem: o nome antigo continua nos avisos já enviados.
-const ABAS = ['hoje', 'mapa', 'compras', 'loja', 'roteiro'], NA_BARRA = { loja: 'compras' };
+const ABAS = ['hoje', 'mapa', 'compras', 'loja', 'roteiro', 'inicio', 'mais'], NA_BARRA = { loja: 'compras' };
 let abaAberta = 'hoje', vista = null, vistaDeHoje = true;   // vista: onde ela deixou o mapa. vistaDeHoje: a aba Hoje mexeu nele depois disso
 const mapaDeFundo = () => abaAberta === 'hoje';             // em Hoje o mapa fica atrás, suave, só no alto da tela
 
@@ -415,7 +415,7 @@ function marcarVisita(chave, sim) {
 function irPara(aba) {
   document.dispatchEvent(new CustomEvent('aba', { detail: aba }));
   if (abaAberta === 'mapa' && aba !== 'mapa' && mapa) vista = mexeu || escolhido ? { center: mapa.getCenter(), zoom: mapa.getZoom(), pitch: mapa.getPitch(), bearing: mapa.getBearing() } : null;
-  abaAberta = aba;
+  abaAberta = document.body.dataset.aba = aba;
   for (const a of ABAS) $(`#aba-${a}`).hidden = a !== aba && !(a === 'mapa' && mapaDeFundo());
   $('#aba-mapa').inert = $('#aba-mapa').classList.toggle('fundo', mapaDeFundo());
   document.querySelectorAll('nav button').forEach(b => b.dataset.ir === (NA_BARRA[aba] || aba) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
