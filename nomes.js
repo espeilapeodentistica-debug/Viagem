@@ -6,7 +6,8 @@ const NOMES = {
   // Tóquio
   'Senso-ji': ['浅草寺', 'Templo de Asakusa'], 'Santuário Meiji': ['明治神宮'], 'Cruzamento de Shibuya': ['渋谷スクランブル交差点'],
   'Shinjuku Gyoen': ['新宿御苑', 'Jardim Imperial de Shinjuku'], 'Tokyo Skytree': ['東京スカイツリー', 'Torre Skytree de Tóquio'], 'Tokyo Tower': ['東京タワー', 'Torre de Tóquio'],
-  'Parque Ueno': ['上野恩賜公園'], 'teamLab Planets': ['チームラボプラネッツ', 'Museu de arte digital teamLab'], 'Yanaka Ginza': ['谷中銀座', 'Rua comercial de Yanaka'],
+  'Parque Ueno': ['上野恩賜公園'], 'teamLab Planets': ['チームラボプラネッツ', 'Museu de arte digital teamLab'], 'teamLab Borderless': ['チームラボボーダレス', 'Museu de arte digital teamLab'],
+  'Museu Ghibli': ['三鷹の森ジブリ美術館', 'Museu Ghibli da Floresta de Mitaka'], 'Tokyo DisneySea': ['東京ディズニーシー'], 'Sunshine City': ['サンシャインシティ'], 'Yanaka Ginza': ['谷中銀座', 'Rua comercial de Yanaka'],
   'Mercado externo de Tsukiji': ['築地場外市場'], 'Omoide Yokocho': ['思い出横丁', 'Beco das Lembranças'], 'Ameyoko': ['アメ横', 'Rua de comércio Ameyoko'],
   'Akihabara': ['秋葉原'], 'Rua Takeshita': ['竹下通り'], 'Ginza': ['銀座'], 'Nakano Broadway': ['中野ブロードウェイ', 'Galeria Broadway de Nakano'],
   // Shibuya e Harajuku
@@ -37,7 +38,7 @@ const NOMES = {
   'Todai-ji': ['東大寺', 'Grande Templo do Leste'], 'Parque de Nara': ['奈良公園'], 'Kasuga Taisha': ['春日大社', 'Grande Santuário Kasuga'], 'Kofuku-ji': ['興福寺', 'Templo Kofuku'], 'Jardim Isuien': ['依水園'],
   'Naramachi': ['ならまち', 'Bairro antigo de Nara'], 'Nakatanidou': ['中谷堂', 'Loja de mochi Nakatani'], 'Rua Higashimuki': ['東向商店街'],
   // Hiroshima e Miyajima
-  'Cúpula da Bomba Atômica': ['原爆ドーム'], 'Museu Memorial da Paz': ['広島平和記念資料館'], 'Castelo de Hiroshima': ['広島城'], 'Jardim Shukkeien': ['縮景園'], 'Santuário Itsukushima (Miyajima)': ['厳島神社'],
+  'Cúpula da Bomba Atômica': ['原爆ドーム'], 'Museu Memorial da Paz': ['広島平和記念資料館'], 'Parque Memorial da Paz': ['広島平和記念公園'], 'Castelo de Hiroshima': ['広島城'], 'Jardim Shukkeien': ['縮景園'], 'Santuário Itsukushima (Miyajima)': ['厳島神社'],
   'Daisho-in (Miyajima)': ['大聖院', 'Templo Daisho'], 'Okonomimura': ['お好み村', 'Vila do okonomiyaki'], 'Rua Hondori': ['広島本通商店街'],
   // Hakone
   'Santuário de Hakone': ['箱根神社'], 'Museu ao Ar Livre': ['彫刻の森美術館'], 'Owakudani': ['大涌谷', 'Grande Vale Fervente'], 'Parque Gora': ['箱根強羅公園'], 'Museu Pola': ['ポーラ美術館'],
@@ -69,7 +70,7 @@ const NOMES = {
   'Castelo de Himeji': ['姫路城'], 'Jardim Koko-en': ['好古園'], 'Engyo-ji': ['圓教寺', 'Templo Engyo'], 'Rua Miyuki': ['みゆき通り'],
   // Fukuoka
   'Parque Ohori': ['大濠公園'], 'Santuário Kushida': ['櫛田神社'], 'Dazaifu Tenmangu': ['太宰府天満宮', 'Santuário Tenmangu de Dazaifu'], 'Fukuoka Tower': ['福岡タワー', 'Torre de Fukuoka'],
-  'Barracas yatai de Nakasu': ['中洲屋台'], 'Canal City Hakata': ['キャナルシティ博多', 'Shopping Canal City'], 'Tenjin': ['天神'],
+  'Tocho-ji': ['東長寺'], 'Barracas yatai de Nakasu': ['中洲屋台'], 'Canal City Hakata': ['キャナルシティ博多', 'Shopping Canal City'], 'Tenjin': ['天神'],
   // Sapporo e Otaru
   'Parque Odori': ['大通公園'], 'Torre de TV de Sapporo': ['さっぽろテレビ塔'], 'Museu da Cerveja Sapporo': ['サッポロビール博物館'], 'Santuário de Hokkaido': ['北海道神宮'], 'Monte Moiwa': ['藻岩山'], 'Canal de Otaru': ['小樽運河'],
   'Mercado Nijo': ['二条市場'], 'Susukino': ['すすきの'], 'Tanukikoji': ['狸小路商店街', 'Rua comercial do Tanuki'],

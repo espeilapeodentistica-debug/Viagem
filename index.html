@@ -194,6 +194,13 @@
       <button type="submit">Adicionar ao roteiro</button>
       <p id="msg-dia" class="aviso" hidden></p>
     </form>
+    <details id="carregar">
+      <summary>Carregar o roteiro de um arquivo</summary>
+      <p>Adiciona de uma vez os dias e as reservas que estão no arquivo. Não apaga nada do que já está no app.</p>
+      <label class="botao">Escolher o arquivo<input id="carregar-arquivo" type="file" accept=".json,application/json"></label>
+      <div id="carregar-escolha"></div>
+      <p id="msg-carregar" class="aviso" role="status" hidden></p>
+    </details>
     <ul id="dias"></ul>
     <div id="mapas-caixa"></div>
     <details>
@@ -504,6 +511,7 @@
 <script src="codigo.js"></script>
 <script src="cofre.js"></script>
 <script src="reservas.js"></script>
+<script src="roteiro.js"></script>
 <script src="mala.js"></script>
 <script src="carimbos.js"></script>
 <script src="diario.js"></script>

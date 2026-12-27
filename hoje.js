@@ -44,6 +44,16 @@ function figura(l) {
   return `<svg class="figura" viewBox="0 0 48 48" aria-hidden="true">${FIGURAS[f].map(d => d[0] === '#' ? `<path class="cheio" d="${d.slice(1)}"/>` : `<path d="${circulos(d)}"/>`).join('')}${FURO[f] ? `<path class="furo" d="${circulos(FURO[f])}"/>` : ''}</svg>`;
 }
 
+// ---------- contagem ----------
+// O dia do primeiro voo, se estiver nas reservas até uma semana antes do primeiro dia do roteiro: a viagem começa nele, não na chegada.
+const partida = primeiro => reservas().find(r => r.que === 'voo' && r.data && r.data < primeiro && diasEntre(r.data, primeiro) <= 7)?.data || '';
+function contagem(h, sai, primeiro) {
+  const ate = diasEntre(h, sai || primeiro.data), chega = diasEntre(h, primeiro.data), onde = cidade(primeiro.cidade).nome;
+  if (ate > 1) return `Faltam ${ate} dias para a viagem.`;
+  if (ate === 1) return 'A viagem começa amanhã!';
+  return `${ate === 0 ? 'A viagem começa hoje! ' : ''}${chega === 1 ? `A chegada a ${onde} é amanhã.` : `Faltam ${chega} dias para chegar a ${onde}.`}`;
+}
+
 // ---------- desenho ----------
 const por = (sel, html) => { const e = $(sel); if (e.tela !== html) e.innerHTML = e.tela = html; };   // só mexe no que mudou, para não tirar o foco do dedo
 const parada = p => `<li><button type="button" ${p.dado}><span class="marca-tipo ${p.cor || ''}">${p.desenho}</span><span class="corpo"><b>${esc(p.titulo)}</b><span class="dist">${p.hora ? `<strong>${esc(p.hora)}</strong> · ` : ''}${esc(p.texto)}</span></span>${p.figura || ''}</button></li>`;
@@ -51,10 +61,10 @@ const trilha = (titulo, ls) => ls.length ? `<h3 class="subtitulo">${esc(titulo)}
 function desenharHoje() {
   if (!mapaDeFundo()) return;   // desenhada de novo quando ela volta para cá
   const h = hoje(), ds = diasEmOrdem(), deHoje = ds.filter(d => d.data === h), d = deHoje.find(x => x.cidade === atual.id) || deHoje.find(x => mesmaCidade(cidade(x.cidade), atual)) || deHoje[0];
-  const aqui = d && mesmaCidade(cidade(d.cidade), atual), faltam = ds.length ? diasEntre(h, ds[0].data) : 0;
+  const aqui = d && mesmaCidade(cidade(d.cidade), atual), faltam = ds.length ? diasEntre(h, ds[0].data) : 0, sai = faltam > 0 ? partida(ds[0].data) : '';
   $('#hoje-data').textContent = maiuscula(dataBonita(h));
   $('#hoje-titulo').textContent = aqui ? `Dia ${diasEntre(ds[0].data, h) + 1} – ${atual.nome}` : faltam > 0 ? atual.nome : `Hoje em ${atual.nome}`;
-  avisar('#hoje-resumo', aqui ? deHoje.filter(x => mesmaCidade(cidade(x.cidade), atual)).map(x => x.nota).filter(Boolean).join('. ') : faltam > 1 ? `Faltam ${faltam} dias para a viagem.` : faltam === 1 ? 'A viagem começa amanhã!' : '');
+  avisar('#hoje-resumo', aqui ? deHoje.filter(x => mesmaCidade(cidade(x.cidade), atual)).map(x => x.nota).filter(Boolean).join('. ') : faltam > 0 ? contagem(h, sai, ds[0]) : '');
   $('#hoje-outra').hidden = !d || aqui;
   por('#hoje-outra', d && !aqui ? `No roteiro, hoje é dia de ${esc(cidade(d.cidade).nome)}. <button type="button" data-hoje-cidade="${esc(d.id)}">Ver ${esc(cidade(d.cidade).nome)}</button>` : '');
 

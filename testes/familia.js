@@ -74,7 +74,7 @@ const fotos = process.env.FOTOS;
   assert.equal(await a.evaluate(async ([codigo, mudancas]) => (await pedir({ codigo, desde: 0, mudancas })).versao > 0, [codigo.replace('-', ''), lixo]), true); const certo = await estado(a); await sinc(a, c); assert.deepEqual(await estado(a), certo); assert.deepEqual(await estado(c), certo); await c.reload(); await sinc(c); assert.deepEqual(await estado(c), certo);
 
   // colar uma cópia só soma; a cópia não leva o código
-  await a.click('[data-ir=roteiro]'); await a.click('#aba-roteiro details summary'); const n = (await dias(a)).length;
+  await a.click('[data-ir=roteiro]'); await a.click('#aba-roteiro details:has(#colar) summary'); const n = (await dias(a)).length;
   await a.fill('#colar', JSON.stringify({ aqui: { cidade: 'nara' }, dias: [{ data: '2027-01-04', cidade: 'nara', nota: 'da Ana' }, { data: '2027-01-11', cidade: 'nara', nota: 'colado' }], compras: [{ item: 'Segredo de Ana', loja: 'daiso' }] })); await a.click('#btn-colar'); await a.getByText('somado à viagem').waitFor(); assert.equal((await dias(a)).length, n + 1); assert.equal(await a.evaluate(() => S.compras.length), 1);
   await a.click('#btn-copiar'); await a.getByText('Copiado.').waitFor(); assert(!(await a.evaluate(() => navigator.clipboard.readText())).includes(codigo.replace('-', '')));
 

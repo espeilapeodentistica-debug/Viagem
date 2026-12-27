@@ -10,6 +10,9 @@ const CIDADES = [
     ['Tokyo Tower', 'ver', 35.6586, 139.7454, 'A melhor foto é do templo Zojo-ji, logo ao lado.'],
     ['Parque Ueno', 'ver', 35.7156, 139.7745, 'Museus, lago e templos no mesmo parque.'],
     ['teamLab Planets', 'ver', 35.6491, 139.7898, 'Arte digital imersiva. Compre o ingresso antes.'],
+    ['teamLab Borderless', 'ver', 35.6616, 139.7418, 'Arte digital em Azabudai Hills, no subsolo do Garden Plaza B. Compre o ingresso antes.'],
+    ['Museu Ghibli', 'ver', 35.6963, 139.5704, 'Fica em Mitaka, a oeste. Só entra com ingresso comprado antes, com hora marcada.'],
+    ['Tokyo DisneySea', 'ver', 35.6272, 139.8886, 'Fica em Urayasu, a leste. Ocupa o dia inteiro. Compre o ingresso antes.'],
     ['Yanaka Ginza', 'ver', 35.7276, 139.7653, 'Rua antiga, com clima de bairro.'],
     ['Mercado externo de Tsukiji', 'comer', 35.6654, 139.7707, 'Sushi e petiscos. Vá de manhã.'],
     ['Omoide Yokocho', 'comer', 35.6930, 139.6995, 'Beco de espetinhos em Shinjuku, melhor à noite.'],
@@ -17,7 +20,8 @@ const CIDADES = [
     ['Akihabara', 'comprar', 35.6984, 139.7731, 'Eletrônicos, anime e games.'],
     ['Rua Takeshita', 'comprar', 35.6712, 139.7031, 'Moda jovem e crepes em Harajuku.'],
     ['Ginza', 'comprar', 35.6717, 139.7650, 'Lojas grandes de Uniqlo, Muji e a papelaria Itoya.'],
-    ['Nakano Broadway', 'comprar', 35.7090, 139.6657, 'Colecionáveis e itens usados de anime.'] ] },
+    ['Nakano Broadway', 'comprar', 35.7090, 139.6657, 'Colecionáveis e itens usados de anime.'],
+    ['Sunshine City', 'comprar', 35.7289, 139.7190, 'Shopping grande em Ikebukuro, com loja de Pokémon e aquário.'] ] },
   { id: 'quioto', nome: 'Quioto', jp: '京都', cor: '#8e3a80', lat: 34.9858, lon: 135.7588, raio: 9000, lugares: [
     ['Fushimi Inari Taisha', 'ver', 34.9671, 135.7727, 'O caminho dos torii vermelhos. Vá cedo para fugir da multidão.'],
     ['Kiyomizu-dera', 'ver', 34.9949, 135.7850, 'Varanda de madeira com vista da cidade.'],
@@ -54,6 +58,7 @@ const CIDADES = [
     ['Rua Higashimuki', 'comprar', 34.6833, 135.8286, 'Galeria coberta ao lado da estação Kintetsu.'] ] },
   { id: 'hiroshima', nome: 'Hiroshima e Miyajima', jp: '広島', cor: '#c2571a', lat: 34.3945, lon: 132.4560, raio: 8000, lugares: [
     ['Cúpula da Bomba Atômica', 'ver', 34.3955, 132.4536, 'Patrimônio da Humanidade, à beira do rio.'],
+    ['Parque Memorial da Paz', 'ver', 34.3928, 132.4524, 'Entre a Cúpula e o museu, com o Monumento das Crianças e os tsurus de papel.'],
     ['Museu Memorial da Paz', 'ver', 34.3915, 132.4531, 'Visita forte. Separe pelo menos duas horas.'],
     ['Castelo de Hiroshima', 'ver', 34.4027, 132.4592, 'Veja o fosso e o parque em volta.'],
     ['Jardim Shukkeien', 'ver', 34.4003, 132.4677, 'Paisagens em miniatura ao redor de um lago.'],
@@ -136,6 +141,7 @@ const CIDADES = [
   { id: 'fukuoka', nome: 'Fukuoka', jp: '福岡', cor: '#ca6f1e', lat: 33.5900, lon: 130.4070, raio: 8000, lugares: [
     ['Parque Ohori', 'ver', 33.5860, 130.3764, 'Lago com ilhas ligadas por pontes.'],
     ['Santuário Kushida', 'ver', 33.5930, 130.4106, 'O santuário do festival Yamakasa.'],
+    ['Tocho-ji', 'ver', 33.5951, 130.4141, 'Templo com um grande Buda sentado, de madeira, e um pagode vermelho.'],
     ['Dazaifu Tenmangu', 'ver', 33.5215, 130.5349, 'Santuário dos estudos, fora do centro.'],
     ['Fukuoka Tower', 'ver', 33.5933, 130.3515, 'Mirante ao lado da praia Momochi.'],
     ['Barracas yatai de Nakasu', 'comer', 33.5912, 130.4067, 'Ramen à beira do rio, à noite.'],
@@ -268,7 +274,7 @@ CIDADES.push(
     ['Omotesando', 'comprar', 35.6672, 139.7088, 'Avenida arborizada com lojas de marca.'] ] },
 );
 // Destaques no topo da escolha, por região; o resto aparece em "Outras cidades".
-const DESTAQUES = ['toquio', 'shibuya', 'fuji', 'quioto', 'higashiyama', 'arashiyama', 'kinkakuji', 'osaka', 'nara'];
+const DESTAQUES = ['toquio', 'shibuya', 'fuji', 'quioto', 'higashiyama', 'arashiyama', 'kinkakuji', 'osaka', 'nara', 'hiroshima', 'fukuoka', 'kanazawa', 'hakone'];
 
 // Área de japao.webp (feito por testes/japao.js) e as etiquetas sobre ele: [cidade, texto, posição da etiqueta em % da imagem].
 const MAPA_JAPAO = { oeste: 128.6, leste: 146.4, norte: 46, sul: 30.6, fator: .79 };

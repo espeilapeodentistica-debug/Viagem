@@ -154,7 +154,7 @@ async function desenharCodigo(p, n, tipo) {
   // guarda depois de fechar; cópia e recuperação
   await p.reload(); assert.equal(await cid(), 'Matsumoto'); assert.equal(await p.evaluate(() => S.compras.length), 3);
   const copia = await p.evaluate(() => localStorage.viagem); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.click('#btn-fechar');
-  await p.click('[data-ir=roteiro]'); await p.click('#aba-roteiro summary'); await p.fill('#colar', 'oi'); await p.click('#btn-colar'); await p.getByText('Nada foi alterado').waitFor();
+  await p.click('[data-ir=roteiro]'); await p.click('#aba-roteiro details:has(#colar) summary'); await p.fill('#colar', 'oi'); await p.click('#btn-colar'); await p.getByText('Nada foi alterado').waitFor();
   await p.fill('#colar', copia); await p.click('#btn-colar'); assert.equal(await p.locator('#dias [data-id]').count(), 4); assert.equal(await cid(), 'Matsumoto');
   // texto só com compras: soma, sem repetir nem mexer no resto
   const antes = await p.evaluate(() => JSON.parse(localStorage.viagem)), soCompras = JSON.stringify({ compras: [{ item: ' kit kat de MATCHA', loja: 'don quijote' }, { item: 'Kit Kat de matcha', loja: 'Daiso' }, { item: 'Item de teste', loja: 'Daikoku Drug', nota: 'n' }, { item: 'Item de teste', loja: 'Daikoku Drug' }] });

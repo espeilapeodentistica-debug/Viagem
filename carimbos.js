@@ -57,7 +57,7 @@ const FIGURA_DE = [
   [/fushimi inari/i, 'portais'], [/buda|kotoku/i, 'buda'], [/pagode|yasaka \(/i, 'pagode'], [/castelo|jinya|nagamachi|posto de controle/i, 'castelo'], [/oasis|skytree|torre de tv|fukuoka tower|landmark|tsutenkaku/i, 'antena'], [/tower|torre|sky/i, 'torre'],
   [/senso-ji|yokocho|susukino|pontocho/i, 'lanterna'], [/bambu/i, 'bambu'], [/parque de nara|naramachi|higashimuki|kasuga/i, 'cervo'], [/bomba|paz/i, 'tsuru'], [/cruzamento/i, 'faixa'], [/onsen|owakudani|yumoto/i, 'termas'],
   [/shirakawa|hida no sato|oshino/i, 'casa'], [/cerveja/i, 'cerveja'], [/ramen|noodles|gyoza/i, 'lamen'], [/mochi|okonomi|yatai|dotonbori|nakatanidou/i, 'dango'], [/mercado (externo|nishiki|kuromon|omicho|nijo)|ameyoko/i, 'peixe'],
-  [/akihabara|den den|broadway|parco/i, 'jogo'], [/universal|fuji-q/i, 'roda'], [/trem|railway/i, 'trem'], [/ponte|togetsukyo/i, 'ponte'], [/gion|chaya|kamishichiken|ninenzaka|quimonos|teramachi|komachi|sanmachi/i, 'leque'],
+  [/akihabara|den den|broadway|parco/i, 'jogo'], [/universal|fuji-q|disney/i, 'roda'], [/trem|railway/i, 'trem'], [/ponte|togetsukyo/i, 'ponte'], [/gion|chaya|kamishichiken|ninenzaka|quimonos|teramachi|komachi|sanmachi/i, 'leque'],
   [/fuji|oishi|monte|gora|teleférico/i, 'montanha'], [/lago|cachoeira|canal|enoshima|yamashita|kanmangafuchi|aquário|red brick/i, 'onda'], [/odori|hokkaido/i, 'neve'], [/museu/i, 'museu'],
   [/santuário|taisha|tenmangu|hachimangu|toshogu|benten/i, 'portal'], [/-(ji|dera|in|do)\b|kannon/i, 'templo'], [/jardi|gyoen|yoyogi|ohori|maruyama|sanso|filósofo/i, 'pinheiro'],
 ];
