@@ -633,6 +633,7 @@ function somarCopia(novo) {
 $('#btn-colar').onclick = () => {
   try {
     const n = JSON.parse($('#colar').value);
+    if (n?.tipo === 'roteiro') { if (!oferecerRoteiro(n)) throw 0; $('#colar').value = ''; return avisar('#msg-dados', ''); }   // roteiro.js: só acrescenta
     const compras = listaDe(n.compras).filter(c => c?.item).map(c => ({ id: novoId(), item: String(c.item).trim(), loja: String(c.loja || '').trim(), nota: String(c.nota || ''), ...setorColado(c.setor), ok: !!c.ok, ...(c.oculto ? { oculto: true } : {}) }));
     // Texto só com compras: soma à lista e não mexe no resto.
     if (compras.length && Object.keys(n).join() === 'compras') {

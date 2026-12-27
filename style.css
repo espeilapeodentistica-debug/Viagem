@@ -375,7 +375,8 @@ nav .ic{width:27px;height:27px}nav button[aria-current],.fichas button[aria-pres
 .subtitulo,#guia h2,#dias h3,.valores label,[for=q-guia]{display:flex;align-items:center;gap:8px}
 #dias h3 .ic,#guia h2 .ic{width:28px;height:28px;stroke-width:2.100}
 #novo-item summary{justify-content:flex-start;gap:10px}#novo-item summary::after{margin-left:auto}
-#conversor summary{gap:10px}
+#conversor summary,#carregar summary{gap:10px}
+#carregar button{height:auto;min-height:48px;padding-block:8px}#carregar-escolha,#msg-carregar{scroll-margin-block:56px 96px}
 #escolha-lista button{justify-content:flex-start}#escolha-lista button span{margin-left:auto}#escolha-lista .ic{width:32px;height:32px;stroke-width:2}
 .com-ic{grid-template-columns:34px 1fr;column-gap:14px}.com-ic>.ic{grid-row:1/3;align-self:center;width:34px;height:34px;stroke-width:2}
 @media(max-width:420px){#botoes-mapa,#botoes-familia{gap:4px}.flutua{gap:5px;padding:0 9px 0 8px;font-size:15px}.flutua .ic{width:18px;height:18px}}@media(max-width:374px){.flutua{font-size:14px}}@media(max-width:350px){#botoes-mapa .ic{display:none}}
@@ -503,6 +504,7 @@ main>section#aba-inicio{top:0;display:flex;flex-direction:column;padding:calc(en
 #btn-inicio{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:33px;color:var(--papel);font-size:21px;--i:var(--azul)}
 .facil{font-size:19px}
 .facil :is(label,.subtitulo,.dist,.nota,.explica,.aviso){font-size:18px}.facil .acoes{gap:10px;margin:10px 0 6px}.facil :is(.acoes a,.acoes button){justify-content:center;min-height:52px;padding:0 22px;border:2px solid var(--acao);border-radius:26px;background:var(--papel);color:var(--acao);font-size:19px;font-weight:700}.facil .acoes a{background:var(--acao);color:var(--papel)}
+.facil #reservas .acoes{gap:8px;padding:0 6px}.facil #reservas .acoes :is(a,button){padding:0 13px}.facil #reservas .acoes button{background:var(--papel);font-weight:700}
 .facil #placa em{font-size:16px}.facil #placa .cid{font-size:21px}.facil #placa .nome{min-height:46px;border-radius:23px;padding:0 18px}
 .facil #hoje-lugares .pilula{min-height:56px;border:2px solid var(--acao);background:var(--papel);color:var(--acao);box-shadow:none;--i:var(--destaque)}
 .facil #botoes-mapa{z-index:5}.facil .balao-wc{z-index:6}   /* os pinos passam por baixo dos botões */

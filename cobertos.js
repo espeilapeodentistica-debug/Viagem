@@ -8,7 +8,7 @@ const anoNovo = () => { const { data } = agoraNoJapao(), d = (dia?.data > data ?
 // ---------- lugares cobertos ----------
 // Dos lugares prontos de data.js, os que valem a pena com chuva, e o que fica abrigado em cada um.
 const COBERTOS = {
-  'Tokyo Skytree': 'Embaixo da torre há um shopping grande, o Solamachi. Com nuvem baixa não se vê muito lá do alto.', 'teamLab Planets': 'Tudo em ambiente fechado. Compre o ingresso antes.',
+  'Tokyo Skytree': 'Embaixo da torre há um shopping grande, o Solamachi. Com nuvem baixa não se vê muito lá do alto.', 'teamLab Planets': 'Tudo em ambiente fechado. Compre o ingresso antes.', 'teamLab Borderless': 'Tudo em ambiente fechado. Compre o ingresso antes.', 'Museu Ghibli': 'Quase tudo em ambiente fechado. Só com ingresso comprado antes.', 'Sunshine City': 'Shopping grande, com aquário.',
   'Parque Ueno': 'Vá pelos museus do parque. O Museu Nacional fecha de 26 a 31/12.', 'Nakano Broadway': 'Shopping fechado, com corredores de lojas de colecionador.', Ginza: 'Lojas de departamento e a papelaria Itoya, uma perto da outra.', Akihabara: 'Lojas de vários andares, como a Yodobashi Camera.',
   'Shibuya Parco': 'Shopping fechado, com andar de jogos e personagens.', 'Shibuya 109': 'Shopping fechado, bem ao lado da estação.',
   'Mercado Nishiki': 'Rua coberta de comidas.', 'Ruas Teramachi e Shinkyogoku': 'Galerias cobertas, ligadas ao Mercado Nishiki.', 'Castelo Nijo': 'O palácio é visitado por dentro, mas fecha de 26/12 a 3/1.', 'Sanjusangen-do': 'Salão comprido, com as mil estátuas de Kannon.',
