@@ -1,7 +1,7 @@
 'use strict';
-// Modo simples, para quem se perde com muitos botões: a tela inicial tem quatro, e "Voltar ao início" fica sempre no mesmo lugar.
-// Cada celular tem o seu modo. Quem entra pelo convite começa no simples. O visual está no fim do style.css, em body.facil.
-const MODO = 'viagem-modo';   // 'simples', 'completo' ou nada: a pessoa ainda não escolheu
+// Modo simples, para quem se perde com muitos botões: a tela inicial tem cinco, e "Voltar ao início" fica sempre no mesmo lugar.
+// O app abre nele. O app completo é opcional: fica só no celular de quem escolheu, em "Mais opções". O visual está no fim do style.css, em body.facil.
+const MODO = 'viagem-modo';   // 'completo' ou 'simples', guardado só quando a pessoa escolhe. Sem escolha, vale o simples
 const noSimples = () => document.body.classList.contains('facil');
 
 const INICIO = [
@@ -9,6 +9,7 @@ const INICIO = [
   ['mapa', 'Ver o mapa', () => { filtro = 'todos'; escolhido = null; lojaVista = null; irPara('mapa'); desenharLugares(); abrirQuadro('fechado'); localizar(); }],   // na cidade, o mapa já abre onde a pessoa está
   ['banheiro', 'Achar um banheiro', () => { abrirFiltro('perto'); perto.tipo = 'banheiro'; desenharLugares(); }],
   ['familia', 'Onde está a família', () => comFamilia(() => $('#btn-gente').click())],
+  ['codigo', 'Ler código de barras', () => atalho('codigo')],   // na loja: o que é o produto
 ];
 const MAIS = [
   ['encontro', 'Ponto de encontro', () => comFamilia(abrirEncontros)],
@@ -18,7 +19,6 @@ const MAIS = [
   ['iene', 'Ver um preço em reais', () => atalho('iene')],
   ['frases', 'Frases em japonês', () => atalho('frases')],
   ['compras', 'Minha lista de compras', () => { abrirSetor(null); irPara('compras'); }],
-  ['codigo', 'Ler código de barras', () => atalho('codigo')],
   ['reservas', 'Minhas reservas', () => abrirViagem('reservas')],
   ['mala', 'Minha mala', () => abrirViagem('mala')],
   ['diario', 'Meu diário', () => abrirViagem('diario')],
@@ -42,10 +42,11 @@ function seguirViagem() {
 }
 function desenharInicio() {
   const nome = S.familia?.nome;
-  $('#inicio-titulo').textContent = nome ? `Olá, ${nome}!` : 'Olá!'; $('#inicio-data').textContent = maiuscula(dataBonita(hoje()));
+  $('#inicio-titulo').textContent = nome ? `Olá, ${nome}!` : 'Olá!'; $('#inicio-data').textContent = maiuscula(dataBonita(hoje())); $('#inicio-entrar').hidden = !!S.familia;
 }
+$('#inicio-entrar').onclick = () => abrirEntrada(false);
 const noInicio = () => { if (noSimples() && abaAberta === 'inicio') { seguirViagem(); desenharInicio(); } };
-document.addEventListener('familia-mudou', () => { noInicio(); mostrarOferta(); });
+document.addEventListener('familia-mudou', noInicio);
 document.addEventListener('posicao', noInicio);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) noInicio(); });
 
@@ -65,17 +66,14 @@ function acertarMapa(sim) {
   em3d = quer3d; mostrarBotao3d(); predios?.ligar(em3d); pintarPlantas(); vista = null; vistaDeHoje = true;   // o mapa abre de novo na cidade
 }
 function usarModo(modo) {
-  const sim = modo === 'simples'; gravar(MODO, modo); document.body.classList.toggle('facil', sim);
-  if (sim) { $('nav').append(voltar); if ($('#escolha').open) $('#escolha').close(); } else voltar.remove();
-  acertarMapa(sim); mostrarOferta(); if (sim) aoInicio(); else { abrirParte('dias'); irPara('hoje'); }   // em Viagem, Roteiro: é onde fica o botão que traz o modo simples de volta
+  const sim = modo === 'simples'; document.body.classList.toggle('facil', sim);
+  if (sim) $('nav').append(voltar); else voltar.remove();
+  acertarMapa(sim); if (sim) return aoInicio();
+  abrirParte('dias'); irPara('hoje'); if (semCidade()) abrirEscolha(true);   // em Viagem, Roteiro: é onde fica o botão que traz o modo simples de volta
 }
-document.addEventListener('click', e => { const m = e.target.closest('[data-modo]')?.dataset.modo; if (m) usarModo(m); });
-// Quem já estava na viagem antes do modo simples: uma pergunta em Hoje, até a pessoa responder.
-function mostrarOferta() { $('#hoje-facil').hidden = noSimples() || !S.familia || !!ler(MODO, ''); avisarIcone(); }
-// familia.js: `convidada` entrou com o código logo na primeira vez que abriu o app. Depois de entrar, os passos do ícone (instalar.js).
-globalThis.aoEntrarNaFamilia = convidada => { if (convidada && !ler(MODO, '')) usarModo('simples'); oferecerIcone(); };
+document.addEventListener('click', e => { const m = e.target.closest('[data-modo]')?.dataset.modo; if (m) { gravar(MODO, m); usarModo(m); } });
 
-if (ler(MODO, '') === 'simples' || (convite && !ler(MODO, ''))) usarModo('simples');
+// ---------- ao abrir ----------
+if (ler(MODO, '') !== 'completo') usarModo('simples'); else if (semCidade()) abrirEscolha(true);
 // O ícone do iPhone não recebe o que foi feito no Safari. Se ele também não trouxe o convite no endereço (instalar.js), pede logo o código.
-else if (primeiraVez && !S.familia && !convite && peloIcone()) abrirEntrada(false);
-mostrarOferta();
+if (semCidade() && !S.familia && !convite && peloIcone()) abrirEntrada(false);

@@ -20,8 +20,9 @@ $('#por-icone').addEventListener('close', () => { if (location.hash.startsWith('
 // O aviso: uma linha no início do modo simples, um cartão em Hoje no app completo. Some quando a pessoa diz que já colocou.
 function avisarIcone() {
   const sim = podePorIcone() && !!S.familia && ler(ICONE_POSTO, '') !== 'pronto';
-  $('#inicio-icone').hidden = !sim; $('#hoje-icone').hidden = !sim || !$('#hoje-facil').hidden;   // um convite de cada vez
+  $('#inicio-icone').hidden = !sim; $('#hoje-icone').hidden = !sim;
 }
+document.addEventListener('familia-mudou', avisarIcone); avisarIcone();
 // Logo depois de entrar na viagem, os passos abrem sozinhos, uma vez só.
 const oferecerIcone = () => { if (podePorIcone() && !ler(ICONE_POSTO, '')) abrirPassosIcone(); };
 

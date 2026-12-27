@@ -5,7 +5,7 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
   const srv = await require('./servidor.js')(), b = await chromium.launch(), erros = [];
   const achada = { sapporo: { osm_id: 9, name: 'Sapporo', lat: '43.0621', lon: '141.3544' }, matsumoto: { osm_id: 8, name: 'Matsumoto', lat: '36.2380', lon: '137.9720' } };
   const celular = async (nome, viagem = { aqui: { cidade: 'toquio' } }) => {
-    const c = await b.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] }); c.setDefaultTimeout(6000);
+    const c = await b.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] }); await require('./completo.js')(c); c.setDefaultTimeout(6000);
     await c.route(/^https:/, r => {
       const u = r.request().url();
       if (/overpass/.test(u)) return r.fulfill({ json: { elements: [] } });

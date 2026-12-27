@@ -21,7 +21,7 @@ async function desenharCodigo(p, n, tipo) {
   for (const [i, l, s] of [['Protetor solar', '', 'skincare'], ['Removedor de maquiagem', '', 'skincare'], ['Kit de maquiagem', '', 'maquiagem'], ['Máscara de cílios', '', 'maquiagem'], ['Máscara de cabelo', 'Daikoku Drug', 'cabelo'], ['Máscara quente para os olhos', '', 'farmacia'], ['Vitamina C', '', 'skincare'], ['Vitamina D', '', 'farmacia'], ['Caneta pincel', '', 'papelaria'], ['Fone de ouvido', '', 'eletronicos'], ['Calça', '', 'roupa'], ['Presente', 'uniqlo ', 'roupa'], ['クルトガ ペン', '', 'papelaria'], ['Kit Kat', 'Don Quijote', 'diferentes']]) assert.equal(sugerirSetor(i, l), s, i);
   await new Promise(r => srv.listen(0, r));
   const url = `http://localhost:${srv.address().port}/`, b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', geolocation: { latitude: 35.7100, longitude: 139.7950 }, permissions: ['geolocation'] });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', geolocation: { latitude: 35.7100, longitude: 139.7950 }, permissions: ['geolocation'] }); await require('./completo.js')(ctx);
   ctx.setDefaultTimeout(12000);   // sem placa de vídeo, um quadro em 3D leva segundos
   const p = await ctx.newPage(), erros = []; let falhar = false, consultas = [], doMapa = [];
   p.on('pageerror', e => erros.push(e.message));
@@ -196,7 +196,7 @@ async function desenharCodigo(p, n, tipo) {
   // câmera de mentira, com o código filmado
   const filme = path.join(require('os').tmpdir(), `codigo-${process.pid}.mjpeg`); fs.writeFileSync(filme, await desenharCodigo(p, JAN, 'image/jpeg'));
   const bc = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${filme}`] });
-  const cc = await bc.newContext({ viewport: { width: 390, height: 844 }, permissions: ['camera'], serviceWorkers: 'block' }), k = await cc.newPage(); k.on('pageerror', e => erros.push(e.message));
+  const cc = await bc.newContext({ viewport: { width: 390, height: 844 }, permissions: ['camera'], serviceWorkers: 'block' }), k = await cc.newPage(); k.on('pageerror', e => erros.push(e.message)); await require('./completo.js')(cc);
   await cc.route(/^https:/, r => r.abort()); await k.goto(url); await k.click('[data-cidade=toquio]'); await k.click('[data-ir=compras]'); await k.click('#aba-compras [data-lado=loja]'); await k.click('#btn-codigo');
   await k.waitForFunction(() => document.querySelector('#video').videoWidth > 0); if (fotos) await k.screenshot({ path: path.join(fotos, 'camera.png') });
   await k.getByText(`Código ${JAN}`).waitFor({ timeout: 15000 }); assert.equal(await k.evaluate(() => camera), null, 'câmera ficou ligada');
@@ -208,12 +208,12 @@ async function desenharCodigo(p, n, tipo) {
   await p.setViewportSize({ width: 340, height: 600 }); await foto('pequeno');
   assert.deepEqual(erros, []);
   // sem internet, com o app já aberto uma vez
-  const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }), q = await c2.newPage(); await c2.route(/openfreemap/, mapaFalso); await c2.route(/er-api|frankfurter/, cotacao);
+  const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }), q = await c2.newPage(); await require('./completo.js')(c2); await c2.route(/openfreemap/, mapaFalso); await c2.route(/er-api|frankfurter/, cotacao);
   await q.goto(url); await q.evaluate(() => navigator.serviceWorker.ready); await q.waitForTimeout(500); await c2.setOffline(true); await q.reload();
   assert.equal(await q.locator('.cid').textContent(), 'Tóquio');
   await q.click('[data-cidade=toquio]'); await q.click('[data-ir=compras]'); await q.click('#aba-compras [data-lado=loja]'); await q.fill('#v-iene', '1000'); assert.equal(await q.inputValue('#v-real'), '40,00'); assert(await q.locator('#guia .cartao').count() > 30);
   // lugares cobertos, com o celular no horário do Brasil e 9h30 de 30/12 no Japão
-  const cw = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', serviceWorkers: 'block' }), w = await cw.newPage(); w.on('pageerror', e => erros.push(e.message)); cw.setDefaultTimeout(6000);
+  const cw = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', serviceWorkers: 'block' }), w = await cw.newPage(); w.on('pageerror', e => erros.push(e.message)); await require('./completo.js')(cw); cw.setDefaultTimeout(6000);
   await cw.route(/^https:/, r => r.abort()); await cw.route(/openfreemap/, mapaFalso);
   await cw.route(/overpass/, r => { const c = new URLSearchParams(r.request().postData()).get('data'); r.fulfill({ json: { elements: /aquarium/.test(c) ? [{ lat: 34.6860, lon: 135.8360, tags: { name: '奈良国立博物館', 'name:en': 'Nara National Museum', tourism: 'museum' } }] : /amenity=toilets/.test(c) ? [{ lat: 34.6851, lon: 135.8430, tags: { amenity: 'toilets' } }, { lat: 35.6815, lon: 139.7671, tags: { shop: 'convenience', name: 'ローソン' } }] : /郵便/.test(c) ? [{ lat: 35.6815, lon: 139.7671, tags: { shop: 'convenience', name: 'ファミリーマート' } }, { lat: 35.6820, lon: 139.7671, tags: { amenity: 'post_office', name: '郵便局' } }] : [] } }); });
   await w.clock.setFixedTime('2026-12-30T00:30:00Z'); await w.addInitScript(d => { localStorage.viagem ||= d; }, JSON.stringify({ aqui: { cidade: 'toquio' }, dias: [{ id: 'n', data: '2027-01-02', cidade: 'nara', nota: '' }], compras: [], cidades: [], extras: {}, vistos: {} }));
@@ -236,7 +236,7 @@ async function desenharCodigo(p, n, tipo) {
   // mapa 3D: o prédio de cada lugar com pino e de cada loja da lista fica pintado de vinho
   const dados = { aqui: { cidade: 'shibuya' }, dias: [], compras: [{ id: 'a', item: 'Kit Kat', loja: 'Don Quijote', nota: '', ok: false }], cidades: [], extras: {}, vistos: {} };
   const abrir = async rota => {
-    const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), g = await c.newPage(); g.on('pageerror', e => erros.push(e.message));
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), g = await c.newPage(); g.on('pageerror', e => erros.push(e.message)); await require('./completo.js')(c);
     await c.route(/openfreemap/, mapaFalso); await c.route(/er-api|frankfurter/, cotacao); await c.route(/tile\.openstreetmap/, semMapa); await c.route(/overpass/, r => r.fulfill({ json: { elements: sozinho(new URLSearchParams(r.request().postData()).get('data')) ? banheiros3d : [{ lat: 35.6595, lon: 139.6980, tags: { name: 'Don Quijote' } }] } })); if (rota) await c.route(rota, semMapa);
     await g.addInitScript(d => { localStorage.viagem ||= d; }, JSON.stringify(dados)); await g.goto(url); await g.click('[data-ir=mapa]'); return g;
   };
@@ -260,7 +260,7 @@ async function desenharCodigo(p, n, tipo) {
     let q = null; for (let i = 5; i < 11 && !q; i++) for (let j = 5; j < 11; j++) if ((i * 5 + j * 3) % 13 === 0) { q = [i * 256 + 26, j * 256 + 26]; break; }   // um parque vazio
     const cx = (x, y, l, a) => [[q[0] + x, q[1] + y], [q[0] + x + l, q[1] + y], [q[0] + x + l, q[1] + y + a], [q[0] + x, q[1] + y + a]], pr = h => ({ render_height: h, render_min_height: 0 });
     const outro = require('./bloco.js')([{ pts: cx(10, 10, 40, 30), props: pr(9) }, { pts: cx(45, 10, 40, 30), props: pr(9) }, { pts: cx(86, 10, 30, 30), props: pr(9) }, { pts: cx(120, 120, 60, 60), props: { ...pr(60), hide_3d: 1 } }, { pts: cx(120, 120, 28, 60), props: pr(20) }, { pts: cx(150, 120, 28, 60), props: pr(60) }]);
-    const t = ll(q[0] + 30, q[1] + 25), u = ll(q[0] + 130, q[1] + 150), c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), h = await c.newPage(); h.on('pageerror', e => erros.push(e.message));
+    const t = ll(q[0] + 30, q[1] + 25), u = ll(q[0] + 130, q[1] + 150), c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), h = await c.newPage(); h.on('pageerror', e => erros.push(e.message)); await require('./completo.js')(c);
     await c.route(/^https/, semMapa); await c.route(/openfreemap/, r => /teste\/14/.test(r.request().url()) ? r.fulfill({ body: outro, contentType: 'application/x-protobuf' }) : mapaFalso(r));
     await h.addInitScript(d => { localStorage.viagem ||= d; }, JSON.stringify({ ...dados, compras: [], extras: { shibuya: [{ nome: 'Templo', tipo: 'ver', ...t }, { nome: 'Torre', tipo: 'ver', ...u }] } })); await h.goto(url); await h.click('[data-ir=mapa]');
     await h.waitForFunction(() => predios?.estado); const antes = await h.evaluate(([t, u]) => { mapa.jumpTo({ center: [t.lon, t.lat], zoom: 17 }); destacar([]); return [t, u]; }, [t, u]); await h.waitForFunction(() => predios.estado.acesos === 0);

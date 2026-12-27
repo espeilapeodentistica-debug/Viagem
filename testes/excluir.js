@@ -7,7 +7,7 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
   const cafe = [{ type: 'node', lat: 35.6815, lon: 139.7660, tags: { amenity: 'cafe', name: 'Café <b>Um</b>' } }, { type: 'node', lat: 35.6817, lon: 139.7665, tags: { amenity: 'cafe', name: 'Café Dois' } }];
   const banheiro = [{ type: 'node', lat: 35.6813, lon: 139.7672, tags: { amenity: 'toilets', name: 'Banheiro A' } }, { type: 'node', lat: 35.6830, lon: 139.7690, tags: { amenity: 'toilets', name: 'Banheiro B' } }];
   const celular = async (nome, viagem = { aqui: { cidade: 'toquio' } }) => {
-    const c = await b.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] }); c.setDefaultTimeout(6000);
+    const c = await b.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] }); await require('./completo.js')(c); c.setDefaultTimeout(6000);
     await c.route(/^https:/, r => {
       const u = r.request().url(), q = decodeURIComponent((r.request().postData() || '').replace(/\+/g, ' '));
       if (/overpass/.test(u)) return r.fulfill({ json: { elements: /loft/i.test(q) ? loja : /restaurant/.test(q) ? cafe : /toilets/.test(q) ? banheiro : [] } });

@@ -174,6 +174,6 @@ if (typeof document !== 'undefined') for (const [onde, nome] of [
   ['#btn-nova-reserva', 'nova-reserva'], ['#copia-reservas summary', 'copia-reservas'], ['#btn-guardar-copia', 'guardar-copia'], ['#copia-reservas .botao', 'recuperar-copia'], ['#form-reserva .botao', 'anexar'], ['#btn-enviar', 'enviar'], ['#btn-tenho-codigo', 'entrar'], ['#btn-excluir-cidades', 'excluir'], ['#btn-falta', 'falta'], ['#btn-encontro', 'encontro'], ['#btn-gente', 'gente'], ['#btn-life360', 'life360'],
   ['#btn-novo-registro', 'escrever'], ['#btn-carimbo-diario', 'escrever'], ['#form-registro .botao', 'fotos'], ['#btn-carimbar', 'carimbar'], ['#btn-carimbo-mapa', 'no-mapa'],
   ['#copia-diario summary', 'copia-diario'], ['#btn-copia-diario', 'guardar-copia'], ['#copia-diario .botao', 'recuperar-copia'], ['#btn-foto-enviar', 'enviar'],
-  ['#inicio-icone', 'tela-inicio'], ['#desenho-compartilhar', 'enviar'], ['#desenho-adicionar', 'tela-inicio'],
+  ['#inicio-icone', 'tela-inicio'], ['#inicio-entrar', 'entrar'], ['#btn-marcar', 'encontro'], ['#desenho-compartilhar', 'enviar'], ['#desenho-adicionar', 'tela-inicio'],
 ]) document.querySelector(onde)?.insertAdjacentHTML('afterbegin', icone(nome));
 if (typeof module !== 'undefined') module.exports = { ICONES };

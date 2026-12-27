@@ -4,7 +4,7 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
 (async () => {
   const srv = await require('./servidor.js')(), b = await chromium.launch(), erros = [];
   const celular = async (nome, mais = {}, viagem = null) => {
-    const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', geolocation: { latitude: 35.7100, longitude: 139.7950 }, permissions: ['geolocation', 'clipboard-read', 'clipboard-write'], ...mais });
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', geolocation: { latitude: 35.7100, longitude: 139.7950 }, permissions: ['geolocation', 'clipboard-read', 'clipboard-write'], ...mais }); await require('./completo.js')(c);
     c.setDefaultTimeout(6000);
     await c.route(/^https:/, r => { const u = r.request().url(); return /planet$/.test(u) ? r.fulfill({ json: { tilejson: '3.0.0', tiles: ['https://tiles.openfreemap.org/teste/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 14 } }) : /teste\/14\//.test(u) ? r.fulfill({ body: bloco, contentType: 'application/x-protobuf' }) : r.abort(); });
     await c.addInitScript(d => { try { localStorage.viagem ||= d; } catch { } }, JSON.stringify(viagem || { aqui: { cidade: 'toquio' } }));
@@ -67,6 +67,11 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
 
   // onde estou agora
   await a.click('#btn-encontro'); await a.click('#form-encontro [type=submit]'); await a.getByText('Escolha o lugar do encontro').waitFor(); await a.selectOption('#n-lugar', 'eu'); await a.waitForFunction(() => alvo && !document.querySelector('#n-nome-caixa').hidden); assert.deepEqual(await a.evaluate(() => [alvo.lat, alvo.lon]), [35.71, 139.795]); await a.click('#btn-encontro-fechar');
+  // parada, o celular pode não mandar posição nova: vale a que o mapa já acompanha; sem ela, o app explica
+  await a.evaluate(() => { localizar(); window.antes = Geolocation.prototype.getCurrentPosition; Geolocation.prototype.getCurrentPosition = (ok, erro) => setTimeout(erro, 10, { code: 3 }); }); await a.waitForFunction(() => vigia != null && eu);
+  await a.click('#btn-encontro'); await a.selectOption('#n-lugar', 'eu'); await a.waitForFunction(() => alvo && !document.querySelector('#n-nome-caixa').hidden); assert.deepEqual(await a.evaluate(() => [alvo.lat, alvo.lon]), [35.71, 139.795]); await a.click('#btn-encontro-fechar');
+  await a.evaluate(() => { window.era = vigia; vigia = null; }); await a.click('#btn-encontro'); await a.selectOption('#n-lugar', 'eu'); await a.getByText('Não consegui achar sua localização. Escolha um lugar').waitFor(); assert.equal(await a.inputValue('#n-lugar'), ''); await a.click('#btn-encontro-fechar');
+  await a.evaluate(() => { vigia = window.era; Geolocation.prototype.getCurrentPosition = window.antes; });
 
   // registros estragados e horário antigo não aparecem; pessoa que saiu não conta
   await a.evaluate(() => { for (const [i, v] of [{ nome: 'x' }, { nome: 'x', lat: 999, lon: 1, data: '2030-01-01', hora: '10:00' }, { nome: 'x', lat: 35, lon: 139, data: 'ontem', hora: '10:00' }, { nome: '', lat: 35, lon: 139, data: '2030-01-01', hora: '10:00' }, { nome: 'antigo', lat: 35, lon: 139, data: '2020-01-01', hora: '10:00' }].entries()) familia.guardar('ponto', `lixo${i}`, v); familia.guardar('voto', `${lugaresFixos()[0].chave}|ninguem`, {}); desenhar(); });
