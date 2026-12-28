@@ -22,7 +22,7 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
     assert.equal(await p.locator('#hoje-lugares .trilha li').count(), 4); assert.equal(await p.locator('.marco').count(), 4); assert.equal(await p.locator('.pino:visible, #lista-caixa:visible, #botoes-mapa:visible').count(), 0, 'o mapa de trás está suave, sem botões');
     await p.waitForTimeout(800); await p.foto('hoje-sem-roteiro');
     // os passeios aparecem na janela do mapa, entre o nome da cidade e o texto
-    assert(await p.evaluate(() => { const t = $('#placa').getBoundingClientRect().top, f = $('#hoje-data').getBoundingClientRect().top; return [...document.querySelectorAll('.marco')].every(m => { const r = m.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top > t && r.bottom <= f + 4; }); }), 'um passeio ficou fora da janela do mapa');
+    assert(await p.evaluate(() => { const t = $('#placa').getBoundingClientRect().top, f = $('#hoje-dias').getBoundingClientRect().top; return [...document.querySelectorAll('.marco')].every(m => { const r = m.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top > t && r.bottom <= f + 4; }); }), 'um passeio ficou fora da janela do mapa');
 
     // um toque em Hoje leva a cada função
     for (const [atalho, aba, pronto] of [['perto', 'mapa', '[data-servico]'], ['saque', 'mapa', '#btn-taxas'], ['iene', 'loja', '#v-iene:focus'], ['frases', 'loja', '#guia [data-jp]'], ['codigo', 'hoje', '#c-codigo'], ['reservas', 'roteiro', '#btn-nova-reserva'], ['mala', 'roteiro', '#mala-conta'], ['diario', 'roteiro', '#diario']]) {
