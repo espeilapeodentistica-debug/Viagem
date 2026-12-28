@@ -7,7 +7,7 @@ const noSimples = () => document.body.classList.contains('facil');
 const INICIO = [
   ['hoje', 'O que vamos fazer hoje', () => { seguirViagem(); irPara('hoje'); $('#aba-hoje').scrollTop = 0; }],
   ['mapa', 'Ver o mapa', () => { filtro = 'todos'; escolhido = null; lojaVista = null; irPara('mapa'); desenharLugares(); abrirQuadro('fechado'); localizar(); }],   // na cidade, o mapa já abre onde a pessoa está
-  ['banheiro', 'Achar um banheiro', () => { abrirFiltro('perto'); perto.tipo = 'banheiro'; desenharLugares(); }],
+  ['banheiro', 'Achar um banheiro', () => abrirServico('banheiro')],
   ['familia', 'Onde está a família', () => comFamilia(() => $('#btn-gente').click())],
   ['codigo', 'Ler código de barras', () => atalho('codigo')],   // na loja: o que é o produto
 ];
@@ -16,6 +16,8 @@ const MAIS = [
   ['dias', 'Roteiro da viagem', () => abrirViagem('dias')],
   ['perto', 'O que tem perto de mim', () => abrirFiltro('perto')],
   ['saque', 'Sacar dinheiro', () => abrirFiltro('saque')],
+  ['bateria', 'Alugar bateria (ChargeSPOT)', () => abrirServico('bateria')],
+  ['agua', 'Água de graça (mymizu)', () => abrirServico('agua')],
   ['iene', 'Ver um preço em reais', () => atalho('iene')],
   ['frases', 'Frases em japonês', () => atalho('frases')],
   ['compras', 'Minha lista de compras', () => { abrirSetor(null); irPara('compras'); }],
@@ -25,6 +27,7 @@ const MAIS = [
   ['cidade', 'Escolher outra cidade', () => abrirEscolha()],
   ...(podePorIcone() ? [['tela-inicio', 'Pôr o app na tela do iPhone', () => abrirPassosIcone()]] : []),
 ];
+const abrirServico = k => { abrirFiltro('perto'); perto.tipo = k; desenharLugares(); };
 const atalho = k => ATALHOS.find(([a]) => a === k)[2]();
 const comFamilia = f => S.familia ? f() : abrirEntrada(false);
 const botoes = ls => ls.map(([k, n]) => `<li><button type="button" data-ir-para="${k}"><span>${icone(k)}</span>${n}</button></li>`).join('');

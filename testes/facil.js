@@ -4,7 +4,7 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
 (async () => {
   const srv = await require('./servidor.js')(), b = await chromium.launch(), erros = [];
   const dia = n => new Date(Date.now() + 9 * 36e5 + n * 864e5).toISOString().slice(0, 10);
-  const banheiros = [['', 35.7104, 139.7953], ['Parque de teste', 35.7125, 139.7980]].map(([name, lat, lon]) => ({ lat, lon, tags: { amenity: 'toilets', fee: 'no', ...(name && { name }) } }));
+  const banheiros = [['', 35.7104, 139.7953], ['Parque de teste', 35.7125, 139.7980]].map(([name, lat, lon]) => ({ lat, lon, tags: { amenity: 'toilets', fee: 'no', ...(name && { name }) } })).concat([[35.7106, 139.7960, { shop: 'convenience', name: 'ファミリーマート', opening_hours: '24/7' }], [35.7093, 139.7941, { amenity: 'drinking_water' }]].map(([lat, lon, tags]) => ({ lat, lon, tags })));
   const abrir = async ({ guardado = {}, hash = '', tela = { width: 390, height: 844 }, icone = false, onde = { latitude: 35.7100, longitude: 139.7950 }, ...mais } = {}) => {
     const c = await b.newContext({ viewport: tela, deviceScaleFactor: fotos ? 2 : 1, hasTouch: true, isMobile: true, locale: 'pt-BR', timezoneId: 'Asia/Tokyo', serviceWorkers: 'block', geolocation: onde, permissions: ['geolocation', 'clipboard-read', 'clipboard-write'], ...mais }); c.setDefaultTimeout(8000);
     await c.route(/^https:/, r => { const u = r.request().url(); return /overpass/.test(u) ? r.fulfill({ json: { elements: banheiros } }) : /openfoodfacts/.test(u) ? r.fulfill({ json: { product: { product_name_en: 'Creme de teste', brands: 'Marca de teste', quantity: '50 g' } } }) : /planet$/.test(u) ? r.fulfill({ json: { tilejson: '3.0.0', tiles: ['https://tiles.openfreemap.org/teste/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 14 } }) : /\.pbf$/.test(u) ? r.fulfill({ body: bloco, contentType: 'application/x-protobuf' }) : r.abort(); });
@@ -43,11 +43,12 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
   await vera.inicio(); await vera.toque('familia'); assert(await vera.locator('#lista-pessoas').getByText('Ana').isVisible()); await vera.foto('familia'); await vera.click('[data-ver-pessoa]'); assert.deepEqual(await vera.tela(), ['simples', 'mapa']); await vera.foto('familia-no-mapa');
   await vera.inicio(); await vera.click('#btn-mais'); assert.deepEqual(await vera.tela(), ['simples', 'mais']); await vera.foto('mais');
   // cada linha de "Mais opções" abre a sua tela, e o início fica sempre a um toque
-  const pronto = { encontro: '#encontros[open]', dias: '#dias', perto: '#servicos', saque: '#btn-taxas', iene: '#v-iene', frases: '#guia [data-jp]', compras: '#lista-setores', reservas: '#btn-nova-reserva', mala: '#grupos-mala', diario: '#btn-novo-registro', cidade: '#escolha[open]' };
+  const pronto = { encontro: '#encontros[open]', dias: '#dias', perto: '#servicos', saque: '#btn-taxas', bateria: '#mapa-oficial[href*=chargespot]', agua: '#mapa-oficial[href*=mymizu]', iene: '#v-iene', frases: '#guia [data-jp]', compras: '#lista-setores', reservas: '#btn-nova-reserva', mala: '#grupos-mala', diario: '#btn-novo-registro', cidade: '#escolha[open]' };
   assert.deepEqual(await vera.locator('#mais-botoes button').evaluateAll(bs => bs.map(x => x.dataset.irPara)), Object.keys(pronto));
   for (const [k, sel] of Object.entries(pronto)) {
     await vera.toque(k); await vera.locator(sel).first().waitFor();
     if (k === 'encontro') { assert.deepEqual(await vera.locator('#lista-encontros :is(a,button):visible').allTextContents(), ['Avisar no grupo', 'Como chegar', 'Ver no mapa'], 'sem mudar nem cancelar o que outra pessoa marcou'); await vera.foto('encontro'); }
+    if (['bateria', 'agua'].includes(k)) { await vera.locator('#lugares .topo').first().waitFor(); assert.equal(await vera.locator('#servicos').isVisible(), false); await vera.foto(k); }
     await vera.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); assert(await vera.locator('#btn-inicio').isVisible(), k); await vera.inicio(); assert.deepEqual(await vera.tela(), ['simples', 'inicio'], k); await vera.click('#btn-mais');
   }
   await vera.inicio();
@@ -80,7 +81,8 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
   assert.equal(await vera.evaluate(() => mapa.dragRotate.isEnabled() || mapa.touchPitch.isEnabled()), false);
 
   // letras das telas principais, e nenhuma letra de mão
-  await vera.inicio(); for (const k of ['hoje', 'mapa', 'banheiro', 'familia']) { await vera.toque(k); pequenas.push(...await letras(vera)); if (k === 'familia') await vera.click('#btn-pessoas-fechar'); else await vera.inicio(); }
+  await vera.inicio(); for (const k of ['bateria', 'agua']) { await vera.click('#btn-mais'); await vera.toque(k); await vera.locator('#lugares .topo').first().waitFor(); pequenas.push(...await letras(vera)); await vera.inicio(); }
+  for (const k of ['hoje', 'mapa', 'banheiro', 'familia']) { await vera.toque(k); pequenas.push(...await letras(vera)); if (k === 'familia') await vera.click('#btn-pessoas-fechar'); else await vera.inicio(); }
   assert.equal(pequenas.join('\n'), '');
   assert(!/mao|anuscrita/.test(await vera.evaluate(() => [...document.styleSheets].flatMap(s => [...s.cssRules]).map(r => r.cssText).join(''))));
 
