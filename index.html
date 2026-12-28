@@ -66,10 +66,16 @@
   <section id="aba-hoje" aria-label="Hoje">
     <button id="hoje-janela" type="button"><span class="so-voz">Abrir o mapa</span></button>
     <div id="hoje-folha">
-      <p id="hoje-data" class="subtitulo"></p>
+      <div id="hoje-dias" role="group" aria-label="Escolher o dia">
+        <button type="button" data-hoje-passo="-1">Dia anterior</button>
+        <button type="button" data-hoje-passo="1">Dia seguinte</button>
+        <div id="hoje-calendario"><p id="hoje-data" aria-live="polite"></p><span>Escolher</span><input id="hoje-escolher" type="date" aria-label="Escolher outra data"></div>
+        <button id="btn-hoje" type="button" hidden>Voltar para hoje</button>
+      </div>
       <h2 id="hoje-titulo"></h2>
       <p id="hoje-resumo" class="resumo" hidden></p>
       <p id="hoje-outra" class="aviso" hidden></p>
+      <div id="hoje-mudar"></div>
       <div id="hoje-icone" class="oferta" hidden>
         <p><b>Ponha o app na tela do iPhone</b> Ele fica junto dos outros aplicativos, abre com um toque e pode mandar avisos.</p>
         <button type="button" class="principal" data-icone="ver">Ver como</button>
@@ -435,6 +441,25 @@
   </form>
 </dialog>
 
+<dialog id="editar-dia" class="inteira" aria-labelledby="editar-dia-titulo">
+  <header><h2 id="editar-dia-titulo" tabindex="-1" autofocus></h2><button id="btn-editar-dia-fechar" type="button">Cancelar</button></header>
+  <form id="form-editar-dia">
+    <label for="ed-data">Dia</label>
+    <input id="ed-data" type="date" required>
+    <label for="ed-cidade">Cidade</label>
+    <select id="ed-cidade"></select>
+    <div id="ed-outra-caixa" hidden>
+      <label for="ed-outra">Nome da cidade</label>
+      <input id="ed-outra" autocomplete="off">
+    </div>
+    <label for="ed-nota">O que vamos fazer</label>
+    <textarea id="ed-nota" rows="6" maxlength="2000"></textarea>
+    <p id="msg-editar-dia" class="aviso" role="status" hidden></p>
+    <button type="submit">Guardar</button>
+    <button id="btn-apagar-dia" type="button">Apagar este dia</button>
+  </form>
+</dialog>
+
 <dialog id="enviar" aria-labelledby="e-titulo">
   <h2 id="e-titulo" tabindex="-1" autofocus></h2>
   <label id="e-codigo-caixa" class="marca"><input id="e-codigo" type="checkbox">Mandar o código</label>
@@ -515,6 +540,7 @@
 <script src="mala.js"></script>
 <script src="carimbos.js"></script>
 <script src="diario.js"></script>
+<script src="dia.js"></script>
 <script src="hoje.js"></script>
 <script src="instalar.js"></script>
 <script src="facil.js"></script>

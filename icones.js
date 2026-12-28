@@ -163,6 +163,11 @@ const ICONES = {
   'copia-diario': ['M4 6h20v20H4zM10 6v20', 'M20 13.500h8v5h-8z'],
   carregar: ['M5 9h22v18H5zM5 14h22M10 5v6M22 5v6', 'M16 16.500v7M12.500 20.500l3.500 3.500 3.500-3.500'],
   'escolher-arquivo': ['M4 8h8l3 3h13v15H4z', 'M16 23v-7M12.500 19l3.500-3.500 3.500 3.500'],
+  // trocar de dia e mudar o roteiro dele
+  'dia-anterior': ['M13 7l-9 9 9 9', 'M9 16h18'],
+  'dia-seguinte': ['M19 7l9 9-9 9', 'M5 16h18'],
+  'escolher-data': ['M4 7h24v21H4zM10 3.500v7M22 3.500v7', 'M4 14h24M9.500 19h3M19.500 19h3M9.500 23.500h3M14.500 23.500h3'],
+  'mudar-dia': ['M5 27l1.500-7L21 5.500l5.500 5.500L12 25.500z', 'M17.500 9l5.500 5.500M18 27.500h9'],
   falta: ['M7 4h18M7 28h18M9 4c0 7 5 8 5 12s-5 5-5 12M23 4c0 7-5 8-5 12s5 5 5 12', 'M12.500 9.500h7M12.500 25c1-2 2-3 3.500-3s2.500 1 3.500 3z'],
 };
 const circulos = d => d.replace(/@([\d.]+),([\d.]+),([\d.]+)/g, (_, x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`);
@@ -179,5 +184,6 @@ if (typeof document !== 'undefined') for (const [onde, nome] of [
   ['#btn-novo-registro', 'escrever'], ['#btn-carimbo-diario', 'escrever'], ['#form-registro .botao', 'fotos'], ['#btn-carimbar', 'carimbar'], ['#btn-carimbo-mapa', 'no-mapa'],
   ['#copia-diario summary', 'copia-diario'], ['#btn-copia-diario', 'guardar-copia'], ['#copia-diario .botao', 'recuperar-copia'], ['#btn-foto-enviar', 'enviar'],
   ['#inicio-icone', 'tela-inicio'], ['#inicio-entrar', 'entrar'], ['#btn-marcar', 'encontro'], ['#desenho-compartilhar', 'enviar'], ['#desenho-adicionar', 'tela-inicio'],
+  ['[data-hoje-passo="-1"]', 'dia-anterior'], ['[data-hoje-passo="1"]', 'dia-seguinte'], ['#hoje-calendario', 'escolher-data'],
 ]) document.querySelector(onde)?.insertAdjacentHTML('afterbegin', icone(nome));
 if (typeof module !== 'undefined') module.exports = { ICONES };

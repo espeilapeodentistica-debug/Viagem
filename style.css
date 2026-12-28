@@ -299,20 +299,20 @@ dialog[open]{display:flex;flex-direction:column;gap:10px}dialog h2{font-family:v
 dialog.inteira{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);overflow-y:auto}
 .inteira>*{flex:none;width:100%;max-width:560px;margin-inline:auto}
 .inteira>header{display:flex;align-items:start;justify-content:space-between;gap:12px}.inteira h2{padding-top:8px;font-size:24px;overflow-wrap:anywhere}
-.inteira>header button,#btn-copiar-codigo,#btn-enviar-fechar,#btn-apagar-reserva{flex:none;min-height:44px;padding:0 18px;border:1px solid var(--borda);border-radius:22px;background:var(--papel);font-weight:700}
+.inteira>header button,#btn-copiar-codigo,#btn-enviar-fechar,#btn-apagar-reserva,#btn-apagar-dia{flex:none;min-height:44px;padding:0 18px;border:1px solid var(--borda);border-radius:22px;background:var(--papel);font-weight:700}
 .inteira p,#enviar p{margin:0}
 #ingresso p:empty{display:none}#i-quando{font-size:var(--miudo);color:var(--tinta)}#i-local,#i-nota{white-space:pre-line;overflow-wrap:anywhere}
 #i-caixa{display:grid;justify-items:center;gap:6px;padding:16px;border-radius:22px;background:var(--fundo);text-align:center}#i-caixa .subtitulo{padding:0;color:var(--cinza)}
 #i-codigo{font:600 clamp(26px,9vw,40px)/1.2 var(--mono);overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
 #i-prints{display:grid;gap:12px}#i-prints:empty{display:none}
 .print{overflow-x:auto;border:1px solid var(--linha);border-radius:16px}.print button{display:block;width:100%;padding:0;border:0;background:none}.print img{display:block;width:100%;height:auto}.print.grande button{width:240%}
-#reserva{background:var(--fundo)}#form-reserva{padding:0!important}#form-reserva>p:not(.aviso){padding:6px 14px 0;font-size:var(--miudo)}
+#reserva,#editar-dia{background:var(--fundo)}:is(#form-reserva,#form-editar-dia){padding:0!important}#form-reserva>p:not(.aviso){padding:6px 14px 0;font-size:var(--miudo)}
 .dupla{display:grid;grid-template-columns:3fr 2fr;gap:10px}.dupla label,#r-ate-caixa label{display:block;margin-bottom:4px}
 #r-anexos{display:flex;flex-wrap:wrap;gap:10px}#r-anexos:not(:empty){margin-top:10px}#r-anexos li{display:grid;width:84px}#r-anexos img{width:84px;height:104px;border:1px solid var(--linha);border-radius:12px;object-fit:cover;object-position:top}
 #r-anexos button{min-height:44px;border:0;background:none;color:var(--link);font-weight:600}
 .marca{display:flex;align-items:center;gap:12px;min-height:48px;margin:0;font:600 var(--miudo)/1.35 var(--texto);letter-spacing:0;cursor:pointer}.marca input{flex:none}
 #r-familia-caixa{margin-top:12px;padding:8px 16px 14px;border-radius:22px;background:var(--papel)}#form-reserva p:not(.aviso),#enviar p:not(.aviso){color:var(--cinza)}
-#form-reserva .aviso{margin-top:12px}#form-reserva button[type=submit]{margin-top:16px;min-height:54px;border-radius:27px}#btn-apagar-reserva{margin-top:10px;background:none;color:var(--destaque)}
+:is(#form-reserva,#form-editar-dia) .aviso{margin-top:12px}:is(#form-reserva,#form-editar-dia) button[type=submit]{margin-top:16px;min-height:54px;border-radius:27px}:is(#btn-apagar-reserva,#btn-apagar-dia){margin-top:10px;background:none;color:var(--destaque)}#form-editar-dia button:disabled{opacity:.6}
 #btn-enviar:disabled{opacity:.6}
 
 /* Perto de mim (perto.js) */
@@ -439,9 +439,22 @@ nav .ic{width:27px;height:27px}nav button[aria-current],.fichas button[aria-pres
 #hoje-folha{flex:1 0 auto;padding:44px 14px calc(var(--nav) + 20px);background:linear-gradient(#f7f4ed00,#f7f4eddb 34px,var(--fundo) 74px)}
 .sem-janela #hoje-janela{height:0}
 #aba-hoje .subtitulo{padding:22px 6px 10px}
-#hoje-folha>#hoje-data{margin:0;padding:0 6px;color:var(--cinza);font-weight:600}
+/* trocar de dia: anterior, seguinte e, embaixo, a data, que abre o calendário */
+#hoje-dias{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}
+#hoje-dias>button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 8px;border:0;border-radius:24px;background:var(--papel);box-shadow:0 4px 16px #4a2e2712;font-size:var(--miudo);font-weight:700}
+#hoje-dias [data-hoje-passo="1"]{flex-direction:row-reverse}
+#hoje-dias .ic{flex:none;width:24px;height:24px}
+#hoje-calendario{grid-column:1/-1;position:relative;display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 18px;border-radius:27px;background:var(--papel);box-shadow:0 4px 16px #4a2e2712}
+#hoje-calendario:focus-within{outline:2px solid var(--acao);outline-offset:2px}
+#hoje-calendario input{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;opacity:0;cursor:pointer}
+#hoje-calendario span{flex:none;color:var(--link);font-size:var(--miudo);font-weight:700}
+#hoje-data{flex:1;min-width:0;margin:0;font-size:var(--miudo);font-weight:600;line-height:1.3}
+@media(max-width:359px){#hoje-calendario span{display:none}}
+#hoje-dias>#btn-hoje{grid-column:1/-1;border:1px solid var(--borda);background:none;box-shadow:none}#hoje-dias>[hidden]{display:none}
+#hoje-mudar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#hoje-mudar button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:var(--acao);color:var(--papel);--i:var(--azul);font-weight:700}#hoje-mudar .ic{width:24px;height:24px}
 #hoje-titulo{margin:0;padding:0 6px;font:600 28px/1.2 var(--titulo);overflow-wrap:anywhere}
-#hoje-resumo{padding:6px 6px 0}
+#hoje-resumo{padding:6px 6px 0}#hoje-resumo,#dias p{white-space:pre-line;overflow-wrap:anywhere}
 #hoje-outra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px}
 #hoje-outra[hidden]{display:none}
 #hoje-outra button{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--acao);color:var(--papel);font-weight:700}
@@ -515,6 +528,7 @@ main>section#aba-inicio{top:0;display:flex;flex-direction:column;padding:calc(en
 #btn-marcar:not([hidden]){display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:60px;margin:14px 0;border:0;border-radius:30px;background:var(--acao);color:var(--papel);font-size:18px;font-weight:700;--i:var(--azul)}#btn-marcar .ic{width:30px;height:30px}
 @media(max-width:799px){.facil [data-quadro=fechado] #lista-caixa:not(:has(>.fala:not([hidden]),>#caminho:not([hidden]))){display:none}}
 .facil:is([data-de=banheiro],[data-de=bateria],[data-de=agua]) #servicos,.facil #lugares [data-visto],.facil #lugares .amar{display:none}
+.facil #hoje-dias>button,.facil #hoje-calendario span,.facil #hoje-data{font-size:17px}.facil #hoje-dias>button,.facil #hoje-mudar button{min-height:56px;border-radius:28px}.facil #hoje-mudar button{flex:1 0 auto;font-size:19px}.facil #dias .acoes button{padding:0 13px}
 .facil #hoje-folha{padding-top:14px;background:var(--fundo)}.facil #aba-hoje{-webkit-mask:none;mask:none}.facil #aba-hoje .corpo b{font-size:18px}.facil #aba-hoje .corpo strong{font-size:17px}
 
 /* ---------- passos para pôr o ícone na Tela de Início do iPhone (instalar.js) ---------- */

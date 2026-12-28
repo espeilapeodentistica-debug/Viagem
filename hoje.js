@@ -1,6 +1,7 @@
 'use strict';
 // Aba "Hoje", a tela inicial: no alto, o mapa da cidade, suave; embaixo, os atalhos, o programa do dia e os passeios mais próximos.
 // Funciona sem roteiro. Com ele, mostra em que dia da viagem ela está. Nada é guardado aqui: tudo vem das outras abas.
+// No modo simples é a tela "O que vamos fazer hoje". Nos dois modos dá para ir a outro dia e mudar o roteiro dele (dia.js).
 const QUANTOS = 4;   // passeios à mostra; os outros ficam no mapa
 const diasEntre = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const mesmaCidade = (a, b) => !!a && !!b && cidadeMae(a) === cidadeMae(b);   // o bairro conta como a cidade dele
@@ -20,23 +21,46 @@ const ATALHOS = [
 ];
 $('#atalhos').innerHTML = ATALHOS.map(([k, n]) => `<li><button type="button" data-atalho="${k}">${icone(k)}<span>${n}</span></button></li>`).join('');
 $('#atalhos').onclick = e => { const b = e.target.closest('[data-atalho]'); if (b) ATALHOS.find(([k]) => k === b.dataset.atalho)[2](); };
-$('#hoje-janela').onclick = () => irPara('mapa');
+$('#hoje-janela').onclick = () => mapaDoDia();
+
+// ---------- o dia à mostra ----------
+// Ver outro dia não troca a cidade do app: isso só acontece quando ela abre o mapa ou um passeio desse dia.
+let outroDia = '';   // data à mostra. Vazio é hoje, e continua sendo hoje quando vira a meia-noite
+const dataVista = () => { if (outroDia === hoje()) outroDia = ''; return outroDia || hoje(); };
+const dataMais = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
+const nomeDaData = iso => ({ '-1': 'Ontem', 0: 'Hoje', 1: 'Amanhã' })[diasEntre(hoje(), iso)];
+// ls: o que está anotado na data. d: o dia do roteiro com a cidade da tela. c: essa cidade; em outro dia, pode não haver.
+function diaNaTela() {
+  const v = dataVista(), outro = v !== hoje(), ls = diasAnotados().filter(x => x.data === v), cs = ls.filter(x => x.cidade !== SEM_CIDADE);
+  const d = cs.find(x => x.cidade === atual.id) || cs.find(x => mesmaCidade(cidade(x.cidade), atual)) || cs[0];
+  return { v, outro, ls, d, c: outro ? cidade(d?.cidade) : atual };
+}
+function verDia(data) { outroDia = data; desenharHoje(); enquadrarHoje(); }
+function mapaDoDia() { const { d, c } = diaNaTela(); irPara('mapa'); if (c && c !== atual) trocar(c, d); }
+// Chamada por dia.js: mostra o dia guardado. Se ela mudou a cidade de hoje, o app vai junto.
+function depoisDeEditar(data, trocou) {
+  verDia(data); const { outro, d } = diaNaTela();
+  if (trocou && !outro && d && !mesmaCidade(cidade(d.cidade), atual)) trocar(cidade(d.cidade), d);
+}
+document.addEventListener('aba', e => { if (e.detail === 'hoje') outroDia = ''; });   // entrar na tela, ou tocar de novo em Hoje, é sempre hoje
+$('#hoje-escolher').onchange = e => verDia(e.target.value);
+$('#hoje-escolher').onclick = e => { if (matchMedia('(pointer: fine)').matches) try { e.target.showPicker(); } catch { /* sem suporte: dá para digitar */ } };   // no iPhone, o toque já abre o calendário
 
 // ---------- programa do dia: reservas e ponto de encontro ----------
-function programa() {
-  const h = hoje(), rs = reservas(), fim = r => r.ate || r.data;
+function programa(h, outro) {
+  const rs = reservas(), fim = r => r.ate || r.data;
   const linha = (r, hora, quando) => ({ hora, titulo: r.titulo, texto: [TIPOS_RESERVA[r.que][0], quando].filter(Boolean).join(' · '), desenho: iconeReserva(r.que), cor: TIPOS_RESERVA[r.que][2], dado: `data-hoje-reserva="${esc(r.id)}"` });
   const doDia = rs.filter(r => r.data && r.data <= h && fim(r) >= h).map(r => linha(r, r.data === h ? r.hora : '', fim(r) > h ? `até ${dataCurta(fim(r))}` : ''));
-  const ponto = encontros().filter(p => p.data === agoraNoJapao().data).map(p => ({ hora: p.hora, titulo: p.nome, texto: ['Ponto de encontro', faltaPara(p.t)].filter(Boolean).join(' · '), desenho: icone('encontro'), cor: 'destaque', dado: 'data-hoje-encontro' }));
+  const ponto = encontros().filter(p => p.data === (outro ? h : agoraNoJapao().data)).map(p => ({ hora: p.hora, titulo: p.nome, texto: ['Ponto de encontro', faltaPara(p.t)].filter(Boolean).join(' · '), desenho: icone('encontro'), cor: 'destaque', dado: 'data-hoje-encontro' }));
   const ls = [...doDia, ...ponto].sort((a, b) => (a.hora || '00').localeCompare(b.hora || '00'));
-  if (ls.length) return { titulo: 'Programa de hoje', ls };
+  if (ls.length || outro) return { titulo: outro ? 'Programa do dia' : 'Programa de hoje', ls };
   const r = rs.find(x => x.data > h);
   return { titulo: 'Próxima reserva', ls: r ? [linha(r, '', [dataCurta(r.data), r.hora].filter(Boolean).join(', '))] : [] };
 }
 
 // ---------- passeios ----------
-const passeios = () => lugaresFixos().filter(l => !S.fora[l.chave]).map(l => ({ ...l, m: metros(origem(), l) })).sort((a, b) => a.m - b.m);
-const passeiosDeHoje = () => passeios().filter(l => !S.vistos[l.chave]).slice(0, QUANTOS);
+const passeios = c => !c ? [] : lugaresFixos(c).filter(l => !S.fora[l.chave]).map(l => ({ ...l, m: metros(origem(c), l) })).sort((a, b) => a.m - b.m);
+const passeiosDoDia = c => passeios(c).filter(l => !S.vistos[l.chave]).slice(0, QUANTOS);
 const CORES_FIGURA = ['azul', 'moca', 'lavanda', 'amarelo'];
 // O desenho do carimbo do lugar, sem a moldura.
 function figura(l) {
@@ -60,43 +84,51 @@ const parada = p => `<li><button type="button" ${p.dado}><span class="marca-tipo
 const trilha = (titulo, ls) => ls.length ? `<h3 class="subtitulo">${esc(titulo)}</h3><ol class="trilha">${ls.map(parada).join('')}</ol>` : '';
 function desenharHoje() {
   if (!mapaDeFundo()) return;   // desenhada de novo quando ela volta para cá
-  const h = hoje(), ds = diasEmOrdem(), deHoje = ds.filter(d => d.data === h), d = deHoje.find(x => x.cidade === atual.id) || deHoje.find(x => mesmaCidade(cidade(x.cidade), atual)) || deHoje[0];
-  const aqui = d && mesmaCidade(cidade(d.cidade), atual), faltam = ds.length ? diasEntre(h, ds[0].data) : 0, sai = faltam > 0 ? partida(ds[0].data) : '';
-  $('#hoje-data').textContent = maiuscula(dataBonita(h));
-  $('#hoje-titulo').textContent = aqui ? `Dia ${diasEntre(ds[0].data, h) + 1} – ${atual.nome}` : faltam > 0 ? atual.nome : `Hoje em ${atual.nome}`;
-  avisar('#hoje-resumo', aqui ? deHoje.filter(x => mesmaCidade(cidade(x.cidade), atual)).map(x => x.nota).filter(Boolean).join('. ') : faltam > 0 ? contagem(h, sai, ds[0]) : '');
-  $('#hoje-outra').hidden = !d || aqui;
-  por('#hoje-outra', d && !aqui ? `No roteiro, hoje é dia de ${esc(cidade(d.cidade).nome)}. <button type="button" data-hoje-cidade="${esc(d.id)}">Ver ${esc(cidade(d.cidade).nome)}</button>` : '');
+  const { v, outro, ls, d, c } = diaNaTela(), h = hoje(), ds = diasEmOrdem(), aqui = d && mesmaCidade(cidade(d.cidade), c), qual = nomeDaData(v);
+  const faltam = !outro && ds.length ? diasEntre(h, ds[0].data) : 0, sai = faltam > 0 ? partida(ds[0].data) : '';
+  por('#hoje-data', qual ? `<b>${qual}</b>, ${esc(dataBonita(v))}` : esc(maiuscula(dataBonita(v)))); $('#btn-hoje').hidden = !outro;
+  if ($('#hoje-escolher').value !== v) $('#hoje-escolher').value = v;
+  const nomes = outro ? [...new Set(ls.map(nomeDoDia))] : [atual.nome];
+  $('#hoje-titulo').textContent = aqui ? `Dia ${diasEntre(ds[0].data, v) + 1} – ${new Intl.ListFormat('pt-BR').format(nomes)}` : outro ? (ls.length ? 'Dia de viagem' : 'Nada anotado ainda') : faltam > 0 ? atual.nome : `Hoje em ${atual.nome}`;
+  const varias = new Set(ls.map(x => cidadeMae(cidade(x.cidade)))).size > 1, notas = aqui || !d ? ls.map(x => [varias && nomeDoDia(x), x.nota].filter(Boolean).join(': ')) : [];
+  avisar('#hoje-resumo', [!aqui && faltam > 0 && contagem(h, sai, ds[0]), ...notas, outro && !ls.length && 'Toque em “Anotar este dia” para escrever o que vocês vão fazer.'].filter(Boolean).join('\n'));
+  $('#hoje-outra').hidden = outro || !d || aqui;
+  por('#hoje-outra', !outro && d && !aqui ? `No roteiro, hoje é dia de ${esc(cidade(d.cidade).nome)}. <button type="button" data-hoje-cidade="${esc(d.id)}">Ver ${esc(cidade(d.cidade).nome)}</button>` : '');
+  por('#hoje-mudar', (ls.length ? ls : [null]).map(x => `<button type="button" data-hoje-mudar="${esc(x?.id || '')}">${icone('mudar-dia')}${!x ? 'Anotar este dia' : ls.length > 1 ? `Mudar ${esc(nomeDoDia(x))}` : 'Mudar este dia'}</button>`).join(''));
 
-  const { titulo, ls } = programa(); por('#hoje-programa', trilha(titulo, ls));
-  const todos = passeios(), perto = passeiosDeHoje(), vistos = todos.filter(l => S.vistos[l.chave]).length;
-  por('#hoje-lugares', trilha(naCidade() ? 'Mais perto de você' : `Passeios em ${atual.nome}`, perto.map((l, i) => ({ titulo: l.nome, texto: `${TIPOS[l.tipo]} · ${textoDist(l.m)}${doCentro()}`, desenho: icone(l.tipo), dado: `data-hoje-lugar="${esc(l.chave)}"`, figura: `<span class="quadrinho ${CORES_FIGURA[i % 4]}">${figura(l)}</span>` })))
+  const prog = programa(v, outro); por('#hoje-programa', trilha(prog.titulo, prog.ls));
+  const todos = passeios(c), perto = passeiosDoDia(c), vistos = todos.filter(l => S.vistos[l.chave]).length;
+  por('#hoje-lugares', !c ? '' : trilha(!outro && naCidade() ? 'Mais perto de você' : `Passeios em ${c.nome}`, perto.map((l, i) => ({ titulo: l.nome, texto: `${TIPOS[l.tipo]} · ${textoDist(l.m)}${doCentro(c)}`, desenho: icone(l.tipo), dado: `data-hoje-lugar="${esc(l.chave)}"`, figura: `<span class="quadrinho ${CORES_FIGURA[i % 4]}">${figura(l)}</span>` })))
     + (!todos.length ? '' : !perto.length ? '<p class="explica">Você já visitou todos os lugares desta cidade.</p>' : '') + `<button type="button" class="pilula" data-hoje-mapa>${icone('no-mapa')}${todos.length ? `Ver ${todos.length === 1 ? 'o lugar' : `os ${todos.length} lugares`} no mapa` : 'Abrir o mapa'}</button>${vistos ? `<p class="dist">${vistos} de ${todos.length} visitados</p>` : ''}`);
 
-  const pend = pendentes(), naLoja = pend.filter(temAqui).length, prox = ds.find(x => x.data > h), mais = [];
-  if (prox) mais.push(['dias', `${diasEntre(h, prox.data) === 1 ? 'Amanhã' : maiuscula(dataCurta(prox.data))}: ${cidade(prox.cidade).nome}`, prox.nota || 'Ver o roteiro completo', 'roteiro']);
-  else if (!ds.length) mais.push(['dias', 'Montar o roteiro', 'Opcional: anote a cidade de cada dia', 'roteiro']);
-  else mais.push(['dias', 'Roteiro completo', `${ds.length} ${ds.length === 1 ? 'dia anotado' : 'dias anotados'}`, 'roteiro']);
+  const pend = pendentes(), naLoja = pend.filter(temAqui).length, anotados = diasAnotados(), prox = anotados.find(x => x.data > v), mais = [];
+  if (prox) mais.push(['dias', `${nomeDaData(prox.data) || maiuscula(dataCurta(prox.data))}: ${nomeDoDia(prox)}`, prox.nota || 'Ver este dia', prox.data]);
+  else if (!anotados.length) mais.push(['dias', 'Montar o roteiro', 'Opcional: anote a cidade de cada dia', 'roteiro']);
+  else mais.push(['dias', 'Roteiro completo', `${anotados.length} ${anotados.length === 1 ? 'dia anotado' : 'dias anotados'}`, 'roteiro']);
   mais.push(['compras', 'Minha lista de compras', !pend.length ? (S.compras.length ? 'Tudo comprado!' : 'Nenhum item ainda') : naLoja ? `Em ${atual.nome} há loja para ${naLoja} de ${plural(pend.length)}` : `${plural(pend.length)} para comprar`, 'compras']);
   por('#hoje-mais', mais.map(([ic, t, s, vai]) => `<li><button type="button" data-hoje-vai="${vai}">${icone(ic)}<span class="corpo"><b>${esc(t)}</b><span class="dist">${esc(s)}</span></span></button></li>`).join(''));
-  marcar(perto);
+  marcar(perto, c || atual);
 }
 $('#hoje-folha').onclick = e => {
   const b = e.target.closest('button'), d = b?.dataset; if (!b) return;
-  if (d.hojeCidade) { const x = S.dias.find(y => y.id === d.hojeCidade); if (x) trocar(cidade(x.cidade), x); }
+  if (d.hojePasso) verDia(dataMais(dataVista(), +d.hojePasso));
+  else if (b.id === 'btn-hoje') { verDia(''); $('#aba-hoje').scrollTop = 0; }
+  else if ('hojeMudar' in d) editarDia(diaDoId(d.hojeMudar), dataVista());
+  else if (d.hojeCidade) { const x = S.dias.find(y => y.id === d.hojeCidade); if (x) trocar(cidade(x.cidade), x); }
   else if (d.hojeReserva) { const r = reserva(d.hojeReserva); r ? mostrarReserva(r) : desenharHoje(); }
   else if ('hojeEncontro' in d) { irPara('mapa'); abrirEncontros(); }
-  else if (d.hojeLugar) { irPara('mapa'); filtro = 'todos'; lojaVista = null; escolher(d.hojeLugar, true); }
-  else if ('hojeMapa' in d) { irPara('mapa'); filtro = 'todos'; escolhido = null; desenharLugares(); abrirQuadro('lista'); }
+  else if (d.hojeLugar) { mapaDoDia(); filtro = 'todos'; lojaVista = null; escolher(d.hojeLugar, true); }
+  else if ('hojeMapa' in d) { mapaDoDia(); filtro = 'todos'; escolhido = null; desenharLugares(); abrirQuadro('lista'); }
   else if (d.hojeVai === 'roteiro') abrirViagem('dias');
   else if (d.hojeVai === 'compras') { abrirSetor(null); irPara('compras'); }
+  else if (d.hojeVai) { verDia(d.hojeVai); $('#aba-hoje').scrollTop = 0; }   // uma data
 };
 
 // ---------- o mapa suave do alto ----------
 let marcos = [], telaMarcos = '';
 // Um ícone para cada passeio da lista. Os pinos numerados e os botões do mapa ficam escondidos pelo CSS (.fundo).
-function marcar(ls) {
-  const nova = JSON.stringify([atual.id, naCidade() && [eu.lat.toFixed(3), eu.lon.toFixed(3)], ls.map(l => l.chave)]);
+function marcar(ls, c) {
+  const nova = JSON.stringify([c.id, naCidade(c) && [eu.lat.toFixed(3), eu.lon.toFixed(3)], ls.map(l => l.chave)]);
   if (!mapa || nova === telaMarcos) return;
   telaMarcos = nova; marcos.forEach(m => m.remove());
   marcos = ls.map(l => { const d = document.createElement('div'); d.className = 'marco'; d.innerHTML = icone(l.tipo); return new maplibregl.Marker({ element: d }).setLngLat([l.lon, l.lat]).addTo(mapa); });
@@ -111,11 +143,11 @@ function medirHoje(topo) {
 function enquadrarHoje() {
   if (!mapa || !mapaDeFundo()) return;
   vistaDeHoje = true;
-  const ls = passeiosDeHoje(); if (naCidade()) ls.push(eu);
-  mapa.jumpTo({ center: [atual.lon, atual.lat], zoom: ls.length ? 12 : atual.zoom || 11.500, padding: margens, ...PLANO });
+  const da = diaNaTela().c, c = da || atual, ls = passeiosDoDia(da); if (naCidade(c)) ls.push(eu);
+  mapa.jumpTo({ center: [c.lon, c.lat], zoom: ls.length ? 12 : c.zoom || 11.500, padding: margens, ...PLANO });
   if (!ls.length) return;
-  const [x, y] = ['lon', 'lat'].map(k => ls.map(l => l[k])), c = mapa.cameraForBounds([[Math.min(...x), Math.min(...y)], [Math.max(...x), Math.max(...y)]], { padding: 32, bearing: 0, maxZoom: 14.500 });
-  if (c) mapa.jumpTo(c);
+  const [x, y] = ['lon', 'lat'].map(k => ls.map(l => l[k])), vista = mapa.cameraForBounds([[Math.min(...x), Math.min(...y)], [Math.max(...x), Math.max(...y)]], { padding: 32, bearing: 0, maxZoom: 14.500 });
+  if (vista) mapa.jumpTo(vista);
 }
 
 if (!mapa) $('#aba-hoje').classList.add('sem-janela');

@@ -99,7 +99,7 @@ async function apagarMapa(c) {
 // ---------- tela ----------
 const megas = n => `${Math.max(1, Math.round(n / 1e6))}\u00a0MB`;
 // As cidades do roteiro; sem roteiro, as de destaque.
-const cidadesDosMapas = () => [...new Set([...(S.dias.length ? diasEmOrdem().map(d => d.cidade) : DESTAQUES.filter(id => !cidadeFora({ id }))), atual.id, ...Object.keys(mapasLidos()), ...filaMapas, ...(guardandoMapa ? [guardandoMapa.id] : [])])].map(cidade).filter(Boolean);
+const cidadesDosMapas = () => [...new Set([...(diasEmOrdem().length ? diasEmOrdem().map(d => d.cidade) : DESTAQUES.filter(id => !cidadeFora({ id }))), atual.id, ...Object.keys(mapasLidos()), ...filaMapas, ...(guardandoMapa ? [guardandoMapa.id] : [])])].map(cidade).filter(Boolean);
 function linhaMapa(c) {
   const m = mapasLidos()[c.id], indo = guardandoMapa?.id === c.id, espera = filaMapas.includes(c.id);
   const texto = indo ? 'Guardando…' : espera ? 'Na fila' : !m ? 'Ainda não guardado' : m.falta ? `Só uma parte${m.bytes ? `, ${megas(m.bytes)}` : ''}` : `Guardado, ${megas(m.bytes)}`;
