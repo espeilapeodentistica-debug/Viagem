@@ -21,6 +21,8 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
     assert.deepEqual(await p.aba(), ['hoje', 'aba-hoje']); assert.equal(await p.textContent('#hoje-titulo'), 'Hoje em Quioto'); assert(await p.getByText('Montar o roteiro').isVisible());
     assert.equal(await p.locator('#hoje-lugares .trilha li').count(), 4); assert.equal(await p.locator('.marco').count(), 4); assert.equal(await p.locator('.pino:visible, #lista-caixa:visible, #botoes-mapa:visible').count(), 0, 'o mapa de trás está suave, sem botões');
     await p.waitForTimeout(800); await p.foto('hoje-sem-roteiro');
+    // campo com letra menor que 16 px faz o iPhone dar zoom na tela
+    assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('input:not([type=checkbox],[type=radio],[type=file]), select, textarea')].filter(c => parseFloat(getComputedStyle(c).fontSize) < 16).map(c => c.id)), []);
     // os passeios aparecem na janela do mapa, entre o nome da cidade e o texto
     assert(await p.evaluate(() => { const t = $('#placa').getBoundingClientRect().top, f = $('#hoje-dias').getBoundingClientRect().top; return [...document.querySelectorAll('.marco')].every(m => { const r = m.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top > t && r.bottom <= f + 4; }); }), 'um passeio ficou fora da janela do mapa');
 
