@@ -47,7 +47,7 @@ const fotos = process.env.FOTOS, bloco = require('./bloco.js')();
   // loja da lista, restaurante e banheiro
   await p.evaluate(() => { S.compras.push({ id: 'x1', item: 'Caneta', loja: 'Loft', nota: '', ok: false }); salvar(); desenhar(); return verificarLojas(); });
   await p.excluir('Loft Ginza'); assert.equal(await p.pino('Loft Ginza'), 0); assert((await p.nomes()).includes('Loft Shibuya'));
-  await p.click('[data-ir=compras]'); await p.evaluate(() => abrirSetor(setorDe(S.compras[0]))); await p.locator('#compras [data-ver-loja]').click(); assert.equal(await p.estado(), 'lugar');   // pedir para ver mostra, sem trazer de volta
+  await p.click('[data-ir=compras]'); await p.evaluate(() => abrirSetor(setorDe(S.compras[0]))); await p.click('#compras [data-opcoes]'); await p.locator('#compras [data-ver-loja]').click(); assert.equal(await p.estado(), 'lugar');   // pedir para ver mostra, sem trazer de volta
   assert.equal(await p.locator('#lugares .ativo h3').textContent(), 'Loft Ginza'); assert(await p.locator('#lugares .ativo [data-voltar]').isVisible()); await p.evaluate(() => { abrirQuadro('lista'); }); await p.click('[data-filtro=todos]'); assert.equal(await p.pino('Loft Ginza'), 0);
   await p.click('[data-filtro="vivo:comida"]'); await p.lugar('Café Dois').waitFor(); await p.excluir('Café <b>Um</b>'); assert.deepEqual(await p.nomes(), ['Café Dois']); assert.equal(await p.locator('#chegou b, #excluidos b b').count(), 0);
   await p.click('[data-filtro=perto]'); await p.lugar('Banheiro A').waitFor(); await p.excluir('Banheiro A'); await p.lugar('Banheiro B').waitFor();   // entra o próximo mais perto

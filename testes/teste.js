@@ -98,16 +98,16 @@ async function desenharCodigo(p, n, tipo) {
   await p.locator('#lojas-setor', { hasText: 'Não achei no mapa de Tóquio' }).waitFor(); assert.match(await p.locator('#lojas-setor [data-loja]').textContent(), /Don Quijote.*2 lojas.*Kit Kat de matcha/);
   await p.locator('#lojas-titulo').scrollIntoViewIfNeeded(); await foto('lojas-setor');
   // mudar de setor, e o setor do formulário
-  await p.locator('#compras li', { hasText: 'Caneta' }).locator('[data-mudar]').click(); await foto('mudar-setor'); await p.click('[data-para=papelaria]'); assert.equal(await p.locator('#compras li').count(), 2);
+  const caneta = p.locator('#compras li', { hasText: 'Caneta' }); await caneta.locator('[data-opcoes]').click(); await caneta.locator('[data-mudar]').click(); await foto('mudar-setor'); await p.click('[data-para=papelaria]'); assert.equal(await p.locator('#compras li').count(), 2);
   await p.click('#btn-setores'); assert.match(await p.locator('[data-setor=diferentes]').textContent(), /2 itens1 em Tóquio/); assert.match(await p.locator('[data-setor=papelaria]').textContent(), /1 item$/); await foto('setores');
   // loja do setor que não está na lista: abre no mapa e some ao trocar o filtro
   await p.click('[data-setor=skincare]'); await p.locator('#compras').getByText('Nenhum item').waitFor(); await p.locator('[data-loja="Matsumoto Kiyoshi"] [data-mapa-loja]').click(); assert.match(await p.locator('#lugares li.ativo').textContent(), /銀座店.*Loja ·/);
   await p.click('#btn-fechar-lugar'); await p.click('[data-filtro=loja]'); assert.equal(await p.locator('#lugares', { hasText: '銀座店' }).count(), 0);
   await p.click('[data-ir=compras]'); await p.click('#novo-item summary'); await p.selectOption('#c-setor', 'papelaria'); await p.fill('#c-item', 'Item de outro setor'); await p.click('#form-compra [type=submit]'); assert.equal(await p.textContent('#setor-nome'), 'Papelaria'); assert.equal(await p.locator('#compras li').count(), 2);
-  await p.locator('#compras li', { hasText: 'outro setor' }).locator('[data-apagar]').click();
+  const outro = p.locator('#compras li', { hasText: 'outro setor' }); await outro.locator('[data-opcoes]').click(); await outro.locator('[data-apagar]').click();
   await p.click('[data-ir=compras]'); assert(await p.locator('#setores').isVisible(), 'tocar em Compras de novo volta aos setores'); await setor('diferentes');
   // mapa e localização
-  await p.click('[data-ver-loja]'); assert.match(await p.locator('#lugares li.ativo').textContent(), /Asakusa/);
+  await p.locator('#compras li', { has: p.locator('[data-ver-loja]') }).locator('[data-opcoes]').click(); await p.click('[data-ver-loja]'); assert.match(await p.locator('#lugares li.ativo').textContent(), /Asakusa/);
   await p.click('#btn-fechar-lugar'); await p.click('[data-filtro=todos]'); await p.click('#btn-local'); await p.locator('.eu').waitFor(); await p.waitForTimeout(800);
   const nomes = await p.locator('#lugares h3').allTextContents();
   assert(nomes.indexOf('Senso-ji') < nomes.indexOf('Tokyo Tower')); assert.match(nomes[0], /Quijote/); assert(await p.locator('#aviso-local').isHidden());
@@ -155,7 +155,7 @@ async function desenharCodigo(p, n, tipo) {
   // trocar de dia, falha de internet, cidade sem lugares prontos
   falhar = true; await abrirDia('Quioto'); assert.equal(await p.locator('.cid').textContent(), 'Quioto');
   await p.click('[data-ir=compras]'); await p.locator('#compras').getByText('Não consegui verificar').waitFor();
-  await p.locator('[data-repetir-lojas]').waitFor(); falhar = false; await p.click('#compras [data-repetir]'); await p.locator('#compras .tem').waitFor();
+  await p.locator('[data-repetir-lojas]').waitFor(); falhar = false; await p.click('#compras .aberto [data-repetir]'); await p.locator('#compras .tem').waitFor();
   await abrirDia('Matsumoto'); assert.equal(await p.locator('.cid').textContent(), 'Matsumoto');
   // guarda depois de fechar; cópia e recuperação
   await p.reload(); assert.equal(await cid(), 'Matsumoto'); assert.equal(await p.evaluate(() => S.compras.length), 3);
