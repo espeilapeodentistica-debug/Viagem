@@ -116,7 +116,7 @@
       <p id="so-minha" class="explica" hidden>Só você vê esta lista.</p>
       <div id="quer-caixa" hidden>
         <label class="marca"><input id="quer" type="checkbox">Me avisar quando alguém da família passar perto das lojas da minha lista</label>
-        <p>Para isso, a família recebe o produto e a loja, nunca a observação. Você também avisa quando estiver com o app aberto perto de uma loja da lista deles.</p>
+        <p>Para isso, a família recebe o produto e a loja, nunca a observação, o link ou a foto. Você também avisa quando estiver com o app aberto perto de uma loja da lista deles.</p>
         <button id="quer-avisos" type="button" data-avisos="ir" hidden>Falta ligar os avisos deste celular</button>
       </div>
       <ul id="lista-setores"></ul>
@@ -136,6 +136,11 @@
           <datalist id="lojas"></datalist>
           <label for="c-nota">Observação (cor, tamanho, preço)</label>
           <input id="c-nota" autocomplete="off">
+          <label for="c-link">Link do produto (se tiver)</label>
+          <input id="c-link" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <label class="botao">Escolher foto do produto<input id="c-foto" type="file" accept="image/*"></label>
+          <div id="c-escolhida" class="escolhida" hidden><img alt="Foto escolhida"><button type="button">Remover foto</button></div>
+          <p id="msg-c-produto" class="aviso" role="status" hidden></p>
           <label for="c-setor">Setor</label>
           <select id="c-setor"></select>
           <label id="c-oculto-caixa" class="marca" hidden><input id="c-oculto" type="checkbox">Esconder da família (presente, por exemplo)</label>
@@ -460,6 +465,21 @@
   </form>
 </dialog>
 
+<dialog id="link-foto" class="inteira" aria-labelledby="link-foto-titulo">
+  <header><h2 id="link-foto-titulo" tabindex="-1" autofocus>Link e foto</h2><button id="btn-link-foto-fechar" type="button">Cancelar</button></header>
+  <p id="link-foto-item"></p>
+  <form id="form-link-foto">
+    <label for="l-link">Link do produto</label>
+    <input id="l-link" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <p>No site ou no app da loja, copie o link do produto e cole aqui.</p>
+    <label class="botao">Escolher foto do produto<input id="l-foto" type="file" accept="image/*"></label>
+    <p>Pode ser uma foto da câmera, um print ou uma imagem salva do site. Ela fica só neste celular.</p>
+    <div id="l-escolhida" class="escolhida" hidden><img alt="Foto escolhida"><button type="button">Remover foto</button></div>
+    <p id="msg-l-produto" class="aviso" role="status" hidden></p>
+    <button type="submit">Guardar</button>
+  </form>
+</dialog>
+
 <dialog id="enviar" aria-labelledby="e-titulo">
   <h2 id="e-titulo" tabindex="-1" autofocus></h2>
   <label id="e-codigo-caixa" class="marca"><input id="e-codigo" type="checkbox">Mandar o código</label>
@@ -540,6 +560,7 @@
 <script src="mala.js"></script>
 <script src="carimbos.js"></script>
 <script src="diario.js"></script>
+<script src="compras.js"></script>
 <script src="dia.js"></script>
 <script src="hoje.js"></script>
 <script src="instalar.js"></script>

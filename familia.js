@@ -149,8 +149,8 @@ function desenharFamilia() {
   if (f) $('#familia-situacao').textContent = situacao();
   desenharAvisos(); if (f) desenharMinhaFoto();
   $('#so-minha').hidden = !f; $('#btn-tenho-codigo').hidden = !!f;
-  $('#sobre-dados').textContent = f ? 'Sua lista de compras fica neste celular; o produto e a loja só vão para a família se você ligar isso na aba Compras. O roteiro, os lugares e as visitas da família ficam também no servidor do app, para chegar a todos. Copie o texto e guarde em uma nota, ou cole aqui um texto salvo: ele é somado, sem apagar nada.'
-    : 'O roteiro e as compras ficam guardados só neste celular. Copie o texto e guarde em uma nota, ou cole aqui um texto salvo para recuperar. Uma lista só de compras é somada à sua, sem apagar nada.';
+  $('#sobre-dados').textContent = f ? 'Sua lista de compras fica neste celular; o produto e a loja só vão para a família se você ligar isso na aba Compras. O roteiro, os lugares e as visitas da família ficam também no servidor do app, para chegar a todos. Copie o texto e guarde em uma nota, ou cole aqui um texto salvo: ele é somado, sem apagar nada. As fotos dos produtos não vão no texto.'
+    : 'O roteiro e as compras ficam guardados só neste celular. Copie o texto e guarde em uma nota, ou cole aqui um texto salvo para recuperar. Uma lista só de compras é somada à sua, sem apagar nada. As fotos dos produtos não vão no texto.';
 }
 let criando = false;
 function abrirEntrada(criar, codigo = '') {
