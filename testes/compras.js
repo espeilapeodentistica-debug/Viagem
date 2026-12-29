@@ -75,6 +75,10 @@ const srv = http.createServer((q, r) => { const f = path.join(raiz, q.url === '/
   await caderno.locator('.valor').click(); await p.fill('#l-real', '3,50'); assert.equal(await p.inputValue('#l-iene'), '100'); await p.guardar(); assert.equal(await caderno.locator('.valor').innerText().then(x => x.replace(/\s+/g, ' ')), 'Cerca de R$ 3,50 · ¥100');
   await p.evaluate(() => { cambio = { ...cambio, taxa: 0.04 }; desenharCotacao(); }); assert.deepEqual(await p.textos('#total-setor'), ['Falta comprar: cerca de R$ 52 · ¥1.300 2 itens ainda sem valor']);   // a cotação mudou
   for (const [campo, t, certo] of [['iene', 'abc', undefined], ['iene', '0', undefined], ['real', '1.234,50', 30863], ['real', '999999999999', 999999999], ['iene', '1980', 1980], ['iene', '', undefined]]) { await p.editar(caderno); await p.fill(`#l-${campo}`, t); await p.guardar(); assert.equal((await p.salvo())[1].valor, certo, `${campo} ${t}`); }
+  // corrigir um valor já preenchido: um algarismo a menos nos reais; nos ienes, o cursor não pula para o fim quando os pontos mudam de lugar
+  await p.editar(caderno); await p.fill('#l-iene', '35000'); assert.equal(await p.inputValue('#l-real'), '1400'); await p.focus('#l-real'); await p.keyboard.press('End'); await p.keyboard.press('Backspace'); assert.equal(await p.inputValue('#l-iene'), '3.500');
+  for (const [de, cursor, teclas, certo] of [['1250', 3, ['Backspace', '8'], '1.850'], ['1250', 1, ['Backspace', '3'], '3.250'], ['125000', 4, ['Backspace', 'Backspace', '8'], '128.000'], ['1250', 5, ['0', '0'], '125.000']]) { await p.fill('#l-iene', de); await p.evaluate(n => $('#l-iene').setSelectionRange(n, n), cursor); for (const k of teclas) await p.keyboard.press(k); assert.equal(await p.inputValue('#l-iene'), certo); }
+  await p.click('#btn-editar-fechar');
   // o que já foi comprado sai da conta, e um item comprado sem valor não pede valor
   await p.editar(caderno); await p.fill('#l-iene', '300'); await p.guardar(); await caderno.locator('input').check(); assert.deepEqual(await p.textos('#total-setor'), ['Falta comprar: cerca de R$ 48 · ¥1.200 2 itens ainda sem valor']); assert(await caderno.locator('.valor').isVisible());
   await p.item('Régua').locator('input').check(); assert.equal(await p.item('Régua').locator('.valor').count(), 0); await p.item('Régua').locator('input').uncheck(); await caderno.locator('input').uncheck();
@@ -93,10 +97,19 @@ const srv = http.createServer((q, r) => { const f = path.join(raiz, q.url === '/
   const vai = await p.evaluate(() => { const antes = S.familia; S.compras[0].foto = 'f1'; S.familia = { quer: true, eu: 'e1', nome: 'Ana', itens: {}, quis: [] }; acertarDesejos(); const t = Object.values(S.familia.itens).map(x => JSON.parse(x)); S.familia = antes; delete S.compras[0].foto; return t; });
   assert.deepEqual(vai.map(v => Object.keys(v).sort()), Array(2).fill(['em', 'item', 'loja', 'por'])); assert(!JSON.stringify(vai).includes('1200'));
 
+  // pôr a loja num item que não tinha passa a mostrar o item para a família: a mesma tela deixa esconder
+  await p.papelaria(); await p.evaluate(() => { window.familiaDeAntes = S.familia; S.familia = { quer: true, eu: 'e1', nome: 'Ana', n: 0, base: {}, pessoas: { e1: 'Ana' }, itens: {}, quis: [] }; }); const pedidos = () => p.evaluate(() => Object.values(S.familia.itens).filter(Boolean).map(x => JSON.parse(x).item)), regua = p.item('Régua');
+  await p.editar(regua); assert(!await p.locator('#l-oculto').isChecked()); await p.fill('#l-loja', 'Loft'); await p.check('#l-oculto'); await p.guardar(); assert(!(await pedidos()).includes('Régua')); assert.equal((await p.salvo())[3].oculto, true);
+  await p.editar(regua); assert(await p.locator('#l-oculto').isChecked()); await p.uncheck('#l-oculto'); await p.guardar(); assert((await pedidos()).includes('Régua')); assert.equal((await p.salvo())[3].oculto, undefined);
+  await p.evaluate(() => { S.familia = window.familiaDeAntes; }); await p.editar(regua); assert(!await p.locator('#l-oculto-caixa').isVisible()); await p.click('#btn-editar-fechar');
+
   // copiar e colar: o link vai no texto, um link ruim fica de fora e a foto reaparece no mesmo celular
   const colar = t => p.evaluate(t => { $('#colar').value = t; $('#btn-colar').click(); return S.compras; }, t), copia = await p.evaluate(() => JSON.stringify(S)); assert(!copia.includes('data:image'));
   let lista = await colar(copia); const bo = lista.find(x => x.item.startsWith('Borracha')); assert.deepEqual([lista.find(x => x.item.startsWith('Caneta')).link, lista.find(x => x.item.startsWith('Caneta')).valor], [LINK, 1200]); assert(bo.foto && bo.link); assert.equal(await p.evaluate(() => fotoDaCompra(S.compras.find(x => x.item.startsWith('Borracha'))) !== null), true);
   lista = await colar(JSON.stringify({ compras: [{ item: 'Fita', link: 'javascript:alert(1)', foto: 'naoexiste', valor: '<b>9</b>' }, { item: 'Cola', link: 'exemplo.com/cola', valor: 450.4 }, { item: 'Lápis', valor: -5 }] })); assert.deepEqual(lista.slice(-3).map(x => [x.link, x.foto, x.valor]), [[undefined, undefined, undefined], ['https://exemplo.com/cola', undefined, 450], [undefined, undefined, undefined]]);
+  assert.deepEqual(await p.evaluate(() => ['1200', '1.200', '¥1.200', '1.234.567', ' 1 200 ', true, null, '1.200 ienes', 1e12].map(lerValor)), [1200, 1200, 1200, 1234567, 1200, 0, 0, 0, 0]);
+  // uma observação colada com quebra de linha não perde o espaço quando o item é editado
+  await colar(JSON.stringify({ compras: [{ item: 'Estojo novo', nota: 'azul\n3 unidades', setor: 'papelaria' }] })); await p.papelaria(); await p.editar(p.item('Estojo novo')); await p.fill('#l-iene', '100'); await p.guardar(); assert.equal((await p.salvo()).find(x => x.item === 'Estojo novo').nota, 'azul 3 unidades');
   // apagar o item apaga a foto do aparelho
   await p.papelaria(); await borracha.locator('[data-opcoes]').click(); await borracha.locator('[data-apagar]').click(); await p.waitForFunction(() => !Cofre.lista('compra').length); assert.equal(await p.evaluate(async id => (await Cofre.arquivo(id)) === undefined, bo.foto), true);
   // sem espaço: avisa, não guarda pela metade e deixa adicionar sem a foto
@@ -115,6 +128,22 @@ const srv = http.createServer((q, r) => { const f = path.join(raiz, q.url === '/
     if (!simples) {   // fechado, um item com foto, valor, loja e observação ocupa pouco mais que a foto; o toque no valor pega mais que a letra
       await i.locator('[data-opcoes]').click(); const alto = (await i.boundingBox()).height; assert(alto <= (w > 350 ? 100 : 116), `${n}: item com ${alto} px de altura`); await q.foto(`8-${n}-fechado`);
       const v = await i.locator('.valor').boundingBox(); for (const y of [v.y - 4, v.y + v.height + 20]) { await q.mouse.click(v.x + 10, y); await q.locator('#editar-produto').waitFor(); await q.click('#btn-editar-fechar'); }
+      // sem loja nem observação, os botões ficam logo abaixo do valor: cada um recebe o toque na altura toda, e o nome também
+      await q.evaluate(l => { for (let k = 0; k < 9; k++) S.compras.push({ id: `x${k}`, item: `Item ${k}`, loja: '', nota: '', setor: 'papelaria', ok: false, link: l, ...(k % 2 ? { valor: 123456 } : {}) }); desenharCompras(); }, LINK);
+      for (const k of [2, 3]) {
+        const x = q.item(`Item ${k}`); await x.locator('[data-opcoes]').click(); await q.foto(`8-${n}-item-${k}`);
+        assert.deepEqual(await x.evaluate(li => { const de = (e, y) => { const c = e.getBoundingClientRect(); return document.elementFromPoint(c.x + 8, y < 0 ? c.bottom + y : c.y + y) === e; }; return [...li.querySelectorAll('.acoes>*')].filter(e => ![2, 12, -2].every(y => de(e, y))).map(e => e.textContent).concat([2, -2].every(y => de(li.querySelector('label'), y)) ? [] : 'nome'); }), [], `${n}: outro botão recebe o toque`);
+      }
+      // abrir as opções deixa o item inteiro à vista, mesmo quando o de cima fecha ou quando ele está junto da barra
+      assert.deepEqual(await q.evaluate(() => {
+        const tela = $('#aba-compras'), ruins = [], limites = () => [tela.getBoundingClientRect().top, document.querySelector('nav').getBoundingClientRect().top];
+        for (let y = 0; y < tela.scrollHeight; y += 70) for (const li of document.querySelectorAll('#compras>[data-id]')) {
+          const antes = li.previousElementSibling; if (antes && !antes.classList.contains('aberto')) antes.querySelector('.mais').click();
+          tela.scrollTop = y; const b = li.querySelector('.mais').getBoundingClientRect(), [de, ate] = limites(); if (li.classList.contains('aberto') || b.top < de || b.bottom > ate) continue;
+          li.querySelector('.mais').click(); const c = li.getBoundingClientRect(); if (c.top < de || c.bottom > ate) ruins.push(`${li.dataset.id} em ${y}: ${Math.round(c.top)} a ${Math.round(c.bottom)}`);
+        }
+        return ruins;
+      }), [], `${n}: item aberto fora da tela`);
     }
     await q.click('#novo-item summary'); await q.setInputFiles('#c-foto', await q.jpeg('#4a7c59')); await q.locator('#c-escolhida img').waitFor(); assert(!await q.larga(), `${n}: o formulário passa da largura`); await q.locator('#c-link').scrollIntoViewIfNeeded(); await q.foto(`9-${n}-novo`); await q.context().close();
   }

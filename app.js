@@ -226,7 +226,7 @@ function desenharCompras() {
   $('#selo').hidden = !aqui; $('#selo').textContent = aqui;
   $('#setores').hidden = !!s; $('#setor').hidden = !s;
   const total = globalThis.totalDasCompras?.(s ? pend.filter(c => setorDe(c) === s.id) : pend) || '';   // compras.js
-  for (const onde of ['#total-compras', '#total-setor']) { $(onde).innerHTML = total; $(onde).hidden = !total; }
+  for (const p of document.querySelectorAll('#total-compras,#total-setor')) { p.innerHTML = total; p.hidden = !total; }
   if (s) return desenharSetor(s);
   $('#resumo-compras').textContent = !S.compras.length ? 'Escolha um setor para montar sua lista.' : !pend.length ? 'Tudo comprado!' : aqui ? `Em ${atual.nome} você encontra a loja de ${aqui} de ${plural(pend.length)}.` : `${plural(pend.length)} para comprar.`;
   $('#lista-setores').innerHTML = SETORES.map(x => {
@@ -247,7 +247,7 @@ function desenharSetor(s) {
       else st = `<span class="nao">Procurando em ${esc(atual.nome)}…</span>`;
     }
     const sobre = [c.loja && `${esc(c.loja)}${lojaOriginal(c.loja) ? ` ${emOriginal(lojaOriginal(c.loja))}` : ''}`, esc(c.nota)].filter(Boolean).join('. ');
-    return `<li data-id="${esc(c.id)}" class="${c.ok ? 'ok' : ''}${c.id === itemAberto ? ' aberto' : ''}"><input type="checkbox" id="ok-${esc(c.id)}" ${c.ok ? 'checked' : ''}><div class="produto"><h3><label for="ok-${esc(c.id)}">${esc(c.item)}</label></h3>${valorNaLista(c)}${sobre ? `<p>${sobre}</p>` : ''}${st}</div>${fotoNaLista(c)}${botaoOpcoes(c)}<div class="acoes" id="opcoes-${esc(c.id)}">${linkNaLista(c)}${acoes}${S.familia?.quer && !c.ok && c.loja ? `<button type="button" data-oculto>${c.oculto ? 'Mostrar para a família' : 'Esconder da família'}</button>` : ''}<button type="button" data-editar>Editar</button><button type="button" data-mudar>Mudar setor</button><button type="button" data-apagar>Apagar</button></div></li>`;
+    return `<li data-id="${esc(c.id)}" class="${c.ok ? 'ok' : ''}${c.id === itemAberto ? ' aberto' : ''}"><input type="checkbox" id="ok-${esc(c.id)}" ${c.ok ? 'checked' : ''}><div class="produto"><h3><label for="ok-${esc(c.id)}">${esc(c.item)}</label></h3>${globalThis.valorNaLista?.(c) || ''}${sobre ? `<p>${sobre}</p>` : ''}${st}</div>${fotoNaLista(c)}${globalThis.botaoOpcoes?.(c) || ''}<div class="acoes" id="opcoes-${esc(c.id)}">${linkNaLista(c)}${acoes}${S.familia?.quer && !c.ok && c.loja ? `<button type="button" data-oculto>${c.oculto ? 'Mostrar para a família' : 'Esconder da família'}</button>` : ''}<button type="button" data-editar>Editar</button><button type="button" data-mudar>Mudar setor</button><button type="button" data-apagar>Apagar</button></div></li>`;
   }).join('') || '<li class="vazio">Nenhum item neste setor ainda.</li>';
   // lojas do setor na cidade: primeiro as dos itens dela, depois as mais próximas
   const ls = lojasDoSetor(s).map(loja => ({ loja, r: lojaPerto(loja), itens: itens.filter(c => !c.ok && mesmaLoja(c.loja, loja)).map(c => c.item) }));
