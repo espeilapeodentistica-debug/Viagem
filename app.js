@@ -244,7 +244,7 @@ function desenharSetor(s) {
       else if (r.estado === 'erro') { st = '<span class="nao">Não consegui verificar agora.</span>'; acoes = `<button type="button" data-repetir>Tentar de novo</button>${google}`; }
       else st = `<span class="nao">Procurando em ${esc(atual.nome)}…</span>`;
     } else if (!c.ok) st = '<span class="nao">Sem loja definida.</span>';
-    return `<li data-id="${esc(c.id)}" class="${c.ok ? 'ok' : ''}"><input type="checkbox" id="ok-${esc(c.id)}" ${c.ok ? 'checked' : ''}><div><h3><label for="ok-${esc(c.id)}">${esc(c.item)}</label></h3><p>${[c.loja && `${esc(c.loja)}${lojaOriginal(c.loja) ? ` ${emOriginal(lojaOriginal(c.loja))}` : ''}`, esc(c.nota)].filter(Boolean).join('. ')}</p>${st}<div class="acoes">${acoes}${S.familia?.quer && !c.ok && c.loja ? `<button type="button" data-oculto>${c.oculto ? 'Mostrar para a família' : 'Esconder da família'}</button>` : ''}<button type="button" data-mudar>Mudar setor</button><button type="button" data-apagar>Apagar</button></div></div></li>`;
+    return `<li data-id="${esc(c.id)}" class="${c.ok ? 'ok' : ''}"><input type="checkbox" id="ok-${esc(c.id)}" ${c.ok ? 'checked' : ''}><div>${fotoNaLista(c)}<h3><label for="ok-${esc(c.id)}">${esc(c.item)}</label></h3><p>${[c.loja && `${esc(c.loja)}${lojaOriginal(c.loja) ? ` ${emOriginal(lojaOriginal(c.loja))}` : ''}`, esc(c.nota)].filter(Boolean).join('. ')}</p>${st}<div class="acoes">${linkNaLista(c)}${acoes}${S.familia?.quer && !c.ok && c.loja ? `<button type="button" data-oculto>${c.oculto ? 'Mostrar para a família' : 'Esconder da família'}</button>` : ''}${botaoLinkFoto(c)}<button type="button" data-mudar>Mudar setor</button><button type="button" data-apagar>Apagar</button></div></div></li>`;
   }).join('') || '<li class="vazio">Nenhum item neste setor ainda.</li>';
   // lojas do setor na cidade: primeiro as dos itens dela, depois as mais próximas
   const ls = lojasDoSetor(s).map(loja => ({ loja, r: lojaPerto(loja), itens: itens.filter(c => !c.ok && mesmaLoja(c.loja, loja)).map(c => c.item) }));
@@ -575,19 +575,22 @@ $('#mudar-lista').onclick = e => {
   mudando.setor = b.dataset.para; salvar(); $('#mudar').close(); desenhar(); verificarLojas();
 };
 $('#btn-mudar-fechar').onclick = () => $('#mudar').close();
-$('#form-compra').onsubmit = e => {
+$('#form-compra').onsubmit = async e => {
   e.preventDefault(); const item = $('#c-item').value.trim(); if (!item) return;
   const setor = $('#c-setor').value;
-  S.compras.push({ id: novoId(), item, loja: $('#c-loja').value.trim(), nota: $('#c-nota').value.trim(), setor, ok: false, ...($('#c-oculto').checked && S.familia?.quer ? { oculto: true } : {}) });
-  salvar(); e.target.reset(); desenhar(); abrirSetor(setor);
+  const c = { id: novoId(), item, loja: $('#c-loja').value.trim(), nota: $('#c-nota').value.trim(), setor, ok: false, ...($('#c-oculto').checked && S.familia?.quer ? { oculto: true } : {}) };
+  if (!await produtoNovo.guardar(c)) return;   // link e foto: compras.js
+  S.compras.push(c); salvar(); $('#form-compra').reset(); produtoNovo.abrir(null); desenhar(); abrirSetor(setor);
 };
 $('#compras').onclick = e => {
   const li = e.target.closest('[data-id]'); if (!li) return; const c = S.compras.find(x => x.id === li.dataset.id);
   if (e.target.matches('input')) { c.ok = e.target.checked; salvar(); desenhar(); verificarLojas(); }
-  else if (e.target.closest('[data-apagar]')) { S.compras = S.compras.filter(x => x !== c); salvar(); desenhar(); }
+  else if (e.target.closest('[data-apagar]')) { S.compras = S.compras.filter(x => x !== c); salvar(); soltarFoto(c.foto); desenhar(); }
   else if (e.target.closest('[data-oculto]')) { c.oculto = !c.oculto; salvar(); desenharCompras(); }
   else if (e.target.closest('[data-repetir]')) repetirLojas([c.loja]);
   else if (e.target.closest('[data-ver-loja]')) verLoja(c.loja);
+  else if (e.target.closest('[data-ver-foto]')) verFotos(Cofre.item(c.foto), 0);   // diario.js
+  else if (e.target.closest('[data-link-foto]')) abrirLinkFoto(c);
   else if (e.target.closest('[data-mudar]')) {
     mudando = c; $('#mudar-item').textContent = c.item;
     $('#mudar-lista').innerHTML = SETORES.map(s => `<button type="button" data-para="${s.id}"${s.id === setorDe(c) ? ' aria-current="true"' : ''}>${s.nome}</button>`).join('');
@@ -642,7 +645,8 @@ $('#btn-colar').onclick = () => {
   try {
     const n = JSON.parse($('#colar').value);
     if (n?.tipo === 'roteiro') { if (!oferecerRoteiro(n)) throw 0; $('#colar').value = ''; return avisar('#msg-dados', ''); }   // roteiro.js: só acrescenta
-    const compras = listaDe(n.compras).filter(c => c?.item).map(c => ({ id: novoId(), item: String(c.item).trim(), loja: String(c.loja || '').trim(), nota: String(c.nota || ''), ...setorColado(c.setor), ok: !!c.ok, ...(c.oculto ? { oculto: true } : {}) }));
+    // O texto leva o link, mas da foto só o número: ela reaparece se o texto voltar para o celular em que está.
+    const compras = listaDe(n.compras).filter(c => c?.item).map(c => ({ id: novoId(), item: String(c.item).trim(), loja: String(c.loja || '').trim(), nota: String(c.nota || ''), ...setorColado(c.setor), ok: !!c.ok, ...(c.oculto ? { oculto: true } : {}), ...(lerLink(c.link) ? { link: lerLink(c.link) } : {}), ...(fotoDaCompra(c) ? { foto: c.foto } : {}) }));
     // Texto só com compras: soma à lista e não mexe no resto.
     if (compras.length && Object.keys(n).join() === 'compras') {
       const novas = somarCompras(compras); salvar(); $('#colar').value = ''; desenhar(); verificarLojas();
