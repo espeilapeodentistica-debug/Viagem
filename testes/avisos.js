@@ -115,7 +115,7 @@ async function celulares() {
   assert(!srv.pedidos.some(x => /Caderno|segredo|Presente da Ana/.test(x))); await c.click('[data-ir=compras]'); await c.getByText('Só você vê esta lista.').waitFor(); await c.locator('#quer').check(); assert.equal(await c.locator('#quer-avisos').isVisible(), false); await c.foto('desejos-ligados'); await sinc(c, a);
   assert(srv.pedidos.some(x => /Caderno/.test(x))); assert(!srv.pedidos.some(x => /segredo|Meias/.test(x))); assert.equal(await c.getByText('Só você vê esta lista.').count(), 0);
   assert.deepEqual(await a.evaluate(() => [S.compras?.length || 0, lojasDaFamilia(), desejosDaFamilia().map(d => `${d.nome}: ${d.item}`)]), [0, ['Daiso'], ['Bia: Caderno', 'Bia: Presente da Ana']]);
-  await c.click('[data-setor=papelaria]'); const item = c.locator('#compras [data-id="2"]'); await item.waitFor(); await item.locator('[data-oculto]').click(); await c.foto('desejo-escondido'); await sinc(c, a); assert.deepEqual(await a.evaluate(() => desejosDaFamilia().map(d => d.item)), ['Caderno']);
+  await c.click('[data-setor=papelaria]'); const item = c.locator('#compras [data-id="2"]'); await item.waitFor(); await item.locator('[data-opcoes]').click(); await item.locator('[data-oculto]').click(); await c.foto('desejo-escondido'); await sinc(c, a); assert.deepEqual(await a.evaluate(() => desejosDaFamilia().map(d => d.item)), ['Caderno']);
   await item.getByText('Mostrar para a família').waitFor();
 
   // no mapa da Ana, a loja do que a Bia quer

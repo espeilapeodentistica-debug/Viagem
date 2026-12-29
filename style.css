@@ -86,13 +86,16 @@ form button[type=submit],:where(#aba-roteiro,#conversor) details button{min-heig
 #novo-item,#form-dia{margin-bottom:14px}
 #form-compra button,#form-dia button{margin-top:12px}
 #compras>li:not(.vazio),#lojas-setor>li:not(.vazio),#dias>li{padding:14px 16px;margin-bottom:10px}
-#compras>li:not(.vazio){display:grid;grid-template-columns:26px 1fr;gap:12px}
+#compras>li:not(.vazio){display:grid;grid-template-columns:26px 1fr auto;gap:0 12px}#compras .acoes{grid-column:2/-1}
 #compras>li.ok{box-shadow:none;background:#ffffff99}
 #compras>li.ok h3{text-decoration:line-through;color:var(--cinza)}
 #compras h3 label{font:inherit;letter-spacing:0;text-transform:none;margin:0}
-.foto-compra{float:right;width:84px;height:84px;margin:0 0 8px 12px;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--linha)}.foto-compra img{display:block;width:100%;height:100%;object-fit:cover}#compras .acoes{clear:both}#compras>li.ok .foto-compra{opacity:.55}
-.escolhida{display:flex;align-items:center;gap:14px;margin-top:12px}.escolhida[hidden]{display:none}.escolhida img{flex:none;width:96px;height:96px;border-radius:14px;object-fit:cover;background:var(--linha)}:is(#form-compra,#form-link-foto) .escolhida button{width:auto;min-height:44px;margin:0;padding:0 14px;border:0;background:none;color:var(--destaque);font-weight:700}:is(#form-compra,#form-link-foto) .aviso{margin-top:12px}
-#link-foto{background:var(--fundo)}#link-foto-item{margin-bottom:4px;font:600 20px/1.3 var(--titulo);overflow-wrap:anywhere}#form-link-foto{padding:0!important}#form-link-foto p:not(.aviso){margin:0;padding:6px 14px 0;color:var(--cinza);font-size:var(--miudo)}#form-link-foto button[type=submit]{margin-top:16px;min-height:54px;border-radius:27px}
+.foto-compra{width:84px;height:84px;margin:0;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--linha)}.foto-compra img{display:block;width:100%;height:100%;object-fit:cover}#compras>li.ok .foto-compra{opacity:.55}
+.escolhida{display:flex;align-items:center;gap:14px;margin-top:12px}.escolhida[hidden]{display:none}.escolhida img{flex:none;width:96px;height:96px;border-radius:14px;object-fit:cover;background:var(--linha)}:is(#form-compra,#form-produto) .escolhida button{width:auto;min-height:44px;margin:0;padding:0 14px;border:0;background:none;color:var(--destaque);font-weight:700}:is(#form-compra,#form-produto) .aviso{margin-top:12px}
+#editar-produto{background:var(--fundo)}#form-produto{padding:0!important}#form-produto p:not(.aviso){margin:0;padding:6px 14px 0;color:var(--cinza);font-size:var(--miudo)}#form-produto button[type=submit]{margin-top:16px;min-height:54px;border-radius:27px}
+.valor{display:flex;flex-wrap:wrap;align-items:center;gap:0 .3em;min-height:44px;padding:0;border:0;background:none;color:var(--cinza);text-align:left}.valor b{color:var(--tinta)}.valor.falta{color:var(--link)}.mais{display:none}
+.total{margin:0;padding:2px 8px 14px;color:var(--cinza)}.total b{color:var(--tinta)}.total span{display:block}#total-setor{padding-top:10px}#total-compras{margin-top:-12px}
+.preco{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;align-items:end}
 .tem{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:14px;background:var(--lavanda);color:var(--acao);font-weight:700}
 .nao{display:block;margin-top:6px;color:var(--cinza)}
 .subtitulo{padding:12px 8px 8px}
@@ -453,6 +456,7 @@ nav .ic{width:27px;height:27px}nav button[aria-current],.fichas button[aria-pres
 #hoje-calendario span{flex:none;color:var(--link);font-size:var(--miudo);font-weight:700}
 #hoje-data{flex:1;min-width:0;margin:0;font-size:var(--miudo);font-weight:600;line-height:1.3}
 @media(max-width:359px){#hoje-calendario span{display:none}}
+@media(max-width:359px){.facil .foto-compra{width:64px;height:64px}}
 #hoje-dias>#btn-hoje{grid-column:1/-1;border:1px solid var(--borda);background:none;box-shadow:none}#hoje-dias>[hidden]{display:none}
 #hoje-mudar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 #hoje-mudar button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:var(--acao);color:var(--papel);--i:var(--azul);font-weight:700}#hoje-mudar .ic{width:24px;height:24px}
@@ -533,6 +537,39 @@ main>section#aba-inicio{top:0;display:flex;flex-direction:column;padding:calc(en
 .facil:is([data-de=banheiro],[data-de=bateria],[data-de=agua]) #servicos,.facil #lugares [data-visto],.facil #lugares .amar{display:none}
 .facil #hoje-dias>button,.facil #hoje-calendario span,.facil #hoje-data{font-size:17px}.facil #hoje-dias>button,.facil #hoje-mudar button{min-height:56px;border-radius:28px}.facil #hoje-mudar button{flex:1 0 auto;font-size:19px}.facil #dias .acoes button{padding:0 13px}
 .facil #hoje-folha{padding-top:14px;background:var(--fundo)}.facil #aba-hoje{-webkit-mask:none;mask:none}.facil #aba-hoje .corpo b{font-size:18px}.facil #aba-hoje .corpo strong{font-size:17px}
+
+.facil :is(.valor,.total){font-size:17px}.facil .valor.falta{display:none}
+
+/* ---------- Compras no app completo: itens em linhas, letra menor e as opções atrás do "⋯". O modo simples fica com letras e botões grandes ---------- */
+body:not(.facil) :is(#aba-compras,#aba-loja) .fichas.duas button{min-height:44px;font-size:14px}
+body:not(.facil) #aba-compras{--miudo:13px;font-size:14px;line-height:1.4}
+body:not(.facil) #aba-compras :is(label,.subtitulo){font-size:13px}
+body:not(.facil) #aba-compras h3:not(.subtitulo){font-size:15px;font-weight:600;line-height:1.3}
+body:not(.facil) #aba-compras .resumo{padding-bottom:12px;font-size:15px}
+body:not(.facil) #lista-setores button{min-height:104px;padding:12px 14px;border-radius:20px}body:not(.facil) #lista-setores b{font-size:16px}body:not(.facil) #lista-setores .ic{width:34px;height:34px;margin-bottom:4px}body:not(.facil) #lista-setores em{margin-top:4px;padding:2px 8px}
+body:not(.facil) #btn-setores{padding:0 10px 0 8px;background:none;box-shadow:none;color:var(--link);font-weight:600}
+body:not(.facil) #setor h2{padding-top:2px;font-size:22px;gap:8px}body:not(.facil) #setor h2 .ic{width:30px;height:30px}
+body:not(.facil) #setor .subtitulo{padding:10px 8px 6px}body:not(.facil) #setor .subtitulo .ic{width:22px;height:22px}
+body:not(.facil) #novo-item{border-radius:18px}body:not(.facil) #novo-item summary{min-height:48px;padding:0 14px;font-size:14px;font-weight:600}body:not(.facil) #novo-item summary .ic{width:24px;height:24px}body:not(.facil) #novo-item summary::after{font-size:20px}
+body:not(.facil) #form-compra :is(input,select){min-height:44px}
+body:not(.facil) :is(#compras:not(:has(>.vazio)),#lojas-setor){border-radius:18px;background:var(--papel);box-shadow:0 4px 16px #4a2e2712}
+body:not(.facil) :is(#compras,#lojas-setor)>li:not(.vazio){margin:0;border-radius:0;background:none;box-shadow:none}
+body:not(.facil) :is(#compras,#lojas-setor)>li+li{border-top:1px solid var(--linha)}
+body:not(.facil) #compras:not(:has(>.vazio)){margin-bottom:10px}body:not(.facil) #total-setor{padding:0 14px 12px;text-align:right}
+body:not(.facil) #compras>li:not(.vazio){grid-template-columns:44px 1fr auto 44px;gap:0;align-items:center;padding:8px 2px}
+body:not(.facil) #compras>li>input{appearance:none;-webkit-appearance:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+body:not(.facil) #compras>li>input::before{content:"";width:20px;height:20px;border:1.500px solid var(--borda);border-radius:50%}
+body:not(.facil) #compras>li>input:checked::before{border-color:var(--acao);background:var(--acao) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='1.800' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.500 6.300l2.400 2.400 4.600-5'/%3E%3C/svg%3E") center/13px no-repeat}
+body:not(.facil) .produto{padding:2px 0;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+body:not(.facil) #compras>li:not(.aberto) h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+body:not(.facil) .valor{position:relative;min-height:0;font-size:13px}body:not(.facil) .valor::before{content:"";position:absolute;inset:-5px -8px -21px 0}   /* a área de toque é maior que a letra */
+body:not(.facil) .produto :is(p,.tem,.nao){display:inline;margin:0;padding:0;background:none;color:var(--cinza);font-weight:500}body:not(.facil) .produto p+:is(.tem,.nao)::before{content:" · "}
+body:not(.facil) .produto .tem span{display:none}body:not(.facil) #aba-compras .jp{font-weight:400}
+body:not(.facil) .foto-compra{grid-column:3;grid-row:1;width:48px;height:48px;margin-left:10px;border-radius:10px}
+body:not(.facil) .mais{grid-column:4;grid-row:1;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--cinza)}
+body:not(.facil) .mais::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;box-shadow:-7px 0,7px 0}body:not(.facil) .aberto>.mais{color:var(--link)}
+body:not(.facil) #compras .acoes{display:none;gap:0 18px;margin:0 0 -8px;padding-right:12px}body:not(.facil) #compras>.aberto>.acoes{display:flex}
+body:not(.facil) #lojas-setor>li:not(.vazio){padding:10px 14px 0}body:not(.facil) #lojas-setor>.vazio{padding:12px 14px}body:not(.facil) #lojas-setor .tem{margin-top:4px;padding:0;background:none;font-weight:600}
 
 /* ---------- passos para pôr o ícone na Tela de Início do iPhone (instalar.js) ---------- */
 #por-icone{gap:14px;font-size:17px;line-height:1.35}#por-icone h2{font-size:26px}#por-icone p{margin:0}#por-icone b{font-weight:700}

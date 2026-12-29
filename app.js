@@ -109,7 +109,7 @@ const lojasPedidas = () => [...new Map(pendentes().filter(c => c.loja).map(c => 
 const mesmaLoja = (a, b) => (a || '').trim().toLowerCase() === (b || '').trim().toLowerCase();
 const semRepetir = ls => ls.filter((l, i) => ls.findIndex(x => mesmaLoja(x, l)) === i);
 // Setor: o que ela escolheu ou, se não escolheu, o sugerido pelo nome do item e pela loja.
-let setorAberto = null, lojaVista = null;   // lojaVista: loja do setor aberta no mapa sem estar na lista
+let setorAberto = null, itemAberto = null, lojaVista = null;   // itemAberto: o item com as opções à mostra. lojaVista: loja do setor aberta no mapa sem estar na lista
 const setorDe = c => SETORES.some(s => s.id === c.setor) ? c.setor : sugerirSetor(c.item, c.loja);
 const lojasDoSetor = s => semRepetir([...pendentes().filter(c => c.loja && setorDe(c) === s.id).map(c => c.loja.trim()), ...s.lojas]);
 const lojasAVerificar = () => { const s = SETORES.find(x => x.id === setorAberto); return semRepetir([...(s ? lojasDoSetor(s) : []), ...lojasPedidas(), ...lojasDaFamilia()]); };
@@ -225,6 +225,8 @@ function desenharCompras() {
   const pend = pendentes(), aqui = pend.filter(temAqui).length, s = SETORES.find(x => x.id === setorAberto);
   $('#selo').hidden = !aqui; $('#selo').textContent = aqui;
   $('#setores').hidden = !!s; $('#setor').hidden = !s;
+  const total = globalThis.totalDasCompras?.(s ? pend.filter(c => setorDe(c) === s.id) : pend) || '';   // compras.js
+  for (const onde of ['#total-compras', '#total-setor']) { $(onde).innerHTML = total; $(onde).hidden = !total; }
   if (s) return desenharSetor(s);
   $('#resumo-compras').textContent = !S.compras.length ? 'Escolha um setor para montar sua lista.' : !pend.length ? 'Tudo comprado!' : aqui ? `Em ${atual.nome} você encontra a loja de ${aqui} de ${plural(pend.length)}.` : `${plural(pend.length)} para comprar.`;
   $('#lista-setores').innerHTML = SETORES.map(x => {
@@ -239,12 +241,13 @@ function desenharSetor(s) {
     let st = '', acoes = '';
     if (!c.ok && c.loja) {
       const r = lojaPerto(c.loja), google = noGoogle(c.loja);
-      if (r.estado === 'tem') { st = `<span class="tem">Tem em ${esc(atual.nome)}, a ${textoDist(r.itens[0].m)}${doCentro()}</span>`; acoes = '<button type="button" data-ver-loja>Ver no mapa</button>'; }
+      if (r.estado === 'tem') { st = `<span class="tem"><span>Tem em ${esc(atual.nome)}, </span>a ${textoDist(r.itens[0].m)}${doCentro()}</span>`; acoes = '<button type="button" data-ver-loja>Ver no mapa</button>'; }
       else if (r.estado === 'nao') { st = `<span class="nao">Não achei esta loja no mapa de ${esc(atual.nome)}.</span>`; acoes = google; }
       else if (r.estado === 'erro') { st = '<span class="nao">Não consegui verificar agora.</span>'; acoes = `<button type="button" data-repetir>Tentar de novo</button>${google}`; }
       else st = `<span class="nao">Procurando em ${esc(atual.nome)}…</span>`;
-    } else if (!c.ok) st = '<span class="nao">Sem loja definida.</span>';
-    return `<li data-id="${esc(c.id)}" class="${c.ok ? 'ok' : ''}"><input type="checkbox" id="ok-${esc(c.id)}" ${c.ok ? 'checked' : ''}><div>${fotoNaLista(c)}<h3><label for="ok-${esc(c.id)}">${esc(c.item)}</label></h3><p>${[c.loja && `${esc(c.loja)}${lojaOriginal(c.loja) ? ` ${emOriginal(lojaOriginal(c.loja))}` : ''}`, esc(c.nota)].filter(Boolean).join('. ')}</p>${st}<div class="acoes">${linkNaLista(c)}${acoes}${S.familia?.quer && !c.ok && c.loja ? `<button type="button" data-oculto>${c.oculto ? 'Mostrar para a família' : 'Esconder da família'}</button>` : ''}${botaoLinkFoto(c)}<button type="button" data-mudar>Mudar setor</button><button type="button" data-apagar>Apagar</button></div></div></li>`;
+    }
+    const sobre = [c.loja && `${esc(c.loja)}${lojaOriginal(c.loja) ? ` ${emOriginal(lojaOriginal(c.loja))}` : ''}`, esc(c.nota)].filter(Boolean).join('. ');
+    return `<li data-id="${esc(c.id)}" class="${c.ok ? 'ok' : ''}${c.id === itemAberto ? ' aberto' : ''}"><input type="checkbox" id="ok-${esc(c.id)}" ${c.ok ? 'checked' : ''}><div class="produto"><h3><label for="ok-${esc(c.id)}">${esc(c.item)}</label></h3>${valorNaLista(c)}${sobre ? `<p>${sobre}</p>` : ''}${st}</div>${fotoNaLista(c)}${botaoOpcoes(c)}<div class="acoes" id="opcoes-${esc(c.id)}">${linkNaLista(c)}${acoes}${S.familia?.quer && !c.ok && c.loja ? `<button type="button" data-oculto>${c.oculto ? 'Mostrar para a família' : 'Esconder da família'}</button>` : ''}<button type="button" data-editar>Editar</button><button type="button" data-mudar>Mudar setor</button><button type="button" data-apagar>Apagar</button></div></li>`;
   }).join('') || '<li class="vazio">Nenhum item neste setor ainda.</li>';
   // lojas do setor na cidade: primeiro as dos itens dela, depois as mais próximas
   const ls = lojasDoSetor(s).map(loja => ({ loja, r: lojaPerto(loja), itens: itens.filter(c => !c.ok && mesmaLoja(c.loja, loja)).map(c => c.item) }));
@@ -550,7 +553,7 @@ $('#achados-lugar').onclick = e => {
 };
 // ---------- setores da lista de compras ----------
 function abrirSetor(id) {
-  setorAberto = id; const s = SETORES.find(x => x.id === id);
+  setorAberto = id; itemAberto = null; const s = SETORES.find(x => x.id === id);
   if (s) {
     $('#lojas').innerHTML = semRepetir([...s.lojas, ...Object.keys(LOJAS)]).map(l => `<option value="${esc(l)}">`).join('');
     $('#c-setor').value = id; $('#novo-item').open = false;
@@ -579,7 +582,7 @@ $('#form-compra').onsubmit = async e => {
   e.preventDefault(); const item = $('#c-item').value.trim(); if (!item) return;
   const setor = $('#c-setor').value;
   const c = { id: novoId(), item, loja: $('#c-loja').value.trim(), nota: $('#c-nota').value.trim(), setor, ok: false, ...($('#c-oculto').checked && S.familia?.quer ? { oculto: true } : {}) };
-  if (!await produtoNovo.guardar(c)) return;   // link e foto: compras.js
+  if (!await produtoNovo.guardar(c)) return;   // valor, link e foto: compras.js
   S.compras.push(c); salvar(); $('#form-compra').reset(); produtoNovo.abrir(null); desenhar(); abrirSetor(setor);
 };
 $('#compras').onclick = e => {
@@ -590,7 +593,8 @@ $('#compras').onclick = e => {
   else if (e.target.closest('[data-repetir]')) repetirLojas([c.loja]);
   else if (e.target.closest('[data-ver-loja]')) verLoja(c.loja);
   else if (e.target.closest('[data-ver-foto]')) verFotos(Cofre.item(c.foto), 0);   // diario.js
-  else if (e.target.closest('[data-link-foto]')) abrirLinkFoto(c);
+  else if (e.target.closest('[data-opcoes]')) mostrarOpcoes(c);
+  else if (e.target.closest('[data-editar]')) abrirEdicao(c, !!e.target.closest('.valor'));
   else if (e.target.closest('[data-mudar]')) {
     mudando = c; $('#mudar-item').textContent = c.item;
     $('#mudar-lista').innerHTML = SETORES.map(s => `<button type="button" data-para="${s.id}"${s.id === setorDe(c) ? ' aria-current="true"' : ''}>${s.nome}</button>`).join('');
@@ -646,7 +650,7 @@ $('#btn-colar').onclick = () => {
     const n = JSON.parse($('#colar').value);
     if (n?.tipo === 'roteiro') { if (!oferecerRoteiro(n)) throw 0; $('#colar').value = ''; return avisar('#msg-dados', ''); }   // roteiro.js: só acrescenta
     // O texto leva o link, mas da foto só o número: ela reaparece se o texto voltar para o celular em que está.
-    const compras = listaDe(n.compras).filter(c => c?.item).map(c => ({ id: novoId(), item: String(c.item).trim(), loja: String(c.loja || '').trim(), nota: String(c.nota || ''), ...setorColado(c.setor), ok: !!c.ok, ...(c.oculto ? { oculto: true } : {}), ...(lerLink(c.link) ? { link: lerLink(c.link) } : {}), ...(fotoDaCompra(c) ? { foto: c.foto } : {}) }));
+    const compras = listaDe(n.compras).filter(c => c?.item).map(c => ({ id: novoId(), item: String(c.item).trim(), loja: String(c.loja || '').trim(), nota: String(c.nota || ''), ...setorColado(c.setor), ok: !!c.ok, ...(c.oculto ? { oculto: true } : {}), ...(lerValor(c.valor) ? { valor: lerValor(c.valor) } : {}), ...(lerLink(c.link) ? { link: lerLink(c.link) } : {}), ...(fotoDaCompra(c) ? { foto: c.foto } : {}) }));
     // Texto só com compras: soma à lista e não mexe no resto.
     if (compras.length && Object.keys(n).join() === 'compras') {
       const novas = somarCompras(compras); salvar(); $('#colar').value = ''; desenhar(); verificarLojas();

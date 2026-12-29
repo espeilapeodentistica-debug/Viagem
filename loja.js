@@ -19,7 +19,7 @@ function converter() {
 function desenharCotacao() {
   const [a, m, d] = cambio.dia.split('-');
   $('#v-cotacao').innerHTML = `${icone('cotacao')}1.000 ienes = R$ ${reais(cambio.taxa * 1000)}. ${cambio.manual ? 'Cotação que você digitou em' : 'Cotação de'} ${d}/${m}/${a}. Mudar`;
-  $('#btn-cotacao-auto').hidden = !cambio.manual; converter();
+  $('#btn-cotacao-auto').hidden = !cambio.manual; converter(); globalThis.desenharValores?.();   // compras.js
 }
 let buscando = false;
 async function atualizarCotacao(forcar) {
